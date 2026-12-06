@@ -33,6 +33,22 @@ class Settings(BaseSettings):
     # Shown by the assistant for off-topic questions (configured in M3).
     support_phone: str = "+420 000 000 000"
 
+    # --- Sessions ---
+    session_cookie_name: str = "prnt_session"
+    # None = automatic: Secure cookies in production only (local dev runs on plain http).
+    cookie_secure: bool | None = None
+    guest_session_ttl_days: int = 7
+    user_session_ttl_days: int = 30
+
+    # --- Uploads (private storage; S3-compatible adapter later) ---
+    storage_dir: str = "var/uploads"
+    max_upload_bytes: int = 5 * 1024 * 1024
+    max_image_side_px: int = 6000
+
+    @property
+    def secure_cookies(self) -> bool:
+        return self.cookie_secure if self.cookie_secure is not None else self.env == "production"
+
 
 @lru_cache
 def get_settings() -> Settings:

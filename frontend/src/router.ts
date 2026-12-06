@@ -1,11 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import HomeView from './views/HomeView.vue'
+import CatalogView from './views/CatalogView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'home', component: HomeView },
-    // M1: /designer (t-shirt designer), /feedback
+    { path: '/', name: 'catalog', component: CatalogView },
+    { path: '/designer/:slug', name: 'designer', component: () => import('./views/DesignerView.vue') },
+    { path: '/feedback', name: 'feedback', component: () => import('./views/FeedbackView.vue') },
+    { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
   ],
 })

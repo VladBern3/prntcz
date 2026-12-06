@@ -46,6 +46,10 @@ services:
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ${QDRANT_API_KEY:-}
       CORS_ORIGINS: '["http://localhost:5173"]'
+    # Local only: seed the synthetic catalog on start (idempotent).
+    command: sh -c "alembic upgrade head && python -m app.cli seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - uploads:/app/var/uploads
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -59,3 +63,4 @@ services:
 volumes:
   pg_data:
   qdrant_data:
+  uploads:

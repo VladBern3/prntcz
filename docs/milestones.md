@@ -14,10 +14,61 @@ Order and scope: see [ADR 0001](adr/0001-stack.md). Only mark items done when te
 - [x] `.env.example`, `.gitignore` (no secrets in Git), README with startup commands
 
 ## M1 — Catalog, identity, designer, feedback
-- [ ] Guest sessions (unguessable, expiring), customer/admin roles, ownership checks
-- [ ] Product/variant models, t-shirt seed (colors, sizes), catalog API + page
-- [ ] Simple designer: upload logo (validated), place on front/back, persist design revisions
-- [ ] Feedback form + `POST /api/v1/feedback` (with optional WhatsApp consent checkbox)
+
+### Plan
+**Identity & permissions** (foundation for the agent's permissions in M4)
+- Server-side sessions: random 256-bit token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in
+  production); only its SHA-256 hash is stored. Guest TTL 7 days, user TTL 30 days.
+- Roles: `guest` (session without user), `customer`, `admin`. Admins are created only via CLI
+  (`python -m app.cli create-admin`), never via API or chat.
+- Email + password (argon2). Login/register rotate the session token (no session fixation) and
+  transfer the guest's designs/assets to the account.
+- Ownership enforced in services on every lookup; foreign resources return **404** (no enumeration).
+- CSRF: cookie-authenticated mutations are rejected when `Origin` is present and not allow-listed.
+- Admin-only endpoints (`/api/v1/admin/*`) change price/stock and write an audit event.
+
+**Catalog**: products, variants (color × size, SKU, stock), print areas with physical size (mm).
+Money as integer minor units (haléře). Seed: one t-shirt (synthetic price/stock).
+
+**Assets**: PNG/JPEG/WebP only (SVG rejected — active content), ≤ 5 MB, ≤ 6000×6000 px, real
+content sniffed with Pillow (not the client's MIME type), re-encoded to PNG (strips metadata and
+anything appended), stored privately; served only to the owner.
+
+**Designs**: document = color + placements (asset, area, normalized x/y/w/h, rotation) + quantities
+per size. Validated against the catalog (area exists, placement inside the area, asset owned by
+caller, size exists). `PATCH` requires `expected_revision` → `409` on conflict; every revision is
+stored.
+
+**Feedback**: name, email, optional phone, message, `whatsapp_consent` (requires phone; consent
+timestamp stored — used by the WhatsApp tool in M7).
+
+**Frontend**: catalog page, designer (Konva — see ADR 0002), feedback page, login/register.
+
+### Assumptions (synthetic until the owner decides)
+T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×400 mm, back
+300×400 mm, left chest 100×100 mm. Rate limiting arrives with the chat (M2).
+
+### Acceptance tests
+- A guest gets a session automatically, can create/update their own design and upload a logo.
+- Another session gets 404 for that design/asset; a stale `expected_revision` gets 409.
+- Placement outside the print area, unknown size, foreign asset → 422.
+- SVG, a renamed non-image, an oversized file, a decompression bomb → rejected.
+- Non-admin → 403 on `/api/v1/admin/*`; admin price change writes an audit event.
+- Register/login rotates the token and keeps the guest's designs.
+- Cross-origin POST with a foreign `Origin` → 403.
+- Feedback with consent but no phone → 422.
+
+### Checklist ✅
+- [x] Guest sessions, roles, auth, ownership checks, CSRF
+- [x] Catalog models, t-shirt seed, catalog API + page, admin endpoints + audit
+- [x] Asset upload with validation
+- [x] Designs with revisions + designer UI (Konva, ADR 0002)
+- [x] Feedback API + form
+
+### Follow-ups (not blocking)
+- Playwright e2e test for the designer in CI (verified manually in a headless browser for now)
+- Rate limiting (with the chat, M2); expired-session cleanup job
+- Request body cap at the reverse proxy in production (app checks `Content-Length` too)
 
 ## M2 — prnter chat + tracing
 ## M3 — RAG (Qdrant)

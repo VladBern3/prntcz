@@ -3,8 +3,9 @@
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health
+from app.api import assets, auth, catalog, designs, feedback, health
 from app.core.config import get_settings
+from app.core.csrf import OriginCheckMiddleware
 from app.core.request_id import RequestIdMiddleware
 
 
@@ -18,6 +19,8 @@ def create_app() -> FastAPI:
         redoc_url=None,
     )
 
+    # Middleware added later wraps earlier ones: RequestId -> CORS -> Origin check -> routes.
+    app.add_middleware(OriginCheckMiddleware, allowed_origins=settings.cors_origins)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -31,7 +34,10 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
 
     api_v1 = APIRouter(prefix="/api/v1")
-    # Domain routers (catalog, designs, feedback, chat) are added from M1.
+    for module in (auth, catalog, assets, designs, feedback):
+        api_v1.include_router(module.router)
+    api_v1.include_router(catalog.admin_router)
+    # M2: chat router.
     app.include_router(api_v1)
     return app
 

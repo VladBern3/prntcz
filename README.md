@@ -32,7 +32,7 @@ docker compose up -d --build
 
 # Option B: infra in Docker, app locally with hot reload
 docker compose up -d postgres qdrant
-cd backend;  uv sync; uv run alembic upgrade head; uv run uvicorn app.main:app --reload
+cd backend;  uv sync; uv run alembic upgrade head; uv run python -m app.cli seed; uv run uvicorn app.main:app --reload
 cd frontend; npm install; npm run dev
 ```
 
@@ -41,13 +41,18 @@ cd frontend; npm install; npm run dev
 - Readiness: http://127.0.0.1:8000/health/ready
 - Qdrant dashboard: http://127.0.0.1:6333/dashboard
 
+Admin accounts are created only from the CLI (never via the API or the assistant):
+
+```powershell
+cd backend; uv run python -m app.cli create-admin you@example.com
+```
+
 ## Tests
 
 ```powershell
 cd backend
 uv run ruff check . ; uv run ruff format --check .
-uv run pytest                  # unit tests (no Docker needed)
-uv run pytest -m integration   # needs `docker compose up -d postgres qdrant`
+uv run pytest   # needs `docker compose up -d postgres qdrant`; uses a separate <db>_test database
 
 cd frontend
 npm run lint ; npm run typecheck ; npm test ; npm run build

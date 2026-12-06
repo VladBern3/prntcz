@@ -22,6 +22,7 @@ Thumbs.db
 
 # Local data
 *.log
+backend/var/
 
 # graphify: local AST cache (graph itself is committed)
 graphify-out/cache/
