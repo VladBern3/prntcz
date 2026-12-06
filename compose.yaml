@@ -1,0 +1,61 @@
+# Local development infrastructure.
+#   docker compose up -d postgres qdrant   # infra only; run backend/frontend locally with hot reload
+#   docker compose up -d --build           # infra + backend container
+# Ports are bound to 127.0.0.1 only: Qdrant and Postgres must never be publicly exposed.
+
+name: prnt
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-prnt}
+      POSTGRES_USER: ${POSTGRES_USER:-prnt}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prnt}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    # Vector store for the assistant's knowledge base (RAG, M3). Not a source of truth for
+    # prices, stock or orders - those live in Postgres.
+    image: qdrant/qdrant:v1.20.3
+    # Locally Qdrant runs without auth (loopback only). For any shared/remote deployment set
+    # QDRANT__SERVICE__API_KEY here and QDRANT_API_KEY for the backend, and enable TLS.
+    ports:
+      - "127.0.0.1:6333:6333"   # HTTP + dashboard at http://localhost:6333/dashboard
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      ENV: local
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-prnt}:${POSTGRES_PASSWORD:-prnt}@postgres:5432/${POSTGRES_DB:-prnt}
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      CORS_ORIGINS: '["http://localhost:5173"]'
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+
+  # M2: Langfuse (self-hosted tracing) is added here when the agent appears.
+
+volumes:
+  pg_data:
+  qdrant_data:

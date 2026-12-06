@@ -1,0 +1,5 @@
+# Keep LF in the repo and working tree (Docker/Linux CI); avoids CRLF breaking shell scripts.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
