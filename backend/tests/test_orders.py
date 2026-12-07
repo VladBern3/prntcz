@@ -235,3 +235,16 @@ def test_customer_erasure_keeps_the_order_snapshot(new_client, upload, db, admin
     assert kept.owner_user_id is None and kept.customer_name == "Jana Nováková"
     d = admin.get(f"/api/v1/admin/orders/{order['id']}").json()
     assert d["owner"] == "guest" and d["production"]  # logo still available for production
+
+
+def test_deleting_a_design_keeps_its_orders(guest, upload, new_client, db):
+    design = make_design(guest, upload)
+    r = guest.post("/api/v1/orders", json=order_body(design))
+    order = r.json()
+    other = new_client()
+    other.post("/api/v1/auth/guest")
+    assert other.delete(f"/api/v1/designs/{design['id']}").status_code == 404
+    assert guest.delete(f"/api/v1/designs/{design['id']}").status_code == 204
+    assert guest.get("/api/v1/designs").json() == []
+    kept = guest.get(f"/api/v1/orders/{order['id']}").json()
+    assert kept["design_id"] is None and kept["document"]["color_code"] == "black"

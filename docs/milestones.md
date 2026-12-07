@@ -317,8 +317,30 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 - [x] Prompt v6, tests, ADR 0010, docs
 
 ### Follow-ups (not blocking)
-- My Studio (customer's designs and orders) — next.
+- ~~My Studio~~ done in M10.
 - Transactional emails; Zásilkovna widget; order retention period (accountant).
+
+## M10 — My Studio
+
+### Plan
+- `/studio` for every visitor with a session: own orders (number, date, status, total;
+  details on click: colour, sizes, decorated areas, delivery) and saved designs (colour, logo
+  thumbnails, pieces, areas; Edit, Order, Delete). Guests see a reminder that designs are kept
+  7 days unless they register. New API: `DELETE /designs/{id}` (owner only; orders keep their
+  snapshot).
+
+### Acceptance tests
+- Delete: foreign design 404, own design 204, the order made from it unchanged (`design_id`
+  null).
+- Studio lists orders with status and designs; a design without a logo has no Order button;
+  guests get the reminder; delete asks for confirmation.
+- Backend 231 tests, frontend 41.
+
+### Checklist ✅
+- [x] API, Studio page, nav link, checkout links to the studio, tests
+
+### Follow-ups (not blocking)
+- Design names and a small rendered thumbnail; duplicate a design; order emails.
 
 ## Not planned now
 - WhatsApp channel: dropped by the owner (2026-12-07) until needed.

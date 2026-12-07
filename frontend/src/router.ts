@@ -12,6 +12,7 @@ export const router = createRouter({
     { path: '/feedback', name: 'feedback', component: () => import('./views/FeedbackView.vue') },
     { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
     { path: '/privacy', name: 'privacy', component: () => import('./views/PrivacyView.vue') },
+    { path: '/studio', name: 'studio', component: () => import('./views/StudioView.vue') },
     {
       path: '/admin',
       name: 'admin',

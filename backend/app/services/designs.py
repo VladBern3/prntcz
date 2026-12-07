@@ -151,3 +151,10 @@ def update_design(
     db.flush()
     db.refresh(design)
     return _out(design, product.slug)
+
+
+def delete_design(db: Session, principal: Principal, design_id: uuid.UUID) -> None:
+    """The customer's own design. Orders keep their snapshot (design_id SET NULL); uploaded
+    logos stay in the customer's files until retention or erasure removes them."""
+    db.delete(ensure_owner(db.get(Design, design_id), principal))
+    db.flush()

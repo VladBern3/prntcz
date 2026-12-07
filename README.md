@@ -163,7 +163,8 @@ npm run lint ; npm run typecheck ; npm test ; npm run build
 
 Customers order a saved design with the "Objednat" button (no online payment; personal pickup or
 a Zásilkovna pickup point). Admins manage orders at http://localhost:8080/admin: list, design
-preview, production sizes in mm with DPI, original logo download and the status workflow. Create
+preview, production sizes in mm with DPI, original logo download and the status workflow.
+Customers see their designs and orders (with status) in "Moje studio" (`/studio`). Create
 an admin with `uv run python -m app.cli create-admin you@example.com`, then sign in.
 
 ## Operations (M8, see ADR 0009 and `docs/operations.md`)

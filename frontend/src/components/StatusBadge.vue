@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-import type { OrderStatus } from '../../api/types'
+import type { OrderStatus } from '../api/types'
 
 defineProps<{ status: OrderStatus }>()
 const { t } = useI18n()

@@ -22,6 +22,7 @@ onMounted(() => {
     <nav class="flex items-center gap-4 border-b border-neutral-200 px-6 py-3 text-sm">
       <RouterLink to="/" class="font-bold">PRNT.CZ</RouterLink>
       <RouterLink to="/" class="hover:underline">{{ t('nav.catalog') }}</RouterLink>
+      <RouterLink to="/studio" class="hover:underline">{{ t('nav.studio') }}</RouterLink>
       <RouterLink to="/feedback" class="hover:underline">{{ t('nav.feedback') }}</RouterLink>
       <RouterLink to="/privacy" class="hover:underline">{{ t('nav.privacy') }}</RouterLink>
       <RouterLink v-if="session.me?.role === 'admin'" to="/admin" class="font-semibold hover:underline">{{ t('nav.admin') }}</RouterLink>

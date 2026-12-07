@@ -54,3 +54,9 @@ def update(
         raise _invalid(e) from None
     db.commit()
     return out
+
+
+@router.delete("/{design_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete(design_id: uuid.UUID, db: DB, principal: CurrentPrincipal) -> None:
+    designs.delete_design(db, principal, design_id)
+    db.commit()

@@ -96,7 +96,10 @@ function fieldError(e: FieldError): string {
     <section v-if="placed" class="space-y-3 rounded-lg border border-emerald-300 bg-emerald-50 p-6" data-testid="placed">
       <h2 class="text-xl font-semibold">{{ t('checkout.thanks', { number: placed.number }) }}</h2>
       <p>{{ t('checkout.next') }}</p>
-      <RouterLink to="/" class="underline">{{ t('checkout.backToCatalog') }}</RouterLink>
+      <p class="flex gap-4">
+        <RouterLink to="/studio" class="underline">{{ t('checkout.toStudio') }}</RouterLink>
+        <RouterLink to="/" class="underline">{{ t('checkout.backToCatalog') }}</RouterLink>
+      </p>
     </section>
 
     <template v-else-if="design && quote">

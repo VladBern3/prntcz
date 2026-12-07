@@ -12,7 +12,7 @@ import { api, ApiError } from '../../api/http'
 import type { AdminOrderDetail, OrderStatus, PrintArea, Product } from '../../api/types'
 import { formatPrice } from '../../composables/useLocalized'
 import DesignerCanvas from '../../designer/DesignerCanvas.vue'
-import StatusBadge from './StatusBadge.vue'
+import StatusBadge from '../../components/StatusBadge.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()

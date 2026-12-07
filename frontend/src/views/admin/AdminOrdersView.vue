@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { api } from '../../api/http'
 import type { AdminOrderSummary, OrderStatus } from '../../api/types'
 import { formatPrice } from '../../composables/useLocalized'
-import StatusBadge from './StatusBadge.vue'
+import StatusBadge from '../../components/StatusBadge.vue'
 
 const { t, locale } = useI18n()
 const STATUSES: OrderStatus[] = ['new', 'confirmed', 'in_production', 'dispatched', 'completed', 'cancelled']
