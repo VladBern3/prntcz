@@ -63,6 +63,7 @@ export const messages = {
       send: 'Odeslat',
       stop: 'Zastavit',
       newChat: 'Nový chat',
+      sources: 'Zdroje',
       disclaimer: 'AI asistent se může mýlit. Nesdílejte citlivé údaje.',
       errors: {
         busy: 'Asistent je teď přetížený. Zkuste to prosím za chvíli.',
@@ -151,6 +152,7 @@ export const messages = {
       send: 'Send',
       stop: 'Stop',
       newChat: 'New chat',
+      sources: 'Sources',
       disclaimer: 'The AI assistant can make mistakes. Do not share sensitive data.',
       errors: {
         busy: 'The assistant is busy right now. Please try again shortly.',

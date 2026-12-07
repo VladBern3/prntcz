@@ -1,0 +1,70 @@
+"""Embedding providers. Local fastembed (ONNX, CPU) in the app; a hashing fake for tests."""
+
+import hashlib
+import math
+import re
+from collections.abc import Sequence
+from functools import lru_cache
+from typing import Protocol
+
+from app.core.config import get_settings
+
+# Query/passage prefixes some models were trained with; fastembed does not add them.
+PREFIXES: dict[str, tuple[str, str]] = {
+    "intfloat/multilingual-e5-large": ("query: ", "passage: "),
+    "google/embeddinggemma-300m": ("task: search result | query: ", "title: none | text: "),
+}
+
+
+class Embedder(Protocol):
+    name: str
+    dim: int
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]: ...
+
+    def embed_query(self, text: str) -> list[float]: ...
+
+
+class FastEmbedder:
+    def __init__(self, model: str, cache_dir: str | None = None) -> None:
+        from fastembed import TextEmbedding  # heavy import (onnxruntime): only when used
+
+        self.name = model
+        self._model = TextEmbedding(model_name=model, cache_dir=cache_dir)
+        self._q, self._p = PREFIXES.get(model, ("", ""))
+        self.dim = len(self.embed_query("dimension probe"))
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        return [v.tolist() for v in self._model.embed([self._p + t for t in texts])]
+
+    def embed_query(self, text: str) -> list[float]:
+        return next(iter(self._model.embed([self._q + text]))).tolist()
+
+
+class HashEmbedder:
+    """Deterministic bag-of-words vectors (lexical overlap only). Tests and offline demo."""
+
+    name = "hash-bow-256"
+    dim = 256
+
+    def _vec(self, text: str) -> list[float]:
+        v = [0.0] * self.dim
+        for word in re.findall(r"\w{3,}", text.lower()):
+            h = int.from_bytes(hashlib.blake2b(word.encode(), digest_size=4).digest(), "big")
+            v[h % self.dim] += 1.0
+        norm = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / norm for x in v]
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        return [self._vec(t) for t in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._vec(text)
+
+
+@lru_cache
+def get_embedder() -> Embedder:
+    s = get_settings()
+    if s.embed_model == HashEmbedder.name:
+        return HashEmbedder()
+    return FastEmbedder(s.embed_model, cache_dir=s.embed_cache_dir)

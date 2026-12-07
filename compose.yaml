@@ -50,7 +50,8 @@ services:
       # Trust X-Forwarded-For from the nginx frontend so per-IP chat limits see real clients.
       # The backend port is bound to 127.0.0.1 only.
       FORWARDED_ALLOW_IPS: "*"
-      SUPPORT_PHONE: ${SUPPORT_PHONE:-+420 000 000 000}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-info@prnt.cz}
+      SUPPORT_PHONE: ${SUPPORT_PHONE:-}
       # prnter (M2). The container cannot see an `ant auth login` profile: set the key in .env.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
@@ -59,10 +60,20 @@ services:
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
-    # Local only: seed the synthetic catalog on start (idempotent).
-    command: sh -c "alembic upgrade head && python -m app.cli seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+      # RAG (M3): knowledge/ is mounted read-only; the embedding model (~1.2 GB) is downloaded
+      # once into the `models` volume on first start.
+      KNOWLEDGE_DIR: /app/knowledge
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    # Local only: seed the catalog and sync the knowledge base on start (both idempotent).
+    # A failed knowledge sync must not keep the shop down: the chat then answers without it.
+    command: >-
+      sh -c "alembic upgrade head && python -m app.cli seed
+      && (python -m app.ai.rag.ingest || echo 'knowledge sync failed; chat runs without RAG')
+      && uvicorn app.main:app --host 0.0.0.0 --port 8000"
     volumes:
       - uploads:/app/var/uploads
+      - models:/app/var/models
+      - ./knowledge:/app/knowledge:ro
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -84,3 +95,4 @@ volumes:
   pg_data:
   qdrant_data:
   uploads:
+  models:

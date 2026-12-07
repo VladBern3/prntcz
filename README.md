@@ -81,11 +81,26 @@ The chat in the bottom-right corner streams answers from Claude (`claude-opus-5-
   `LANGFUSE_SECRET_KEY`. Without them tracing is off. Emails, phones and card numbers are
   masked before export; user ids are pseudonymous hashes.
 
-The system prompt lives in `backend/app/ai/prompts/prnter_v1.md` (versioned; every stored answer
-and trace records `prnter@v1#<hash>`). Live evals (real API calls, ~$0.07 per run):
+The system prompt lives in `backend/app/ai/prompts/prnter_v2.md` (versioned; every stored answer
+and trace records `prnter@v2#<hash>`).
+
+**Knowledge base (RAG, see ADR 0004).** Answers are grounded in `knowledge/*.md` (generated from
+the owner's PDFs in `CompanyDocumentsRAG/`), embedded locally with `google/embeddinggemma-300m`
+and stored in Qdrant. Docker syncs it on every backend start; the first start downloads ~1.2 GB
+of model weights into the `models` volume. Manually:
 
 ```powershell
-cd backend; uv run python -m app.ai.evals     # cases: evals/cases/prnter_m2.json
+backend/.venv/Scripts/python scripts/pdf_to_knowledge.py   # PDFs -> knowledge/*.md (review the diff)
+cd backend
+uv run python -m app.ai.rag.ingest --dry-run   # show what would change
+uv run python -m app.ai.rag.ingest             # sync Qdrant (idempotent)
+uv run python -m app.ai.rag.evaluate --model google/embeddinggemma-300m -v   # retrieval hit@k
+```
+
+Live evals (real API calls, ~$0.33 per run of all suites; needs Qdrant with the synced knowledge):
+
+```powershell
+cd backend; uv run python -m app.ai.evals     # cases: evals/cases/prnter_*.json
 ```
 
 ## Tests

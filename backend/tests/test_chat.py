@@ -8,8 +8,9 @@ from anthropic import APIConnectionError
 
 from app.ai import prompts
 from app.ai.llm import AnthropicLLM, Completion, FakeLLM, LLMError, Turn, _map_error
+from app.ai.rag.retrieval import Hit, Retrieval
 from app.ai.ratelimit import chat_limiter
-from app.api.chat import get_llm
+from app.api.chat import get_llm, get_retriever
 from app.core.config import get_settings
 from app.db import get_session_factory
 from app.models import ChatMessage, Conversation
@@ -32,6 +33,7 @@ def llm(app, db):
 
     app.dependency_overrides[get_llm] = lambda: fake
     app.dependency_overrides[get_session_factory] = lambda: same_session
+    app.dependency_overrides[get_retriever] = lambda: lambda q: Retrieval(status="ok")
     return fake
 
 
@@ -73,8 +75,10 @@ def test_streams_answer_and_persists(guest, llm):
     assert ev[-1][1]["text"] == "Echo: Ahoj!"
 
     system, history = llm.calls[0]
-    assert "prnter" in system and get_settings().support_phone in system
-    assert history == [Turn("user", "Ahoj!")]
+    assert "prnter" in system and get_settings().support_email in system
+    assert len(history) == 1 and history[0].role == "user"
+    assert history[0].content.endswith("<customer_message>\nAhoj!\n</customer_message>")
+    assert '<knowledge_base status="no_match">' in history[0].content
 
     msgs = guest.get(f"/api/v1/chat/sessions/{conv}/messages").json()
     assert [(m["role"], m["content"]) for m in msgs] == [
@@ -99,7 +103,8 @@ def test_history_alternates_and_is_bounded(guest, llm, monkeypatch):
         send(guest, conv, f"q{i}")
     _, history = llm.calls[-1]
     assert [t.role for t in history] == ["user", "assistant", "user"]
-    assert history[-1].content == "q3"
+    assert history[0].content == "q2"  # earlier turns stay plain
+    assert "<customer_message>\nq3\n" in history[-1].content
 
 
 def test_foreign_conversation_is_404(guest, new_client, llm):
@@ -139,7 +144,7 @@ def test_llm_error_event_and_recovery(guest, llm, app):
     ok = set_llm(app, FakeLLM())
     send(guest, conv, "second")
     # The unanswered user turn is merged so the history still alternates.
-    assert ok.calls[0][1] == [Turn("user", "first\n\nsecond")]
+    assert "<customer_message>\nfirst\n\nsecond\n" in ok.calls[0][1][0].content
     msgs = guest.get(f"/api/v1/chat/sessions/{conv}/messages").json()
     assert [m["role"] for m in msgs] == ["user", "user", "assistant"]
 
@@ -150,7 +155,7 @@ def test_refusal_replaces_partial_output(guest, llm, app, db):
     ev = events(send(guest, conv, "hi"))
     done = ev[-1][1]
     assert done["stop_reason"] == "refusal"
-    assert "partial" not in done["text"] and get_settings().support_phone in done["text"]
+    assert "partial" not in done["text"] and get_settings().support_email in done["text"]
     stored = db.query(ChatMessage).filter_by(role="assistant").one()
     assert stored.content == done["text"]
 
@@ -276,7 +281,9 @@ def test_disconnect_mid_answer_stores_partial(guest, llm, db):
         yield db
 
     fake = FakeLLM(reply=lambda _: ["Part one. ", "Part two."])
-    turn = chat_service.run_turn(same_session, fake, principal, conv.id)
+    turn = chat_service.run_turn(
+        same_session, fake, principal, conv.id, lambda q: Retrieval(status="ok")
+    )
     assert next(turn).type == "start"
     assert next(turn).data == {"text": "Part one. "}
     _close_when_idle(turn)
@@ -307,3 +314,33 @@ def test_missing_credentials_is_not_configured():
     with pytest.raises(LLMError) as exc:
         list(AnthropicLLM(client=client).stream("S", [Turn("user", "hi")], Completion()))
     assert exc.value.code == "not_configured"
+
+
+def test_sources_streamed_and_stored(guest, llm, app):
+    hit = Hit(
+        "PRNT-004#can-i-cancel-my-order",
+        "PRNT-004",
+        "FAQ and Customer Policies",
+        "Cancellation",
+        "Can I cancel my order?",
+        "CONFIRMED. Before production starts.",
+        "CONFIRMED",
+        0.42,
+    )
+    app.dependency_overrides[get_retriever] = lambda: lambda q: Retrieval(hits=[hit])
+    conv = new_conv(guest)
+    ev = events(send(guest, conv, "Můžu zrušit objednávku?"))
+    assert [e for e, _ in ev][:2] == ["start", "sources"]
+    assert ev[1][1]["sources"] == [hit.source]
+    assert "Before production starts." in llm.calls[0][1][-1].content
+
+    msgs = guest.get(f"/api/v1/chat/sessions/{conv}/messages").json()
+    assert msgs[1]["sources"] == [hit.source] and msgs[0]["sources"] == []
+
+
+def test_knowledge_unavailable_still_answers(guest, llm, app):
+    app.dependency_overrides[get_retriever] = lambda: lambda q: Retrieval(status="unavailable")
+    conv = new_conv(guest)
+    ev = events(send(guest, conv, "hi"))
+    assert ev[-1][0] == "done"
+    assert 'status="unavailable"' in llm.calls[0][1][-1].content

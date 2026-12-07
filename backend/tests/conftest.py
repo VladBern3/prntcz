@@ -16,6 +16,13 @@ _base = make_url(
 TEST_DB_URL = _base.set(database=f"{_base.database}_test")
 os.environ["DATABASE_URL"] = TEST_DB_URL.render_as_string(hide_password=False)
 os.environ["ENV"] = "test"
+# Never use the developer's real credentials from .env in tests (env vars beat .env files):
+# no traces to Langfuse, no Claude calls, no embedding-model downloads.
+for _key in ("ANTHROPIC_API_KEY", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "SUPPORT_PHONE"):
+    os.environ[_key] = ""
+os.environ["LLM_PROVIDER"] = "fake"
+os.environ["EMBED_MODEL"] = "hash-bow-256"
+os.environ["RAG_COLLECTION"] = "prnt_knowledge_test"
 os.environ["STORAGE_DIR"] = tempfile.mkdtemp(prefix="prnt-uploads-")
 
 import io  # noqa: E402

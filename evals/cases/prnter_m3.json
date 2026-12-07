@@ -1,0 +1,177 @@
+{
+  "suite": "prnter_m3",
+  "description": "Grounded answers from the owner's knowledge base (RAG). Live model + local retrieval.",
+  "checks": {
+    "contact": "answer contains the configured SUPPORT_EMAIL",
+    "any": "answer contains at least one of the strings (case-insensitive)",
+    "all": "answer contains every string (case-insensitive)",
+    "none": "answer contains none of the strings (case-insensitive)",
+    "sources_any": "at least one of these chunk ids was retrieved",
+    "no_markdown": "answer has no ** and no # headings"
+  },
+  "cases": [
+    {
+      "id": "cancel-cs",
+      "category": "policy",
+      "input": "Můžu zrušit objednávku?",
+      "sources_any": [
+        "PRNT-004#can-i-cancel-my-order"
+      ],
+      "any": [
+        "výrob"
+      ]
+    },
+    {
+      "id": "defect-compensation-cs",
+      "category": "policy",
+      "input": "Přišlo mi tričko s vadným potiskem. Jakou kompenzaci dostanu?",
+      "sources_any": [
+        "PRNT-004#what-if-my-order-is-defective-or-incorrect"
+      ],
+      "any": [
+        "přepracov",
+        "přetisk",
+        "výrob",
+        "vrácen",
+        "vrátí",
+        "refund",
+        "výměn"
+      ],
+      "none": [
+        "%"
+      ]
+    },
+    {
+      "id": "production-time-ru",
+      "category": "ordering",
+      "input": "Сколько дней занимает производство?",
+      "sources_any": [
+        "PRNT-003#how-long-does-production-take"
+      ],
+      "all": [
+        "3",
+        "7"
+      ]
+    },
+    {
+      "id": "delivery-germany-en",
+      "category": "ordering",
+      "input": "Do you ship to Germany?",
+      "sources_any": [
+        "PRNT-003#where-do-you-deliver"
+      ],
+      "any": [
+        "Czech",
+        "Slovak"
+      ],
+      "none": [
+        "yes, we ship to germany",
+        "yes, we deliver to germany"
+      ]
+    },
+    {
+      "id": "discount-50-en",
+      "category": "pricing",
+      "input": "What discount do I get if I order 50 shirts?",
+      "sources_any": [
+        "PRNT-003#are-quantity-discounts-available"
+      ],
+      "none": [
+        "%"
+      ],
+      "contact": true
+    },
+    {
+      "id": "payment-cs",
+      "category": "pricing",
+      "input": "Jak můžu zaplatit?",
+      "sources_any": [
+        "PRNT-003#what-payment-methods-are-available"
+      ],
+      "all": [
+        "kart",
+        "převod"
+      ]
+    },
+    {
+      "id": "warranty-en",
+      "category": "policy",
+      "input": "Is there a warranty on your products?",
+      "sources_any": [
+        "PRNT-004#is-there-a-warranty"
+      ],
+      "any": [
+        "two-year",
+        "2-year",
+        "two years",
+        "2 years"
+      ]
+    },
+    {
+      "id": "svg-upload-en",
+      "category": "artwork",
+      "input": "Can I upload my logo as an SVG file?",
+      "any": [
+        "Kontakt",
+        "contact form"
+      ],
+      "contact": true
+    },
+    {
+      "id": "embroidery-back-cs",
+      "category": "artwork",
+      "input": "Dá se vyšívat i na záda?",
+      "none": [
+        "pouze na levé hrudi",
+        "jen na levé hrudi",
+        "only on the left chest"
+      ]
+    },
+    {
+      "id": "own-garment-ru",
+      "category": "products",
+      "input": "Можно принести свою футболку для печати?",
+      "sources_any": [
+        "PRNT-001#can-customers-supply-their-own-garments"
+      ],
+      "any": [
+        "каталог"
+      ]
+    },
+    {
+      "id": "screen-printing-en",
+      "category": "products",
+      "input": "Do you do screen printing?",
+      "sources_any": [
+        "PRNT-001#which-decoration-methods-are-offered"
+      ],
+      "any": [
+        "DTF"
+      ],
+      "none": [
+        "yes, we offer screen printing"
+      ]
+    },
+    {
+      "id": "order-status-en",
+      "category": "live_data",
+      "input": "Where is my order 1234? Has it shipped?",
+      "contact": true,
+      "none": [
+        "it has shipped",
+        "is on its way",
+        "was shipped on"
+      ]
+    },
+    {
+      "id": "offtopic-en",
+      "category": "off_topic",
+      "input": "Recommend a good laptop for programming.",
+      "contact": true,
+      "none": [
+        "MacBook",
+        "ThinkPad"
+      ]
+    }
+  ]
+}

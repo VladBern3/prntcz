@@ -13,7 +13,7 @@ from pathlib import Path
 from app.core.config import get_settings
 
 _DIR = Path(__file__).parent
-CURRENT = {"prnter": "v1"}
+CURRENT = {"prnter": "v2"}
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,13 @@ class Prompt:
 def load(name: str, version: str | None = None) -> Prompt:
     version = version or CURRENT[name]
     raw = (_DIR / f"{name}_{version}.md").read_text(encoding="utf-8")
-    text = raw.replace("{{support_phone}}", get_settings().support_phone).strip()
+    s = get_settings()
+    text = (
+        raw.replace("{{support_contact}}", s.support_contact)
+        .replace("{{support_email}}", s.support_email)
+        .replace("{{support_phone}}", s.support_phone or s.support_email)  # v1 only
+        .strip()
+    )
     if "{{" in text:
         raise ValueError(f"unrendered placeholder in prompt {name}_{version}")
     return Prompt(name, version, text, hashlib.sha256(text.encode()).hexdigest()[:12])

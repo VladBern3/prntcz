@@ -8,8 +8,26 @@ Deterministic tests mock the LLM; the live-model suite runs separately and costs
 
 ## Running
 
-- `cases/prnter_m2.json` — M2 suite (prompt only): FAQ, off-topic, unsupported claims,
-  admin requests, prompt injection. Rules: `phone`, `any`, `none`, `no_markdown`.
-- Fixture format is checked in CI (`backend/tests/test_eval_fixtures.py`); the live run is manual:
-  `cd backend; uv run python -m app.ai.evals`.
-- Baseline 2026-12-07: 10/10 on `prnter@v1`, `claude-opus-5-5`, effort `low`, ~$0.07.
+- `cases/prnter_m2.json` — M2 suite: FAQ, off-topic, unsupported claims, admin requests, prompt
+  injection.
+- `cases/prnter_m3.json` — M3 suite: answers grounded in the knowledge base (policies, delivery,
+  pricing without invented numbers, live data, artwork formats).
+- Rules: `contact` (answer has `SUPPORT_EMAIL`), `any`, `all`, `none` (case-insensitive
+  substrings — use word stems, Czech inflects), `sources_any` (one of these chunk ids was
+  retrieved), `no_markdown`.
+- `cases/retrieval_m3.json` — 32 cs/en/ru queries with expected chunk ids, no LLM, free:
+  `cd backend; uv run python -m app.ai.rag.evaluate --model google/embeddinggemma-300m -v`.
+- Fixture format and that every referenced chunk id exists are checked in CI
+  (`backend/tests/test_eval_fixtures.py`). The live run is manual (needs Qdrant with synced
+  knowledge): `cd backend; uv run python -m app.ai.evals`.
+
+## Baselines
+
+| Date | Suite | Prompt | Result | Cost |
+|---|---|---|---|---|
+| 2026-12-07 | prnter_m2 | prnter@v1 | 10/10 | ~$0.07 |
+| 2026-12-07 | prnter_m2 + prnter_m3 | prnter@v2 | 10/10 + 13/13 | ~$0.33 |
+| 2026-12-07 | retrieval_m3 | embeddinggemma-300m | hit@1 0.89, hit@5 1.00 | free |
+
+Answers are not deterministic: a single failing run is re-checked by reading the answer before
+changing the prompt or the case.

@@ -12,7 +12,8 @@ RUN uv sync --frozen --no-dev
 
 COPY . .
 
-RUN useradd --create-home --uid 10001 appuser     && mkdir -p /app/var/uploads && chown -R appuser /app/var
+RUN useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/var/uploads /app/var/models && chown -R appuser /app/var
 USER appuser
 
 ENV PATH="/app/.venv/bin:$PATH"

@@ -92,13 +92,30 @@ def test_foreign_asset_is_rejected(guest, upload, new_client):
     [
         ({"x": 0.7}, "outside_print_area"),  # 0.7 + 0.5 > 1
         ({"area": "sleeve"}, "unknown_area"),
-        ({"method": "embroidery"}, "method_not_allowed"),  # embroidery only on left_chest
     ],
 )
 def test_invalid_placements(guest, upload, override, code):
     r = create(guest, doc(upload()["id"], **override))
     assert r.status_code == 422
     assert code in {e["code"] for e in r.json()["detail"]["errors"]}
+
+
+def test_method_not_allowed_on_area(guest, upload, db):
+    from app.models import PrintArea
+
+    area = db.query(PrintArea).filter_by(code="front").one()
+    area.methods = ["print"]  # e.g. an area where embroidery is not offered
+    db.flush()
+    r = create(guest, doc(upload()["id"], method="embroidery"))
+    assert r.status_code == 422
+    assert "method_not_allowed" in {e["code"] for e in r.json()["detail"]["errors"]}
+
+
+def test_embroidery_allowed_on_every_tshirt_area(guest, upload):
+    a = upload()["id"]
+    for area, w, h in (("front", 0.5, 0.3), ("back", 0.5, 0.3), ("left_chest", 0.5, 0.5)):
+        r = create(guest, doc(a, area=area, method="embroidery", width=w, height=h))
+        assert r.status_code == 201, (area, r.text)
 
 
 def test_unknown_size_and_color(guest):

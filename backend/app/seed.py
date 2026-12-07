@@ -13,8 +13,8 @@ COLORS = [
 ]
 SIZES = ["S", "M", "L", "XL", "XXL"]
 AREAS = [
-    ("front", "Přední strana", "Front", 300, 400, ["print"]),
-    ("back", "Zadní strana", "Back", 300, 400, ["print"]),
+    ("front", "Přední strana", "Front", 300, 400, ["print", "embroidery"]),
+    ("back", "Zadní strana", "Back", 300, 400, ["print", "embroidery"]),
     ("left_chest", "Levá hruď", "Left chest", 100, 100, ["print", "embroidery"]),
 ]
 

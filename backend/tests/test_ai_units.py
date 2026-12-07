@@ -7,11 +7,12 @@ from app.ai.ratelimit import RateLimiter
 from app.core.config import get_settings
 
 
-def test_prompt_renders_phone_and_is_versioned():
+def test_prompt_renders_contact_and_is_versioned():
     p = prompts.load("prnter")
     assert "{{" not in p.text
-    assert get_settings().support_phone in p.text
-    assert p.id.startswith("prnter@v1#") and len(p.sha) == 12
+    assert get_settings().support_email in p.text
+    assert p.id.startswith("prnter@v2#") and len(p.sha) == 12
+    assert "Kontakt" in p.text
 
 
 @pytest.mark.parametrize(

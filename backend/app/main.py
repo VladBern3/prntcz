@@ -1,5 +1,7 @@
 """FastAPI application entry point."""
 
+import logging
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -13,8 +15,20 @@ from app.core.csrf import OriginCheckMiddleware
 from app.core.request_id import RequestIdMiddleware
 
 
+def _warm_up_embedder() -> None:
+    """Load the embedding model in the background (first load takes seconds)."""
+    try:
+        from app.ai.rag.embeddings import get_embedder
+
+        get_embedder()
+    except Exception:
+        logging.getLogger(__name__).exception("embedding model warm-up failed")
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    if get_settings().env != "test":
+        threading.Thread(target=_warm_up_embedder, name="embedder-warmup", daemon=True).start()
     yield
     observability.shutdown()  # flush pending traces
 

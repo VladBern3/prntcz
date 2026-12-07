@@ -42,6 +42,7 @@ describe('ChatWidget', () => {
       'POST /api/v1/chat/sessions/c1/messages': () =>
         sse(
           'event: start\ndata: {"conversation_id":"c1"}\n\n' +
+            'event: sources\ndata: {"sources":[{"id":"PRNT-004#q","title":"FAQ","question":"Can I cancel?"}]}\n\n' +
             'event: delta\ndata: {"text":"<b>Ahoj</b>"}\n\n' +
             'event: done\ndata: {"message_id":2,"stop_reason":"end_turn","text":"<b>Ahoj</b>"}\n\n',
         ),
@@ -53,7 +54,8 @@ describe('ChatWidget', () => {
 
     const bubbles = w.findAll('[data-role]')
     expect(bubbles.map((b) => b.attributes('data-role'))).toEqual(['user', 'assistant'])
-    expect(bubbles[1]!.text()).toBe('<b>Ahoj</b>') // escaped, not rendered as HTML
+    expect(bubbles[1]!.text()).toContain('<b>Ahoj</b>') // escaped, not rendered as HTML
+    expect(w.get('[data-testid=chat-sources]').text()).toContain('FAQ — Can I cancel?')
     expect(bubbles[1]!.find('b').exists()).toBe(false)
     expect(localStorage.getItem('prnter.conversation')).toBe('c1')
   })

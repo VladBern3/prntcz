@@ -4,6 +4,7 @@ The service is transport-agnostic: `run_turn` yields typed events; the API layer
 into SSE. Identity comes from the verified Principal only.
 """
 
+import html
 import logging
 import uuid
 from collections.abc import Callable, Iterator
@@ -17,13 +18,14 @@ from sqlalchemy.orm import Session
 from app.ai import prompts
 from app.ai.llm import LLM, Completion, LLMError, Turn
 from app.ai.observability import start_generation
+from app.ai.rag.retrieval import Retrieval, render_context
 from app.core.authz import Principal, ensure_owner, owner_fields
 from app.core.config import get_settings
 from app.models import ChatMessage, Conversation
 
 REFUSAL_TEXT = (
     "Omlouvám se, s tímto vám nemohu pomoci. / Sorry, I can't help with that. "
-    "Kontakt / Contact: {phone}"
+    "Kontakt / Contact: {email}"
 )
 INTERRUPTED = "interrupted"
 log = logging.getLogger(__name__)
@@ -105,11 +107,41 @@ def add_user_message(db: Session, conv: Conversation, content: str) -> ChatMessa
     return msg
 
 
+SHORT_FOLLOW_UP_CHARS = 80
+
+
+def retrieval_query(history: list[Turn]) -> str:
+    """Search text for the latest turn.
+
+    Short follow-ups ("and how much is it?") carry little meaning on their own, so the previous
+    customer message is prepended. Longer messages are searched as they are (topic switches).
+    """
+    current = history[-1].content
+    if len(current) >= SHORT_FOLLOW_UP_CHARS:
+        return current
+    previous = next((t.content for t in reversed(history[:-1]) if t.role == "user"), "")
+    return f"{previous[-300:]}\n{current}".strip()
+
+
+def with_knowledge(history: list[Turn], retrieval: Retrieval) -> list[Turn]:
+    """Prepend retrieved knowledge to the latest user turn (only there: earlier turns stay plain).
+
+    The customer's text is escaped so it cannot close its block or fake a knowledge block.
+    """
+    last = history[-1]
+    content = (
+        f"{render_context(retrieval)}\n\n<customer_message>\n"
+        f"{html.escape(last.content, quote=False)}\n</customer_message>"
+    )
+    return [*history[:-1], Turn("user", content)]
+
+
 def run_turn(
     session_factory: Callable[[], AbstractContextManager[Session]],
     llm: LLM,
     principal: Principal,
     conv_id: uuid.UUID,
+    retriever: Callable[[str], Retrieval],
 ) -> Iterator[Event]:
     """Stream one assistant answer to the latest user message and persist it.
 
@@ -122,6 +154,16 @@ def run_turn(
         conv = get_conversation(db, principal, conv_id)
         history = _history(db, conv, s.chat_history_messages)
 
+    retrieval = retriever(retrieval_query(history))
+    model_history = with_knowledge(history, retrieval)
+    sources = [h.source for h in retrieval.hits]
+    retrieval_meta = {
+        "status": retrieval.status,
+        "best_score": retrieval.best_score,
+        "chunks": [{"id": h.chunk_id, "score": h.score} for h in retrieval.hits],
+        "latency_ms": retrieval.latency_ms,
+    }
+
     owner = str(principal.user_id or principal.session_id)
     gen = start_generation(
         name="prnter.chat",
@@ -130,7 +172,8 @@ def run_turn(
         prompt_id=prompt.id,
         model=llm.model,
         model_parameters={"effort": s.llm_effort, "max_tokens": s.llm_max_tokens},
-        input=[{"role": t.role, "content": t.content} for t in history],
+        input=[{"role": t.role, "content": t.content} for t in model_history],
+        metadata={"retrieval": retrieval_meta},
     )
     completion = Completion()
     parts: list[str] = []
@@ -138,7 +181,9 @@ def run_turn(
     error: LLMError | None = None
     outcome = INTERRUPTED
     yield Event("start", {"conversation_id": str(conv_id)})
-    stream = llm.stream(prompt.text, history, completion)
+    if sources:
+        yield Event("sources", {"sources": sources})
+    stream = llm.stream(prompt.text, model_history, completion)
     try:
         for delta in stream:
             if first_token_at is None:
@@ -158,7 +203,7 @@ def run_turn(
         text = "".join(parts)
         if completion.refused:
             # Discard partial output of a refused turn; never show or replay it.
-            text = REFUSAL_TEXT.format(phone=s.support_phone)
+            text = REFUSAL_TEXT.format(email=s.support_email)
         gen.finish(
             text,
             completion,
@@ -182,6 +227,8 @@ def run_turn(
                     "latency_ms": completion.latency_ms,
                     "first_token_ms": completion.first_token_ms,
                     "trace_id": gen.trace_id,
+                    "retrieval": retrieval_meta,
+                    "sources": sources if not completion.refused else [],
                 },
             )
             db.add(msg)

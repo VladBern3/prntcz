@@ -32,7 +32,7 @@ caching, tracing) on an assistant called **prnter**. The shop itself is secondar
 | M0 | Foundation: scaffold, compose, health, CI, tests | infra |
 | M1 | Minimal catalog (t-shirt), guest sessions + roles, simple designer, feedback form | basis for permissions |
 | M2 | Chat widget, versioned **prnter** system prompt, SSE streaming, Langfuse tracing | system prompt, tracing |
-| M3 | RAG: synthetic contracts/FAQ, ingestion CLI, Qdrant retrieval, citations, threshold, off-topic → support phone | RAG |
+| M3 | RAG: owner documents (PDF → Markdown), ingestion CLI, Qdrant retrieval, citations, threshold, off-topic → support contact (ADR 0004) | RAG |
 | M4 | Typed tools (quote, stock, design patch), role-filtered toolset, service-level authz, limits | permissions |
 | M5 | Prompt-injection defence (direct + retrieved), adversarial eval suite | security |
 | M6 | Prompt caching (measured), embedding cache; Redis only if justified | cache |

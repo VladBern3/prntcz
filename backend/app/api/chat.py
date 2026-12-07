@@ -1,13 +1,14 @@
 """prnter chat API. Answers stream as Server-Sent Events over a POST response.
 
-SSE events: `start`, `delta` {text}, `done` {message_id, stop_reason, text}, `error` {code,
-retryable}. `done.text` is authoritative (e.g. a refused partial answer is replaced).
+SSE events: `start`, `sources` {sources: [{id, title, question}]} (only when knowledge matched),
+`delta` {text}, `done` {message_id, stop_reason, text}, `error` {code, retryable}.
+`done.text` is authoritative (e.g. a refused partial answer is replaced).
 """
 
 import json
 import time
 import uuid
-from collections.abc import AsyncIterator, Generator
+from collections.abc import AsyncIterator, Callable, Generator
 from datetime import datetime
 from functools import lru_cache
 from typing import Annotated, Literal
@@ -19,6 +20,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app.ai.llm import LLM, AnthropicLLM, FakeLLM
+from app.ai.rag.retrieval import Retrieval, retrieve
 from app.ai.ratelimit import chat_limiter
 from app.api.deps import DB, CurrentPrincipal
 from app.core.config import get_settings
@@ -43,8 +45,19 @@ def get_llm() -> LLM:
     return _default_llm()
 
 
+def get_retriever() -> Callable[[str], Retrieval]:
+    """Overridden in tests (no Qdrant, no embedding model)."""
+    return retrieve
+
+
 class ConversationOut(BaseModel):
     id: uuid.UUID
+
+
+class SourceOut(BaseModel):
+    id: str
+    title: str
+    question: str
 
 
 class MessageOut(BaseModel):
@@ -52,6 +65,7 @@ class MessageOut(BaseModel):
     role: Literal["user", "assistant"]
     content: str
     created_at: datetime
+    sources: list[SourceOut] = []
 
 
 class MessageIn(BaseModel):
@@ -80,7 +94,13 @@ def create_session(db: DB, principal: CurrentPrincipal) -> ConversationOut:
 def get_messages(conv_id: uuid.UUID, db: DB, principal: CurrentPrincipal) -> list[MessageOut]:
     conv = chat.get_conversation(db, principal, conv_id)
     return [
-        MessageOut(id=m.id, role=m.role, content=m.content, created_at=m.created_at)  # type: ignore[arg-type]
+        MessageOut(
+            id=m.id,
+            role=m.role,  # type: ignore[arg-type]
+            content=m.content,
+            created_at=m.created_at,
+            sources=(m.meta or {}).get("sources", []),
+        )
         for m in chat.list_messages(db, conv)
         if m.content
     ]
@@ -159,6 +179,7 @@ def post_message(
     principal: CurrentPrincipal,
     llm: Annotated[LLM, Depends(get_llm)],
     session_factory: Annotated[object, Depends(get_session_factory)],
+    retriever: Annotated[Callable[[str], Retrieval], Depends(get_retriever)],
 ) -> StreamingResponse:
     conv = chat.get_conversation(db, principal, conv_id)  # 404 before spending rate budget
     _rate_limit(request, principal)
@@ -169,4 +190,4 @@ def post_message(
     except chat.ConversationOutdatedError:
         raise HTTPException(status.HTTP_409_CONFLICT, {"code": "conversation_outdated"}) from None
     db.commit()
-    return TurnStream(chat.run_turn(session_factory, llm, principal, conv_id))  # type: ignore[arg-type]
+    return TurnStream(chat.run_turn(session_factory, llm, principal, conv_id, retriever))  # type: ignore[arg-type]

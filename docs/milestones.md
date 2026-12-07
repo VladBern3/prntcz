@@ -105,12 +105,47 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 - Shared rate-limit store when running several backend replicas.
 - ~~Docker backend API key~~ done: `ANTHROPIC_API_KEY` in `.env` (the `ant` profile is host-only)
 ## M3 — RAG (Qdrant)
+
+### Plan
+- Owner PDFs (`CompanyDocumentsRAG/`) → reviewed Markdown in `knowledge/` (front matter, one
+  chunk per Q&A), `scripts/pdf_to_knowledge.py`.
+- Local embeddings (fastembed, `google/embeddinggemma-300m`) chosen by a retrieval eval over
+  32 cs/en/ru queries; idempotent ingestion CLI into Qdrant `prnt_knowledge_v1`.
+- Retrieval with score threshold and public-only filter, short follow-up rewriting, escaped
+  `<knowledge_base>` / `<customer_message>` blocks, prompt `prnter@v2` (status labels).
+- `sources` SSE event + citations in the widget; retrieval data in message meta and traces.
+- Degrade gracefully when Qdrant or the model is down. Details: [ADR 0004](adr/0004-rag-knowledge-base.md).
+- Owner decisions: embroidery on all t-shirt areas (migration 0004); SVG/PDF via Kontakt form or
+  email; support contact = Kontakt form + `info@prnt.cz` (phone optional, `SUPPORT_PHONE`).
+
+### Acceptance tests
+- Ingest twice → second run reports 37 unchanged; edited chunk → 1 updated; removed → deleted;
+  model change → collection recreated.
+- Private chunks never returned; off-topic below threshold → `no_match`, no sources.
+- Qdrant down → answer still streams, meta `retrieval.status = unavailable`.
+- Knowledge and customer text cannot break out of their blocks (escaping tests).
+- Retrieval eval: embeddinggemma hit@1 0.89, hit@5 1.00.
+- Live eval 2026-12-07: `prnter_m3` 13/13 (cancel, defect, production time, Germany delivery,
+  discount without invented %, payment, warranty, SVG, embroidery on back, own garment, screen
+  printing, order status without invented tracking, off-topic) and `prnter_m2` 10/10.
+
+### Checklist ✅
+- [x] Documents parser, embedder, store, ingest CLI, retrieval, model comparison
+- [x] Chat integration, prompt v2, sources event + widget citations
+- [x] Migration 0004, seed, Docker (models volume, ingest on start, `.dockerignore`)
+- [x] Tests (backend 109, frontend 25), retrieval + live evals
+- [x] ADR 0004, README, `knowledge/README.md`, `evals/README.md`
+
+### Follow-ups (not blocking)
+- Czech versions of the documents (answers are translated by the model now).
+- Re-calibrate `RAG_MIN_SCORE` when documents are added.
+- Real support phone when the owner has one.
 ## M4 — Tools + permissions
 ## M5 — Prompt-injection defence + evals
 ## M6 — Caching
 ## M7 — MCP + WhatsApp (mock)
 
 ## Known limitations / open business decisions
-- Real support phone number (placeholder in `.env`)
-- Real prices, decoration methods, print areas
-- Contracts/policies text (synthetic documents will be used for development)
+- Real support phone number (optional `SUPPORT_PHONE`; Kontakt form + email for now)
+- Real prices (documents mark them PROVISIONAL)
+- ~~Contracts/policies text~~ owner documents in `knowledge/` since M3

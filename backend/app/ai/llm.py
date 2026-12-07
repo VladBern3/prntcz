@@ -7,6 +7,7 @@ History is sent as plain text turns: we store only final assistant text, never t
 That keeps history append-only, which Opus 5.5's conversation check requires.
 """
 
+import html
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
@@ -150,7 +151,7 @@ class FakeLLM:
         self.calls.append((system, list(history)))
         if self._error:
             raise self._error
-        chunks = self._reply(history[-1].content)
+        chunks = self._reply(customer_text(history[-1].content))
         yield from chunks
         result.model = self.model
         result.stop_reason = self._stop_reason
@@ -172,3 +173,11 @@ def estimate_cost_usd(c: Completion, prices: dict[str, tuple[float, float, float
         + c.output_tokens * p_out
     )
     return round(usd / 1_000_000, 6)
+
+
+def customer_text(content: str) -> str:
+    """The customer's own words from a knowledge-wrapped turn (FakeLLM echo, logs)."""
+    start, end = "<customer_message>\n", "\n</customer_message>"
+    if start in content and content.endswith(end):
+        return html.unescape(content.split(start, 1)[1][: -len(end)])
+    return content

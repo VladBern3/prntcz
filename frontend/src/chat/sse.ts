@@ -1,11 +1,18 @@
 /**
  * Server-Sent Events over a POST response (EventSource only supports GET without a body).
- * Mirrors backend app/api/chat.py: events start | delta | done | error.
+ * Mirrors backend app/api/chat.py: events start | sources | delta | done | error.
  */
 import { ApiError } from '../api/http'
 
+export interface Source {
+  id: string
+  title: string
+  question: string
+}
+
 export type ChatEvent =
   | { type: 'start'; data: { conversation_id: string } }
+  | { type: 'sources'; data: { sources: Source[] } }
   | { type: 'delta'; data: { text: string } }
   | { type: 'done'; data: { message_id: number; stop_reason: string; text: string } }
   | { type: 'error'; data: { code: string; retryable: boolean } }
@@ -40,7 +47,7 @@ function parseBlock(block: string): ChatEvent | null {
     if (field === 'event') type = value
     else if (field === 'data') data.push(value)
   }
-  if (!data.length || !['start', 'delta', 'done', 'error'].includes(type)) return null
+  if (!data.length || !['start', 'sources', 'delta', 'done', 'error'].includes(type)) return null
   try {
     return { type, data: JSON.parse(data.join('\n')) } as ChatEvent
   } catch {

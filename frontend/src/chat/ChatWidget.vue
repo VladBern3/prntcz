@@ -8,12 +8,13 @@ import { useI18n } from 'vue-i18n'
 
 import { api, ApiError } from '../api/http'
 import { useSession } from '../stores/session'
-import { streamChat } from './sse'
+import { type Source, streamChat } from './sse'
 
 interface Msg {
   role: 'user' | 'assistant'
   content: string
   pending?: boolean
+  sources?: Source[]
 }
 
 const MAX_CHARS = 2000
@@ -62,7 +63,7 @@ async function toggle() {
   try {
     await session.ensure()
     const history = await api<Msg[]>(`/chat/sessions/${conversationId}/messages`)
-    messages.value = history.map(({ role, content }) => ({ role, content }))
+    messages.value = history.map(({ role, content, sources }) => ({ role, content, sources }))
     scrollDown()
   } catch {
     resetConversation() // expired session or another account: start fresh
@@ -109,7 +110,9 @@ async function run(text: string, reply: Msg, signal: AbortSignal, canRetry: bool
   const id = conversationId ?? (await newConversation())
   try {
     for await (const ev of streamChat(id, text, signal)) {
-      if (ev.type === 'delta') {
+      if (ev.type === 'sources') {
+        reply.sources = ev.data.sources
+      } else if (ev.type === 'delta') {
         reply.content += ev.data.text
         scrollDown()
       } else if (ev.type === 'done') {
@@ -172,6 +175,14 @@ function onKey(e: KeyboardEvent) {
         >
           <span class="whitespace-pre-wrap">{{ m.content }}</span>
           <span v-if="m.pending" class="animate-pulse">▍</span>
+          <span
+            v-if="m.sources?.length && !m.pending"
+            class="mt-2 block border-t border-neutral-200 pt-1 text-[11px] text-neutral-500"
+            data-testid="chat-sources"
+          >
+            {{ t('chat.sources') }}:
+            <span v-for="s in m.sources" :key="s.id" class="block">{{ s.title }} — {{ s.question }}</span>
+          </span>
         </p>
         <p v-if="error" class="text-red-700" role="alert" data-testid="chat-error">{{ t(`chat.errors.${error}`) }}</p>
       </div>

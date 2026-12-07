@@ -30,8 +30,10 @@ class Settings(BaseSettings):
     # JSON list in env, e.g. CORS_ORIGINS='["http://localhost:5173"]'
     cors_origins: list[str] = ["http://localhost:5173"]
 
-    # Shown by the assistant for off-topic questions (configured in M3).
-    support_phone: str = "+420 000 000 000"
+    # Where the assistant sends customers (off-topic, unknown answers, staff handoff).
+    # The owner has no support phone yet (PRNT-004); set SUPPORT_PHONE when there is one.
+    support_email: str = "info@prnt.cz"
+    support_phone: str | None = None
 
     # --- Sessions ---
     session_cookie_name: str = "prnt_session"
@@ -72,10 +74,31 @@ class Settings(BaseSettings):
     chat_rate_per_day: int = 200  # per session
     chat_ip_rate_per_minute: int = 30
 
+    # --- Knowledge base / RAG (Qdrant) ---
+    knowledge_dir: str = "../knowledge"  # Markdown with front matter; Docker mounts /app/knowledge
+    rag_collection: str = "prnt_knowledge_v1"
+    # Local ONNX model via fastembed (multilingual: Czech/Russian questions, English documents).
+    # "hash-bow-256" = lexical fake for tests. Changing the model rebuilds the collection.
+    # Chosen on evals/cases/retrieval_m3.json (ADR 0004): hit@5 1.00, separable threshold.
+    embed_model: str = "google/embeddinggemma-300m"
+    embed_cache_dir: str = "var/models"
+    rag_top_k: int = 5
+    # Calibrated for embeddinggemma: answerable top-1 >= 0.316, off-topic <= 0.261.
+    rag_min_score: float = 0.29
+    rag_timeout_s: float = 3.0
+
     # --- Tracing (Langfuse Cloud). Disabled when keys are missing. ---
     langfuse_public_key: str | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str = "https://cloud.langfuse.com"
+
+    @property
+    def support_contact(self) -> str:
+        """Human contact channels, as the assistant should name them."""
+        parts = ['the "Kontakt" form in this app', self.support_email]
+        if self.support_phone:
+            parts.append(f"phone {self.support_phone}")
+        return ", ".join(parts[:-1]) + " or " + parts[-1]
 
     @property
     def secure_cookies(self) -> bool:
