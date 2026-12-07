@@ -120,6 +120,34 @@ knowledge; each case uses a throwaway guest session that is deleted afterwards):
 cd backend; uv run python -m app.ai.evals     # cases: evals/cases/prnter_*.json
 ```
 
+## MCP server (M7, see ADR 0008)
+
+The shop's catalog, stock and quote tools are also available to MCP clients such as Claude
+Desktop or Claude Code. The server runs locally over stdio and acts for one registered account
+(role and permissions from the database, same rules as the chat; nothing listens on the network):
+
+```powershell
+cd backend; uv run python -m app.cli create-admin you@example.com   # if you have no account yet
+claude mcp add --transport stdio --env MCP_USER_EMAIL=you@example.com prnt-shop -- uv run --directory G:/path/to/prnt/backend python -m app.mcp
+```
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "prnt-shop": {
+      "command": "uv",
+      "args": ["run", "--directory", "G:/path/to/prnt/backend", "python", "-m", "app.mcp"],
+      "env": { "MCP_USER_EMAIL": "you@example.com" }
+    }
+  }
+}
+```
+
+It needs the running Postgres (Docker is fine) and reads the backend `.env`. Then ask e.g.
+"Kolik stojí 30 černých triček s výšivkou na hrudi?".
+
 ## Tests
 
 ```powershell

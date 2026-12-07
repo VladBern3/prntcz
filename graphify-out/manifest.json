@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "backend/app/core/config.py": {
-    "mtime": 1796654443.9600315,
-    "seen": 1796654884.7554789,
-    "ast_hash": "82896e5280244fa413f0d265c5f6a056",
+    "mtime": 1796655418.8923125,
+    "seen": 1796655519.7937956,
+    "ast_hash": "12990d7197f743d810bf1d60706c2b14",
     "semantic_hash": ""
   },
   "backend/app/core/request_id.py": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "backend/pyproject.toml": {
-    "mtime": 1796647053.865635,
-    "seen": 1796648287.9300954,
-    "ast_hash": "289b9a76451ba685666b7bd7dcbb8971",
+    "mtime": 1796655356.5231092,
+    "seen": 1796655519.7938294,
+    "ast_hash": "336eae62be9dcf01b4bc322937395b1d",
     "semantic_hash": ""
   },
   "backend/tests/__init__.py": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796654882.655353,
-    "seen": 1796654884.755578,
-    "ast_hash": "947913fc28167b3f39ffeef14ab7378f",
+    "mtime": 1796655518.0790493,
+    "seen": 1796655519.7938914,
+    "ast_hash": "2c590e14bb0cdd2ca3346e941f1f4272",
     "semantic_hash": ""
   },
   "docs/adr/0001-stack.md": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "docs/milestones.md": {
-    "mtime": 1796654779.256596,
-    "seen": 1796654884.7555985,
-    "ast_hash": "1f4e2d96473327b44a62d4538f29a365",
+    "mtime": 1796655512.8160398,
+    "seen": 1796655519.7939057,
+    "ast_hash": "c9c463e05e98cfef684fac7b07ba545a",
     "semantic_hash": ""
   },
   "evals/README.md": {
@@ -993,6 +993,36 @@
     "mtime": 1796654769.34777,
     "seen": 1796654884.7555974,
     "ast_hash": "8ec584758618dd2988ac30fd82b55ce1",
+    "semantic_hash": ""
+  },
+  "backend/app/mcp/__init__.py": {
+    "mtime": 1796655418.8301437,
+    "seen": 1796655519.793802,
+    "ast_hash": "48798fa486d908ddd1f91d8e3f4d65a9",
+    "semantic_hash": ""
+  },
+  "backend/app/mcp/__main__.py": {
+    "mtime": 1796655418.8592887,
+    "seen": 1796655519.7938032,
+    "ast_hash": "18c4308421b4c6901a8c7be883d55494",
+    "semantic_hash": ""
+  },
+  "backend/app/mcp/server.py": {
+    "mtime": 1796655436.7846131,
+    "seen": 1796655519.793804,
+    "ast_hash": "1c6149cfe0fe66f82cc0018744ac20f6",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_mcp.py": {
+    "mtime": 1796655447.9844794,
+    "seen": 1796655519.7938437,
+    "ast_hash": "493dba7a4f983c5664077d6179175241",
+    "semantic_hash": ""
+  },
+  "docs/adr/0008-mcp-server.md": {
+    "mtime": 1796655499.1583354,
+    "seen": 1796655519.7939036,
+    "ast_hash": "dd2fc17e00eddf26f227ad35480e3b06",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

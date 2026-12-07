@@ -98,6 +98,10 @@ class Settings(BaseSettings):
     agent_tool_timeout_ms: int = 3000  # Postgres statement_timeout inside a tool
     agent_tool_result_chars: int = 4000  # tool output sent back to the model
 
+    # --- MCP server (local stdio, app/mcp). The registered account it acts for; set by the
+    # host that launches it (e.g. Claude Desktop config), never by the model.
+    mcp_user_email: str | None = None
+
     # --- Pricing ---
     price_list: str = "demo-2026-12"  # recorded on every quote; DEMO values until the owner's
     quote_ttl_days: int = 30

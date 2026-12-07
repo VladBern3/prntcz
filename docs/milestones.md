@@ -231,7 +231,29 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 ### Follow-ups (not blocking)
 - 1-hour cache TTL once there is steady traffic (2× write price).
 - Keep cached knowledge in history if cross-turn tail writes ever matter (see ADR limitation).
-## M7 — MCP + WhatsApp (mock)
+## M7 — MCP server
+
+### Plan
+- FastMCP adapter over the existing tool registry (`app/mcp`): `get_catalog`, `check_stock`,
+  `calculate_quote`; same validation, roles, timeouts and error mapping as the chat.
+- Identity from the host (`MCP_USER_EMAIL` -> registered user, role from DB, audited session);
+  local stdio only, no network endpoint. Details: [ADR 0008](adr/0008-mcp-server.md).
+
+### Acceptance tests
+- Discovery lists only the approved tools; schemas are strict, with no price/user/role fields.
+- Quote via MCP equals the chat's (10 993 Kč reference) and is owned by the MCP user.
+- Tampered arguments rejected; chat-only tools not callable; role filter applies.
+- Missing/unknown identity refuses to start; start is audited.
+- Manual stdio smoke run (`python -m app.mcp`) OK. Backend 200 tests.
+
+### Checklist ✅
+- [x] Adapter, identity, stdio entry point
+- [x] MCP client tests, ADR 0008, README (Claude Desktop / Claude Code setup)
+
+### Follow-ups (not blocking)
+- Streamable HTTP with real auth + rate limits, only if a remote client is needed.
+
+## Next — WhatsApp (mock, with consent) and production hardening
 
 ## Known limitations / open business decisions
 - Real support phone number (optional `SUPPORT_PHONE`; Kontakt form + email for now)
