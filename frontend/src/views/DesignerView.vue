@@ -157,32 +157,44 @@ async function save() {
 </script>
 
 <template>
-  <main v-if="product" class="mx-auto grid max-w-6xl gap-8 p-8 lg:grid-cols-[auto_1fr]">
-    <section class="space-y-2">
-      <DesignerCanvas
-        v-if="area"
-        :product-slug="product.slug"
-        :color-code="doc.color_code"
-        :color-hex="colorHex"
-        :area="area"
-        :placements="doc.placements"
-        @change="onCanvasChange"
-      />
-      <p class="text-xs text-neutral-500">{{ t('designer.hint') }} {{ t('designer.preview') }}</p>
+  <main
+    v-if="product"
+    class="grid gap-6 px-6 pt-6 pb-10 lg:h-[calc(100dvh-5rem)] lg:min-h-[36rem] lg:grid-cols-[minmax(22rem,26rem)_1fr]"
+  >
+    <!-- Shirt: the whole right side -->
+    <section class="relative flex min-h-[70vw] flex-col overflow-hidden rounded-3xl bg-card sm:min-h-[28rem] lg:order-2 lg:min-h-0">
+      <div class="min-h-0 flex-1 p-4">
+        <DesignerCanvas
+          v-if="area"
+          fluid
+          :product-slug="product.slug"
+          :color-code="doc.color_code"
+          :color-hex="colorHex"
+          :area="area"
+          :placements="doc.placements"
+          @change="onCanvasChange"
+        />
+      </div>
+      <p class="px-6 pb-4 text-center text-xs text-neutral-500">{{ t('designer.hint') }} {{ t('designer.preview') }}</p>
     </section>
 
-    <section class="space-y-6">
-      <h1 class="text-2xl font-bold">{{ loc(product, 'name') }}</h1>
+    <!-- Configuration -->
+    <section class="card flex flex-col gap-6 lg:order-1 lg:overflow-y-auto">
+      <h1 class="text-3xl font-bold tracking-tight">{{ loc(product, 'name') }}</h1>
 
       <div>
-        <h2 class="mb-2 font-medium">{{ t('designer.color') }}</h2>
-        <div class="flex gap-2">
+        <h2 class="mb-2 text-sm font-semibold">{{ t('designer.color') }}</h2>
+        <div class="flex gap-3">
           <button
             v-for="c in colors"
             :key="c.code"
             :title="c.label"
             :aria-label="c.label"
-            :class="['h-9 w-9 rounded-full border-2', c.code === doc.color_code ? 'border-neutral-900' : 'border-neutral-300']"
+            :aria-pressed="c.code === doc.color_code"
+            :class="[
+              'h-10 w-10 rounded-full border border-neutral-300 ring-offset-2 transition',
+              c.code === doc.color_code ? 'ring-2 ring-coral' : 'hover:ring-2 hover:ring-neutral-300',
+            ]"
             :style="{ backgroundColor: c.hex }"
             data-testid="color"
             @click="doc.color_code = c.code; doc.quantities = {}"
@@ -191,22 +203,28 @@ async function save() {
       </div>
 
       <div>
-        <h2 class="mb-2 font-medium">{{ t('designer.area') }}</h2>
+        <h2 class="mb-2 text-sm font-semibold">{{ t('designer.area') }}</h2>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="a in product.print_areas"
             :key="a.code"
-            :class="['rounded-lg border px-3 py-1.5 text-sm', a.code === areaCode ? 'border-coral bg-coral text-white' : 'border-neutral-300']"
+            :class="['chip', a.code === areaCode && 'chip-active']"
+            :aria-pressed="a.code === areaCode"
             @click="areaCode = a.code"
           >
-            {{ loc(a, 'name') }} ({{ a.width_mm }}×{{ a.height_mm }} mm)
+            {{ loc(a, 'name') }} <span class="opacity-70">{{ a.width_mm }}×{{ a.height_mm }}</span>
           </button>
         </div>
       </div>
 
-      <div class="space-y-2">
-        <label class="inline-block cursor-pointer rounded-lg border border-dashed border-neutral-400 px-4 py-2 text-sm hover:bg-neutral-50">
-          {{ busy === 'upload' ? t('designer.uploading') : t('designer.upload') }}
+      <div class="space-y-3">
+        <label
+          class="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-coral/40 bg-card px-4 py-5 text-center text-sm transition hover:border-coral"
+        >
+          <svg viewBox="0 0 24 24" class="h-6 w-6 text-coral" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4" /><polyline points="7 9 12 4 17 9" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+          </svg>
+          <span class="font-medium">{{ busy === 'upload' ? t('designer.uploading') : t('designer.upload') }}</span>
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -216,10 +234,10 @@ async function save() {
             @change="onUpload"
           >
         </label>
-        <ul class="space-y-1 text-sm">
-          <li v-for="{ p, i } in areaPlacements" :key="i" class="flex items-center gap-3">
-            <span class="text-neutral-500">#{{ i + 1 }}</span>
-            <select v-model="p.method" class="rounded border border-neutral-300 px-2 py-1" :aria-label="t('designer.method')">
+        <ul class="space-y-2 text-sm">
+          <li v-for="{ p, i } in areaPlacements" :key="i" class="flex items-center gap-3 rounded-xl bg-card px-3 py-2">
+            <span class="font-semibold text-coral">#{{ i + 1 }}</span>
+            <select v-model="p.method" class="field flex-1 px-3 py-1.5" :aria-label="t('designer.method')">
               <option v-for="m in area?.methods" :key="m" :value="m">{{ t(`designer.${m}`) }}</option>
             </select>
             <button class="text-red-700 hover:underline" @click="doc.placements.splice(i, 1)">{{ t('designer.remove') }}</button>
@@ -229,42 +247,45 @@ async function save() {
       </div>
 
       <div>
-        <h2 class="mb-2 font-medium">{{ t('designer.quantities') }}</h2>
-        <div class="flex flex-wrap gap-3">
-          <label v-for="v in sizes" :key="v.size" class="flex flex-col text-sm">
-            <span>{{ v.size }} <small v-if="!v.in_stock" class="text-red-700">{{ t('designer.outOfStock') }}</small></span>
+        <h2 class="mb-2 text-sm font-semibold">{{ t('designer.quantities') }}</h2>
+        <div class="grid grid-cols-5 gap-2">
+          <label v-for="v in sizes" :key="v.size" class="flex flex-col text-center text-sm">
+            <span class="mb-1 font-medium">{{ v.size }}</span>
             <input
               type="number"
               min="0"
               max="10000"
-              class="w-20 rounded border border-neutral-300 px-2 py-1"
+              class="field w-full px-1 py-2 text-center"
               :disabled="!v.in_stock"
               :value="doc.quantities[v.size] ?? ''"
               @input="setQty(v.size, ($event.target as HTMLInputElement).value)"
             >
+            <small v-if="!v.in_stock" class="mt-1 text-red-700">{{ t('designer.outOfStock') }}</small>
           </label>
         </div>
-        <p class="mt-2 text-sm">{{ t('designer.total') }}: <strong>{{ total }}</strong></p>
+        <p class="mt-3 text-sm">{{ t('designer.total') }}: <strong>{{ total }}</strong></p>
       </div>
 
-      <div class="space-y-2">
-        <button
-          class="btn-secondary"
-          :disabled="busy !== null || invalid"
-          data-testid="save"
-          @click="save"
-        >
-          {{ busy === 'save' ? t('designer.saving') : t('designer.save') }}
-        </button>
-        <RouterLink
-          v-if="canOrder"
-          :to="{ name: 'checkout', params: { designId } }"
-          class="btn-primary ml-3"
-          data-testid="order"
-        >
-          {{ t('designer.order') }}
-        </RouterLink>
-        <p v-else-if="designId && dirty" class="text-xs text-neutral-500">{{ t('designer.saveToOrder') }}</p>
+      <div class="mt-auto space-y-3 border-t border-neutral-100 pt-5">
+        <div class="flex flex-wrap gap-3">
+          <button
+            class="btn-secondary"
+            :disabled="busy !== null || invalid"
+            data-testid="save"
+            @click="save"
+          >
+            {{ busy === 'save' ? t('designer.saving') : t('designer.save') }}
+          </button>
+          <RouterLink
+            v-if="canOrder"
+            :to="{ name: 'checkout', params: { designId } }"
+            class="btn-primary flex-1"
+            data-testid="order"
+          >
+            {{ t('designer.order') }} <span aria-hidden="true">›</span>
+          </RouterLink>
+        </div>
+        <p v-if="!canOrder && designId && dirty" class="text-xs text-neutral-500">{{ t('designer.saveToOrder') }}</p>
         <div v-if="message && !(message.kind === 'ok' && dirty)" :class="message.kind === 'ok' ? 'text-emerald-700' : 'text-red-700'" class="text-sm" role="status">
           {{ message.text }}
           <ul v-if="message.errors" class="list-disc pl-5">

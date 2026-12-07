@@ -65,20 +65,20 @@ async function remove(d: Design) {
 </script>
 
 <template>
-  <main class="mx-auto max-w-5xl space-y-8 p-8">
-    <h1 class="text-2xl font-bold">{{ t('studio.title') }}</h1>
+  <main class="page max-w-6xl space-y-8">
+    <h1 class="page-title">{{ t('studio.title') }}</h1>
 
-    <p v-if="isGuest" class="rounded-lg bg-amber-50 p-4 text-sm" data-testid="guest-note">
+    <p v-if="isGuest" class="rounded-2xl bg-coral-soft p-4 text-sm" data-testid="guest-note">
       {{ t('studio.guestNote') }}
       <RouterLink to="/login" class="font-medium underline">{{ t('studio.register') }}</RouterLink>
     </p>
     <p v-if="error" class="text-red-700" role="alert">{{ t('studio.loadError') }}</p>
 
     <section v-if="orders.length" class="space-y-3" data-testid="orders">
-      <h2 class="text-lg font-semibold">{{ t('studio.orders') }}</h2>
-      <article v-for="o in orders" :key="o.id" class="rounded-lg border border-neutral-200">
+      <h2 class="text-xl font-semibold">{{ t('studio.orders') }}</h2>
+      <article v-for="o in orders" :key="o.id" class="card overflow-hidden p-0">
         <button
-          class="flex w-full flex-wrap items-center gap-4 p-4 text-left hover:bg-neutral-50"
+          class="flex w-full flex-wrap items-center gap-4 px-6 py-4 text-left transition hover:bg-card"
           :aria-expanded="openOrder === o.id"
           @click="openOrder = openOrder === o.id ? null : o.id"
         >
@@ -89,7 +89,7 @@ async function remove(d: Design) {
           <span class="text-sm">{{ o.pricing.total_quantity }} {{ t('studio.pcs') }}</span>
           <span class="font-medium">{{ formatPrice(o.total_minor, o.currency, locale) }}</span>
         </button>
-        <div v-if="openOrder === o.id" class="space-y-2 border-t p-4 text-sm">
+        <div v-if="openOrder === o.id" class="space-y-2 border-t border-neutral-100 bg-card/50 px-6 py-4 text-sm">
           <p>
             <span
               class="mr-1 inline-block h-3 w-3 rounded-full border align-middle"
@@ -111,12 +111,12 @@ async function remove(d: Design) {
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold">{{ t('studio.designs') }}</h2>
+      <h2 class="text-xl font-semibold">{{ t('studio.designs') }}</h2>
       <p v-if="!loading && !designs.length" class="text-neutral-500" data-testid="empty">
         {{ t('studio.empty') }} <RouterLink to="/" class="underline">{{ t('studio.start') }}</RouterLink>
       </p>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="designs">
-        <article v-for="d in designs" :key="d.id" class="space-y-3 rounded-lg border border-neutral-200 p-4">
+        <article v-for="d in designs" :key="d.id" class="card space-y-3">
           <div class="flex items-center gap-3">
             <span
               class="h-10 w-10 shrink-0 rounded-full border"

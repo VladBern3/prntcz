@@ -89,11 +89,11 @@ function fieldError(e: FieldError): string {
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl space-y-6 p-8">
-    <h1 class="text-2xl font-bold">{{ t('checkout.title') }}</h1>
+  <main class="page max-w-3xl space-y-6">
+    <h1 class="page-title">{{ t('checkout.title') }}</h1>
     <p v-if="loadError" class="text-red-700" role="alert">{{ loadError }}</p>
 
-    <section v-if="placed" class="space-y-3 rounded-lg border border-emerald-300 bg-emerald-50 p-6" data-testid="placed">
+    <section v-if="placed" class="card space-y-3 ring-2 ring-emerald-300" data-testid="placed">
       <h2 class="text-xl font-semibold">{{ t('checkout.thanks', { number: placed.number }) }}</h2>
       <p>{{ t('checkout.next') }}</p>
       <p class="flex gap-4">
@@ -103,7 +103,7 @@ function fieldError(e: FieldError): string {
     </section>
 
     <template v-else-if="design && quote">
-      <section class="rounded-lg border border-neutral-200 p-4">
+      <section class="card">
         <h2 class="mb-2 font-semibold">{{ t('checkout.summary') }}</h2>
         <table class="w-full text-sm">
           <tbody>
@@ -130,19 +130,19 @@ function fieldError(e: FieldError): string {
         >{{ t('checkout.editDesign') }}</RouterLink>
       </section>
 
-      <form class="space-y-4" @submit.prevent="submit">
+      <form class="card space-y-4" @submit.prevent="submit">
         <label class="block">
           <span class="text-sm">{{ t('checkout.name') }}</span>
-          <input v-model="form.name" name="name" required maxlength="120" autocomplete="name" class="mt-1 w-full rounded border border-neutral-300 px-3 py-2">
+          <input v-model="form.name" name="name" required maxlength="120" autocomplete="name" class="field mt-1 w-full">
         </label>
         <div class="grid gap-4 sm:grid-cols-2">
           <label class="block">
             <span class="text-sm">{{ t('checkout.email') }}</span>
-            <input v-model="form.email" name="email" type="email" required autocomplete="email" class="mt-1 w-full rounded border border-neutral-300 px-3 py-2">
+            <input v-model="form.email" name="email" type="email" required autocomplete="email" class="field mt-1 w-full">
           </label>
           <label class="block">
             <span class="text-sm">{{ t('checkout.phone') }}</span>
-            <input v-model="form.phone" name="phone" type="tel" required placeholder="+420 777 123 456" autocomplete="tel" class="mt-1 w-full rounded border border-neutral-300 px-3 py-2">
+            <input v-model="form.phone" name="phone" type="tel" required placeholder="+420 777 123 456" autocomplete="tel" class="field mt-1 w-full">
           </label>
         </div>
 
@@ -158,14 +158,14 @@ function fieldError(e: FieldError): string {
           </label>
           <label v-if="form.delivery_method === 'zasilkovna'" class="block">
             <span class="text-sm">{{ t('checkout.pickupPoint') }}</span>
-            <input v-model="form.pickup_point" name="pickup_point" required maxlength="300" class="mt-1 w-full rounded border border-neutral-300 px-3 py-2">
+            <input v-model="form.pickup_point" name="pickup_point" required maxlength="300" class="field mt-1 w-full">
           </label>
           <p class="text-xs text-neutral-500">{{ t('checkout.deliveryNote') }}</p>
         </fieldset>
 
         <label class="block">
           <span class="text-sm">{{ t('checkout.note') }}</span>
-          <textarea v-model="form.note" name="note" maxlength="1000" rows="3" class="mt-1 w-full rounded border border-neutral-300 px-3 py-2" />
+          <textarea v-model="form.note" name="note" maxlength="1000" rows="3" class="field mt-1 w-full" />
         </label>
 
         <p class="text-xs text-neutral-500">{{ t('checkout.paymentNote') }}</p>

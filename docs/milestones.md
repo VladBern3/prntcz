@@ -366,8 +366,18 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 ### Checklist ✅
 - [x] Juice homepage + feedback, Vue port, API price fields, tests, docs
 
+### Round 2 (owner feedback)
+- Smooth route transitions (fade + slide, off with `prefers-reduced-motion`).
+- Designer: the shirt fills the right side of the screen (Konva stage scaled to its container
+  via ResizeObserver; geometry stays in the 460 px logical space), configuration on the left.
+- Header: language as a segmented pill; account menu (avatar with initial: email, My Studio,
+  My data, admin, sign out) or a dark "Sign in" pill for guests.
+- Remaining pages restyled with shared classes (`page`, `page-title`, `card`, `field`, `chip`,
+  `btn-primary`, `btn-secondary`): checkout, My Studio, login, contact, privacy, admin.
+- Frontend 47 tests (account menu spec added).
+
 ### Follow-ups (not blocking)
-- Juice screens for the designer, checkout, My Studio and the admin order detail.
+- Optional Juice screens for the designer, checkout and admin if the owner wants a fresh take.
 
 ## Not planned now
 - WhatsApp channel: dropped by the owner (2026-12-07) until needed.

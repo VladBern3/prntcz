@@ -42,10 +42,68 @@
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-2 text-neutral-900 transition hover:border-coral hover:text-coral disabled:opacity-40;
   }
+  .page {
+    @apply mx-auto w-full px-6 pt-8 pb-10;
+  }
+  .page-title {
+    @apply text-4xl font-bold tracking-tight;
+  }
+  .card {
+    @apply rounded-2xl bg-white p-6 shadow-[0_5px_20px_rgba(17,17,17,0.08)] ring-1 ring-neutral-100;
+  }
+  .field {
+    @apply rounded-xl border border-neutral-300 bg-white px-4 py-2.5 outline-none transition focus:border-coral focus:ring-2 focus:ring-coral/20 disabled:bg-neutral-100;
+  }
+  .chip {
+    @apply rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-sm transition hover:border-coral;
+  }
+  .chip-active {
+    @apply border-coral bg-coral text-white;
+  }
   .section-heading {
     @apply text-3xl font-semibold tracking-tight sm:text-4xl;
   }
   .section-heading .accent {
     @apply block text-coral;
+  }
+}
+
+/* Route transitions (App.vue <Transition name="page">) */
+.page-enter-active {
+  transition:
+    opacity 220ms ease-out,
+    transform 220ms ease-out;
+}
+.page-leave-active {
+  transition:
+    opacity 120ms ease-in,
+    transform 120ms ease-in;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+/* Account menu */
+.pop-enter-active,
+.pop-leave-active {
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+.pop-enter-from,
+.pop-leave-to {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active,
+  .pop-enter-active,
+  .pop-leave-active {
+    transition: none;
   }
 }

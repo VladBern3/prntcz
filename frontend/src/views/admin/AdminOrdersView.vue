@@ -40,53 +40,55 @@ const date = (iso: string) =>
 </script>
 
 <template>
-  <main class="mx-auto max-w-6xl space-y-4 p-8">
-    <h1 class="text-2xl font-bold">{{ t('admin.ordersTitle') }}</h1>
+  <main class="page max-w-6xl space-y-6">
+    <h1 class="page-title">{{ t('admin.ordersTitle') }}</h1>
 
     <div class="flex flex-wrap items-center gap-3">
-      <select v-model="status" name="status" class="rounded border border-neutral-300 px-3 py-2 text-sm">
+      <select v-model="status" name="status" class="field text-sm">
         <option value="">{{ t('admin.allStatuses') }}</option>
         <option v-for="s in STATUSES" :key="s" :value="s">{{ t(`orderStatus.${s}`) }}</option>
       </select>
       <form class="flex gap-2" @submit.prevent="load">
-        <input v-model="q" name="q" :placeholder="t('admin.search')" class="w-64 rounded border border-neutral-300 px-3 py-2 text-sm">
-        <button class="rounded border border-neutral-300 px-3 py-2 text-sm hover:bg-neutral-50">{{ t('admin.find') }}</button>
+        <input v-model="q" name="q" :placeholder="t('admin.search')" class="field w-64 text-sm">
+        <button class="btn-secondary text-sm">{{ t('admin.find') }}</button>
       </form>
     </div>
 
     <p v-if="error" class="text-red-700" role="alert">{{ t('admin.loadError') }}</p>
     <p v-else-if="!loading && !orders.length" class="text-neutral-500">{{ t('admin.noOrders') }}</p>
 
-    <table v-if="orders.length" class="w-full text-left text-sm" data-testid="orders">
-      <thead class="border-b text-neutral-500">
-        <tr>
-          <th class="py-2">#</th>
-          <th>{{ t('admin.date') }}</th>
-          <th>{{ t('admin.customer') }}</th>
-          <th class="text-right">{{ t('admin.items') }}</th>
-          <th class="text-right">{{ t('admin.total') }}</th>
-          <th>{{ t('admin.delivery') }}</th>
-          <th>{{ t('admin.status') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="o in orders" :key="o.id" class="border-b hover:bg-neutral-50">
-          <td class="py-2">
-            <RouterLink :to="{ name: 'admin-order', params: { id: o.id } }" class="font-semibold underline">
-              {{ o.number }}
-            </RouterLink>
-          </td>
-          <td>{{ date(o.created_at) }}</td>
-          <td>
-            {{ o.customer_name }}
-            <div class="text-xs text-neutral-500">{{ o.email }} · {{ o.phone }}</div>
-          </td>
-          <td class="text-right">{{ o.total_quantity }}</td>
-          <td class="text-right">{{ formatPrice(o.total_minor, o.currency, locale) }}</td>
-          <td>{{ t(`checkout.${o.delivery_method}`) }}</td>
-          <td><StatusBadge :status="o.status" /></td>
-        </tr>
-      </tbody>
-    </table>
+    <div v-if="orders.length" class="card overflow-x-auto p-0">
+      <table class="w-full text-left text-sm [&_td]:px-4 [&_th]:px-4" data-testid="orders">
+        <thead class="border-b border-neutral-100 bg-card text-neutral-500">
+          <tr>
+            <th class="py-3">#</th>
+            <th>{{ t('admin.date') }}</th>
+            <th>{{ t('admin.customer') }}</th>
+            <th class="text-right">{{ t('admin.items') }}</th>
+            <th class="text-right">{{ t('admin.total') }}</th>
+            <th>{{ t('admin.delivery') }}</th>
+            <th>{{ t('admin.status') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="o in orders" :key="o.id" class="border-b border-neutral-100 transition hover:bg-card">
+            <td class="py-2">
+              <RouterLink :to="{ name: 'admin-order', params: { id: o.id } }" class="font-semibold underline">
+                {{ o.number }}
+              </RouterLink>
+            </td>
+            <td>{{ date(o.created_at) }}</td>
+            <td>
+              {{ o.customer_name }}
+              <div class="text-xs text-neutral-500">{{ o.email }} · {{ o.phone }}</div>
+            </td>
+            <td class="text-right">{{ o.total_quantity }}</td>
+            <td class="text-right">{{ formatPrice(o.total_minor, o.currency, locale) }}</td>
+            <td>{{ t(`checkout.${o.delivery_method}`) }}</td>
+            <td><StatusBadge :status="o.status" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </main>
 </template>

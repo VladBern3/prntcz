@@ -73,13 +73,13 @@ function move(status: OrderStatus) {
 </script>
 
 <template>
-  <main class="mx-auto max-w-6xl space-y-6 p-8">
-    <RouterLink :to="{ name: 'admin' }" class="text-sm underline">← {{ t('admin.back') }}</RouterLink>
+  <main class="page max-w-6xl space-y-6">
+    <RouterLink :to="{ name: 'admin' }" class="text-sm hover:text-coral">← {{ t('admin.back') }}</RouterLink>
     <p v-if="error" class="text-red-700" role="alert">{{ error }}</p>
 
     <template v-if="order">
       <header class="flex flex-wrap items-center gap-4">
-        <h1 class="text-2xl font-bold">{{ t('admin.order') }} #{{ order.number }}</h1>
+        <h1 class="page-title">{{ t('admin.order') }} #{{ order.number }}</h1>
         <StatusBadge :status="order.status" />
         <span class="text-sm text-neutral-500">{{ date(order.created_at) }}</span>
       </header>
@@ -100,7 +100,7 @@ function move(status: OrderStatus) {
       </section>
 
       <div class="grid gap-6 lg:grid-cols-2">
-        <section class="space-y-1 rounded-lg border border-neutral-200 p-4 text-sm">
+        <section class="card space-y-1 text-sm">
           <h2 class="mb-2 font-semibold">{{ t('admin.customer') }}</h2>
           <p class="text-base">{{ order.customer_name }}</p>
           <p><a :href="`mailto:${order.email}`" class="underline">{{ order.email }}</a></p>
@@ -115,7 +115,7 @@ function move(status: OrderStatus) {
           </template>
         </section>
 
-        <section class="space-y-2 rounded-lg border border-neutral-200 p-4 text-sm">
+        <section class="card space-y-2 text-sm">
           <h2 class="font-semibold">{{ t('admin.product') }}</h2>
           <p class="flex items-center gap-2">
             {{ order.product_name }} —
@@ -149,9 +149,9 @@ function move(status: OrderStatus) {
       </div>
 
       <section class="space-y-4">
-        <h2 class="text-lg font-semibold">{{ t('admin.production') }}</h2>
+        <h2 class="text-xl font-semibold">{{ t('admin.production') }}</h2>
         <div class="flex flex-wrap gap-6">
-          <figure v-for="a in areas" :key="a.code" class="space-y-1">
+          <figure v-for="a in areas" :key="a.code" class="card space-y-2 p-3">
             <DesignerCanvas
               :product-slug="order.product_slug"
               :color-code="order.color_code"
@@ -164,43 +164,45 @@ function move(status: OrderStatus) {
             <figcaption class="text-sm text-neutral-500">{{ a.name_cs }} ({{ a.width_mm }}×{{ a.height_mm }} mm)</figcaption>
           </figure>
         </div>
-        <table class="w-full text-left text-sm" data-testid="production">
-          <thead class="border-b text-neutral-500">
-            <tr>
-              <th class="py-2">{{ t('admin.logo') }}</th>
-              <th>{{ t('admin.area') }}</th>
-              <th>{{ t('admin.method') }}</th>
-              <th>{{ t('admin.size') }}</th>
-              <th>{{ t('admin.position') }}</th>
-              <th>{{ t('admin.source') }}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="p in order.production" :key="p.index" class="border-b">
-              <td class="py-2"><img :src="assetUrl(p.asset_id)" :alt="p.original_filename" class="h-12 w-12 rounded border object-contain"></td>
-              <td>{{ p.area_name }}</td>
-              <td>{{ t(`designer.${p.method}`) }}</td>
-              <td>{{ p.width_mm }} × {{ p.height_mm }} mm<span v-if="p.rotation">, {{ p.rotation }}°</span></td>
-              <td>{{ t('admin.fromTopLeft', { x: p.x_mm, y: p.y_mm }) }}</td>
-              <td>
-                {{ p.width_px }}×{{ p.height_px }} px,
-                <span :class="p.dpi < MIN_DPI ? 'font-semibold text-red-700' : ''">{{ p.dpi }} DPI</span>
-                <div v-if="p.dpi < MIN_DPI" class="text-xs text-red-700">{{ t('admin.lowDpi') }}</div>
-              </td>
-              <td>
-                <a :href="`${assetUrl(p.asset_id)}?download=true`" class="underline">{{ t('admin.download') }}</a>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="card overflow-x-auto p-0">
+          <table class="w-full text-left text-sm [&_td]:px-4 [&_th]:px-4" data-testid="production">
+            <thead class="border-b border-neutral-100 bg-card text-neutral-500">
+              <tr>
+                <th class="py-2">{{ t('admin.logo') }}</th>
+                <th>{{ t('admin.area') }}</th>
+                <th>{{ t('admin.method') }}</th>
+                <th>{{ t('admin.size') }}</th>
+                <th>{{ t('admin.position') }}</th>
+                <th>{{ t('admin.source') }}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="p in order.production" :key="p.index" class="border-b border-neutral-100">
+                <td class="py-2"><img :src="assetUrl(p.asset_id)" :alt="p.original_filename" class="h-12 w-12 rounded border object-contain"></td>
+                <td>{{ p.area_name }}</td>
+                <td>{{ t(`designer.${p.method}`) }}</td>
+                <td>{{ p.width_mm }} × {{ p.height_mm }} mm<span v-if="p.rotation">, {{ p.rotation }}°</span></td>
+                <td>{{ t('admin.fromTopLeft', { x: p.x_mm, y: p.y_mm }) }}</td>
+                <td>
+                  {{ p.width_px }}×{{ p.height_px }} px,
+                  <span :class="p.dpi < MIN_DPI ? 'font-semibold text-red-700' : ''">{{ p.dpi }} DPI</span>
+                  <div v-if="p.dpi < MIN_DPI" class="text-xs text-red-700">{{ t('admin.lowDpi') }}</div>
+                </td>
+                <td>
+                  <a :href="`${assetUrl(p.asset_id)}?download=true`" class="underline">{{ t('admin.download') }}</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section class="space-y-2">
         <h2 class="font-semibold">{{ t('admin.internalNote') }}</h2>
-        <textarea v-model="note" name="admin_note" rows="3" maxlength="5000" class="w-full rounded border border-neutral-300 px-3 py-2 text-sm" />
+        <textarea v-model="note" name="admin_note" rows="3" maxlength="5000" class="field w-full text-sm" />
         <div class="flex items-center gap-3">
-          <button :disabled="busy" class="rounded border border-neutral-300 px-4 py-2 text-sm hover:bg-neutral-50 disabled:opacity-40" @click="patch({ admin_note: note })">
+          <button :disabled="busy" class="btn-secondary text-sm" @click="patch({ admin_note: note })">
             {{ t('admin.saveNote') }}
           </button>
           <span v-if="saved" class="text-sm text-emerald-700" role="status">{{ t('admin.saved') }}</span>

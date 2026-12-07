@@ -33,11 +33,11 @@ async function erase() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-lg space-y-6 p-8">
-    <h1 class="text-2xl font-bold">{{ t('privacy.title') }}</h1>
+  <main class="page max-w-2xl space-y-6">
+    <h1 class="page-title">{{ t('privacy.title') }}</h1>
     <p class="text-sm text-neutral-700">{{ t('privacy.intro') }}</p>
 
-    <section class="space-y-4 rounded-lg border border-red-200 p-4">
+    <section class="card space-y-4 ring-red-200">
       <h2 class="font-semibold">{{ t('privacy.eraseTitle') }}</h2>
       <p v-if="done" class="text-sm text-green-700" role="status" data-testid="erased">{{ t('privacy.done') }}</p>
       <form v-else class="space-y-3" @submit.prevent="erase">
@@ -50,7 +50,7 @@ async function erase() {
             type="password"
             required
             autocomplete="current-password"
-            class="mt-1 w-full rounded border border-neutral-300 px-3 py-2"
+            class="field mt-1 w-full"
           >
         </label>
         <label class="flex items-center gap-2 text-sm">
@@ -61,7 +61,7 @@ async function erase() {
         <button
           type="submit"
           :disabled="!confirmed || busy"
-          class="rounded-lg bg-red-700 px-5 py-2 text-white hover:bg-red-600 disabled:opacity-40"
+          class="inline-flex rounded-full bg-red-700 px-6 py-2.5 font-semibold text-white transition hover:bg-red-600 disabled:opacity-40"
         >
           {{ t('privacy.submit') }}
         </button>

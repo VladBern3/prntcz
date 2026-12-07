@@ -3,7 +3,7 @@ import { createI18n } from 'vue-i18n'
 export const messages = {
   cs: {
     tagline: 'Potisk a vlastní výšivky na trička',
-    nav: { home: 'PRNT.CZ domů', main: 'Hlavní navigace', catalog: 'Katalog', feedback: 'Kontakt', privacy: 'Moje data', studio: 'Moje studio', admin: 'Administrace', login: 'Přihlásit', logout: 'Odhlásit' },
+    nav: { home: 'PRNT.CZ domů', main: 'Hlavní navigace', language: 'Jazyk', signedInAs: 'Přihlášen jako', catalog: 'Katalog', feedback: 'Kontakt', privacy: 'Moje data', studio: 'Moje studio', admin: 'Administrace', login: 'Přihlásit', logout: 'Odhlásit' },
     status: {
       title: 'Stav systému',
       loading: 'Kontroluji…',
@@ -287,7 +287,7 @@ export const messages = {
   },
   en: {
     tagline: 'Prints and custom embroidery on t-shirts',
-    nav: { home: 'PRNT.CZ home', main: 'Main navigation', catalog: 'Catalog', feedback: 'Contact', privacy: 'My data', studio: 'My Studio', admin: 'Admin', login: 'Sign in', logout: 'Sign out' },
+    nav: { home: 'PRNT.CZ home', main: 'Main navigation', language: 'Language', signedInAs: 'Signed in as', catalog: 'Catalog', feedback: 'Contact', privacy: 'My data', studio: 'My Studio', admin: 'Admin', login: 'Sign in', logout: 'Sign out' },
     status: {
       title: 'System status',
       loading: 'Checking…',

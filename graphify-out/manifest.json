@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.vue": {
-    "mtime": 1796663519.8911152,
-    "seen": 1796663579.6530263,
-    "ast_hash": "8223b1de236edc7c755ca0cf3966de0b",
+    "mtime": 1796663964.2673976,
+    "seen": 1796664013.3073986,
+    "ast_hash": "cc0d2ff6e82a687a8fbd2d0cfe973118",
     "semantic_hash": ""
   },
   "frontend/src/api/health.ts": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "frontend/src/i18n.ts": {
-    "mtime": 1796663339.7737348,
-    "seen": 1796663579.6530473,
-    "ast_hash": "6da3b7b848cd322ea192bda74804ee2f",
+    "mtime": 1796663877.08577,
+    "seen": 1796664013.3074229,
+    "ast_hash": "9d40e139caca0a8a062b51a090e5d654",
     "semantic_hash": ""
   },
   "frontend/src/main.ts": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "frontend/src/style.css": {
-    "mtime": 1796663519.8890786,
-    "seen": 1796663579.6530519,
-    "ast_hash": "5064b19196205c5def8cdd1160456ea0",
+    "mtime": 1796663852.2263043,
+    "seen": 1796664013.307428,
+    "ast_hash": "b214ef9f9838611465103ea9d8415579",
     "semantic_hash": ""
   },
   "frontend/tsconfig.app.json": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "docs/milestones.md": {
-    "mtime": 1796663554.2129464,
-    "seen": 1796663579.653095,
-    "ast_hash": "5fc44e42a193cbef7b73fc45ef4db13d",
+    "mtime": 1796664011.3572738,
+    "seen": 1796664013.3074706,
+    "ast_hash": "04a741a502d676c6c8ab802222264384",
     "semantic_hash": ""
   },
   "evals/README.md": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "frontend/src/designer/DesignerCanvas.vue": {
-    "mtime": 1796659160.6978323,
-    "seen": 1796659593.379536,
-    "ast_hash": "7f80d1635b9c9aa20a85af55d37132a7",
+    "mtime": 1796663887.4457486,
+    "seen": 1796664013.3074164,
+    "ast_hash": "e1cb1fa51c26c1cdd77ce0457d21d1a8",
     "semantic_hash": ""
   },
   "frontend/src/designer/geometry.spec.ts": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "frontend/src/views/DesignerView.vue": {
-    "mtime": 1796663393.0980947,
-    "seen": 1796663579.6530566,
-    "ast_hash": "1e748776bace65a97d5fce66cb5297b1",
+    "mtime": 1796663914.078529,
+    "seen": 1796664013.3074322,
+    "ast_hash": "8b67d6728617f6408e8530be056b03d8",
     "semantic_hash": ""
   },
   "frontend/src/views/FeedbackView.spec.ts": {
@@ -504,15 +504,15 @@
     "semantic_hash": ""
   },
   "frontend/src/views/FeedbackView.vue": {
-    "mtime": 1796663393.0980947,
-    "seen": 1796663579.6530583,
-    "ast_hash": "7164d5ef5461fe59479fdb7752802d1c",
+    "mtime": 1796663949.2685587,
+    "seen": 1796664013.3074343,
+    "ast_hash": "e54424a1479ebc974c59077eec426025",
     "semantic_hash": ""
   },
   "frontend/src/views/LoginView.vue": {
-    "mtime": 1796663393.0990956,
-    "seen": 1796663579.653059,
-    "ast_hash": "2bc9e42fd6221b7cbfdf167b9538dc5a",
+    "mtime": 1796663949.2675507,
+    "seen": 1796664013.307435,
+    "ast_hash": "0b3a027e5e86cfee089858c781a33457",
     "semantic_hash": ""
   },
   "docs/adr/0002-designer-canvas-konva.md": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "frontend/src/views/PrivacyView.vue": {
-    "mtime": 1796658089.2798376,
-    "seen": 1796658337.3716264,
-    "ast_hash": "b646cb8988718717168ee2ec8f844b3f",
+    "mtime": 1796663934.889757,
+    "seen": 1796664013.307437,
+    "ast_hash": "8de6c80ff32f67cfb2307c88449abc30",
     "semantic_hash": ""
   },
   "scripts/backup.sh": {
@@ -1152,9 +1152,9 @@
     "semantic_hash": ""
   },
   "frontend/src/views/CheckoutView.vue": {
-    "mtime": 1796663393.0970948,
-    "seen": 1796663579.6530557,
-    "ast_hash": "cfb9d3972d77cc5e632d4c4ff6a82fcc",
+    "mtime": 1796663949.2695591,
+    "seen": 1796664013.3074315,
+    "ast_hash": "11cc4e7acab57cf78853c238529c33fa",
     "semantic_hash": ""
   },
   "frontend/src/views/admin/AdminOrderView.spec.ts": {
@@ -1164,15 +1164,15 @@
     "semantic_hash": ""
   },
   "frontend/src/views/admin/AdminOrderView.vue": {
-    "mtime": 1796663393.100098,
-    "seen": 1796663579.653065,
-    "ast_hash": "6aa6755d7cd90b56a1cfb53706ef2196",
+    "mtime": 1796663964.2673976,
+    "seen": 1796664013.3074408,
+    "ast_hash": "74aa0430b2d64091ce60641bc54f7d74",
     "semantic_hash": ""
   },
   "frontend/src/views/admin/AdminOrdersView.vue": {
-    "mtime": 1796660143.94727,
-    "seen": 1796660238.2413044,
-    "ast_hash": "86efbcf35b8bcf9136dbe8a53b85df2b",
+    "mtime": 1796663964.2673976,
+    "seen": 1796664013.3074417,
+    "ast_hash": "8587ae3da65f8264909b799290136dd8",
     "semantic_hash": ""
   },
   "backend/app/ai/prompts/prnter_v6.md": {
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "frontend/src/views/StudioView.vue": {
-    "mtime": 1796663393.0990956,
-    "seen": 1796663579.6530628,
-    "ast_hash": "f3c36389ebb78c059d847b48d569b988",
+    "mtime": 1796663934.8907602,
+    "seen": 1796664013.3074389,
+    "ast_hash": "252d901defcadd865123c9ac1883d484",
     "semantic_hash": ""
   },
   "design/juice/make_assets.py": {
@@ -1299,6 +1299,18 @@
     "mtime": 1796663278.17703,
     "seen": 1796663579.6531181,
     "ast_hash": "7cde13483d9fec4f1966b2e44665adc3",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/AccountMenu.spec.ts": {
+    "mtime": 1796663977.3889465,
+    "seen": 1796664013.3074088,
+    "ast_hash": "e52eec393d9e6f792fa287c53e6a199c",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/AccountMenu.vue": {
+    "mtime": 1796663866.6283183,
+    "seen": 1796664013.3074102,
+    "ast_hash": "62bb4c8155f4e6f27dc6edcfe90d145c",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

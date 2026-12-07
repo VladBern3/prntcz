@@ -20,12 +20,13 @@ const props = defineProps<{
   placements: Placement[] // all placements; only those for `area` are drawn
   readonly?: boolean // admin/order preview: no dragging or resizing
   assetUrl?: (assetId: string) => string // admin reads order logos through the order
+  fluid?: boolean // fill the parent (largest square that fits); otherwise a fixed SIZE square
 }>()
 const emit = defineEmits<{
   change: [index: number, geom: Pick<Placement, 'x' | 'y' | 'width' | 'height' | 'rotation'>]
 }>()
 
-const SIZE = 460 // square stage; photos are square
+const SIZE = 460 // logical stage size; all geometry is in this space and scaled for display
 
 // Fallback for products without photos: a simple silhouette and fixed area positions.
 const SILHOUETTE = [175, 30, 135, 40, 65, 90, 100, 160, 130, 140, 130, 440, 330, 440, 330, 140, 360, 160, 395, 90, 325, 40, 285, 30, 260, 50, 230, 55, 205, 50]
@@ -37,6 +38,9 @@ function fallbackRect(a: PrintArea): Rect {
 }
 
 const container = ref<HTMLDivElement>()
+const wrapper = ref<HTMLDivElement>()
+const side = ref(SIZE)
+let observer: ResizeObserver | null = null
 let stage: Konva.Stage | null = null
 let layer: Konva.Layer
 let photo: Konva.Image
@@ -157,23 +161,42 @@ onMounted(() => {
     if (e.target === stage || e.target === silhouette) transformer.nodes([])
   })
   render()
+  if (props.fluid && wrapper.value && typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry!.contentRect
+      resize(Math.max(200, Math.floor(Math.min(width, height))))
+    })
+    observer.observe(wrapper.value)
+  }
 })
+
+/** Display size only: the stage is scaled, so geometry and pointer handling stay in SIZE space. */
+function resize(px: number) {
+  if (!stage || px === side.value) return
+  side.value = px
+  stage.size({ width: px, height: px })
+  stage.scale({ x: px / SIZE, y: px / SIZE })
+  stage.batchDraw()
+}
 
 watch(() => [props.productSlug, props.colorCode, props.colorHex, props.area, props.placements], render, {
   deep: true,
 })
 
 onBeforeUnmount(() => {
+  observer?.disconnect()
   stage?.destroy()
   stage = null
 })
 </script>
 
 <template>
-  <div
-    ref="container"
-    class="rounded-xl border border-neutral-200 bg-neutral-100"
-    :style="{ width: `${SIZE}px`, height: `${SIZE}px` }"
-    data-testid="designer-canvas"
-  />
+  <div ref="wrapper" :class="fluid ? 'flex h-full w-full items-center justify-center' : 'inline-block'">
+    <div
+      ref="container"
+      :class="fluid ? '' : 'rounded-xl border border-neutral-200 bg-neutral-100'"
+      :style="{ width: `${side}px`, height: `${side}px` }"
+      data-testid="designer-canvas"
+    />
+  </div>
 </template>

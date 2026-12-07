@@ -22,25 +22,25 @@ async function submit() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-xl p-8">
-    <h1 class="mb-6 text-2xl font-bold">{{ t('feedback.title') }}</h1>
-    <p v-if="state === 'sent'" class="text-emerald-700" role="status" data-testid="sent">{{ t('feedback.sent') }}</p>
-    <form v-else class="space-y-4" @submit.prevent="submit">
+  <main class="page max-w-2xl">
+    <h1 class="page-title mb-6">{{ t('feedback.title') }}</h1>
+    <p v-if="state === 'sent'" class="card text-emerald-700 ring-2 ring-emerald-300" role="status" data-testid="sent">{{ t('feedback.sent') }}</p>
+    <form v-else class="card space-y-4" @submit.prevent="submit">
       <label class="block">
         <span class="text-sm">{{ t('feedback.name') }}</span>
-        <input v-model="form.name" required maxlength="120" class="mt-1 w-full rounded border border-neutral-300 px-3 py-2" name="name">
+        <input v-model="form.name" required maxlength="120" class="field mt-1 w-full" name="name">
       </label>
       <label class="block">
         <span class="text-sm">{{ t('feedback.email') }}</span>
-        <input v-model="form.email" type="email" required class="mt-1 w-full rounded border border-neutral-300 px-3 py-2" name="email">
+        <input v-model="form.email" type="email" required class="field mt-1 w-full" name="email">
       </label>
       <label class="block">
         <span class="text-sm">{{ t('feedback.phone') }}</span>
-        <input v-model="form.phone" type="tel" class="mt-1 w-full rounded border border-neutral-300 px-3 py-2" name="phone">
+        <input v-model="form.phone" type="tel" class="field mt-1 w-full" name="phone">
       </label>
       <label class="block">
         <span class="text-sm">{{ t('feedback.message') }}</span>
-        <textarea v-model="form.message" required minlength="5" maxlength="5000" rows="5" class="mt-1 w-full rounded border border-neutral-300 px-3 py-2" name="message" />
+        <textarea v-model="form.message" required minlength="5" maxlength="5000" rows="5" class="field mt-1 w-full" name="message" />
       </label>
       <label class="flex items-start gap-2 text-sm">
         <input v-model="form.whatsapp_consent" type="checkbox" class="mt-1" name="whatsapp_consent">

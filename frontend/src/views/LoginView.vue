@@ -35,12 +35,12 @@ async function submit() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-sm p-8">
-    <h1 class="mb-6 text-2xl font-bold">{{ mode === 'login' ? t('auth.login') : t('auth.register') }}</h1>
-    <form class="space-y-4" @submit.prevent="submit">
+  <main class="page max-w-md">
+    <h1 class="page-title mb-6">{{ mode === 'login' ? t('auth.login') : t('auth.register') }}</h1>
+    <form class="card space-y-4" @submit.prevent="submit">
       <label class="block">
         <span class="text-sm">{{ t('auth.email') }}</span>
-        <input v-model="email" type="email" required autocomplete="email" class="mt-1 w-full rounded border border-neutral-300 px-3 py-2">
+        <input v-model="email" type="email" required autocomplete="email" class="field mt-1 w-full">
       </label>
       <label class="block">
         <span class="text-sm">{{ t('auth.password') }}</span>
@@ -51,7 +51,7 @@ async function submit() {
           minlength="8"
           maxlength="128"
           :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
-          class="mt-1 w-full rounded border border-neutral-300 px-3 py-2"
+          class="field mt-1 w-full"
         >
       </label>
       <p class="text-xs text-neutral-500">{{ t('auth.keepDesigns') }}</p>
@@ -60,7 +60,7 @@ async function submit() {
         {{ mode === 'login' ? t('auth.submitLogin') : t('auth.submitRegister') }}
       </button>
     </form>
-    <button class="mt-4 text-sm underline" @click="mode = mode === 'login' ? 'register' : 'login'">
+    <button class="mt-4 text-sm underline hover:text-coral" @click="mode = mode === 'login' ? 'register' : 'login'">
       {{ mode === 'login' ? t('auth.switchToRegister') : t('auth.switchToLogin') }}
     </button>
   </main>

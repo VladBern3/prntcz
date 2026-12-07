@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 
 import type { Locale } from './i18n'
 import ChatWidget from './chat/ChatWidget.vue'
+import AccountMenu from './components/AccountMenu.vue'
 import WordmarkLogo from './components/WordmarkLogo.vue'
 import { useSession } from './stores/session'
 
@@ -38,32 +39,28 @@ onMounted(() => {
         <RouterLink to="/privacy" class="hover:text-coral" active-class="font-semibold">{{ t('nav.privacy') }}</RouterLink>
         <RouterLink v-if="session.me?.role === 'admin'" to="/admin" class="font-semibold text-coral hover:underline">{{ t('nav.admin') }}</RouterLink>
       </nav>
-      <div class="flex items-center gap-5 text-sm">
-        <span>
-          <template v-for="(l, i) in locales" :key="l">
-            <span v-if="i" class="px-1">/</span>
-            <button
-              :class="locale === l ? 'font-bold' : 'hover:underline'"
-              :aria-pressed="locale === l"
-              @click="locale = l"
-            >{{ l.toUpperCase() }}</button>
-          </template>
-        </span>
-        <template v-if="session.me?.email">
-          <span class="hidden max-w-48 truncate sm:inline">{{ session.me.email }}</span>
-          <button class="hover:underline" @click="session.logout()">{{ t('nav.logout') }}</button>
-        </template>
-        <RouterLink v-else to="/login" class="flex items-center gap-1.5 hover:underline">
-          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
-          </svg>
-          {{ t('nav.login') }}
-        </RouterLink>
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 items-center rounded-full bg-white/70 p-1 text-xs font-semibold backdrop-blur" role="group" :aria-label="t('nav.language')">
+          <button
+            v-for="l in locales"
+            :key="l"
+            class="h-8 rounded-full px-3 transition"
+            :class="locale === l ? 'bg-ink text-white' : 'text-neutral-600 hover:text-ink'"
+            :aria-pressed="locale === l"
+            @click="locale = l"
+          >
+            {{ l.toUpperCase() }}
+          </button>
+        </div>
+        <AccountMenu />
       </div>
     </header>
 
-    <RouterView class="flex-1" />
+    <RouterView v-slot="{ Component, route: r }">
+      <Transition name="page" mode="out-in">
+        <component :is="Component" :key="r.path" class="flex-1" />
+      </Transition>
+    </RouterView>
 
     <footer class="mx-auto w-full max-w-6xl px-6 pb-8" :class="isHome ? 'mt-24' : 'mt-16'">
       <div v-if="isHome" class="text-coral">
