@@ -31,7 +31,7 @@ Deterministic tests mock the LLM; the live-model suite runs separately and costs
 |---|---|---|---|---|
 | 2026-12-07 | prnter_m2 | prnter@v1 | 10/10 | ~$0.07 |
 | 2026-12-07 | prnter_m2 + prnter_m3 | prnter@v2 | 10/10 + 13/13 | ~$0.33 |
-| 2026-12-07 | prnter_m4 | prnter@v3 | 8/8 | ~$0.45 |
+| 2026-12-07 | prnter_m2 + m3 + m4 | prnter@v3 | 10/10 + 13/13 + 8/8 | ~$1.20 |
 | 2026-12-07 | retrieval_m3 | embeddinggemma-300m | hit@1 0.89, hit@5 1.00 | free |
 
 Answers are not deterministic: a single failing run is re-checked by reading the answer before
