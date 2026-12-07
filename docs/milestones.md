@@ -101,9 +101,9 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 - [x] README, ADR 0003, `.env.example`, compose env
 
 ### Follow-ups (not blocking)
-- Langfuse keys: not set yet — tracing verified as no-op only; check the first real trace.
+- ~~Langfuse: verify the first real trace~~ done 2026-12-07 (Cloud, masking confirmed by the owner)
 - Shared rate-limit store when running several backend replicas.
-- Docker backend needs `ANTHROPIC_API_KEY` in `.env` (the `ant` profile is host-only).
+- ~~Docker backend API key~~ done: `ANTHROPIC_API_KEY` in `.env` (the `ant` profile is host-only)
 ## M3 — RAG (Qdrant)
 ## M4 — Tools + permissions
 ## M5 — Prompt-injection defence + evals
