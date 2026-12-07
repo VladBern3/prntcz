@@ -58,6 +58,7 @@ Open **http://localhost:5173** (Vite dev server, proxies `/api` to :8000).
 | API docs | http://127.0.0.1:8000/docs |
 | Readiness | http://127.0.0.1:8000/health/ready |
 | Qdrant dashboard | http://127.0.0.1:6333/dashboard |
+| Database browser (Adminer, dev only) | http://127.0.0.1:8081 after `docker compose --profile tools up -d adminer`; system PostgreSQL, server `postgres`, user/password/db `prnt` |
 
 Stop everything: `docker compose down` (add `-v` to also delete the database and uploads).
 
