@@ -97,7 +97,7 @@ services:
       - backend
 
   # Local database browser (dev only): docker compose --profile tools up -d adminer
-  # -> http://127.0.0.1:8081 (server "postgres", user/password/db from POSTGRES_*, default prnt).
+  # -> http://127.0.0.1:8090 (ADMINER_PORT) (server "postgres", user/password/db from POSTGRES_*, default prnt).
   # Not started by a plain `docker compose up`; never expose it publicly.
   adminer:
     image: adminer:6.3.1
@@ -105,7 +105,7 @@ services:
     environment:
       ADMINER_DEFAULT_SERVER: postgres
     ports:
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:${ADMINER_PORT:-8090}:8080"
     depends_on:
       - postgres
 
