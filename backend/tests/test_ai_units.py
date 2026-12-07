@@ -11,7 +11,7 @@ def test_prompt_renders_contact_and_is_versioned():
     p = prompts.load("prnter")
     assert "{{" not in p.text
     assert get_settings().support_email in p.text
-    assert p.id.startswith("prnter@v4#") and len(p.sha) == 12
+    assert p.id.startswith("prnter@v5#") and len(p.sha) == 12
     assert "Kontakt" in p.text
 
 

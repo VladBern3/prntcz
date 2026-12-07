@@ -62,9 +62,28 @@ class HashEmbedder:
         return self._vec(text)
 
 
+class QueryCache:
+    """In-process LRU for query vectors (M6). Repeated questions ("Jak dlouho trvá výroba?") skip
+    the ONNX run. Vectors depend only on (model, text), so entries never go stale; the cache is
+    per process and dies with it. Document embeddings are not cached (ingest hashes chunks)."""
+
+    def __init__(self, inner: Embedder, size: int = 512) -> None:
+        self.inner, self.name, self.dim = inner, inner.name, inner.dim
+        self._query = lru_cache(maxsize=size)(lambda text: tuple(inner.embed_query(text)))
+
+    def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
+        return self.inner.embed_documents(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        return list(self._query(" ".join(text.split())))  # a copy: callers may not mutate the cache
+
+    def cache_info(self):
+        return self._query.cache_info()
+
+
 @lru_cache
 def get_embedder() -> Embedder:
     s = get_settings()
     if s.embed_model == HashEmbedder.name:
         return HashEmbedder()
-    return FastEmbedder(s.embed_model, cache_dir=s.embed_cache_dir)
+    return QueryCache(FastEmbedder(s.embed_model, cache_dir=s.embed_cache_dir))

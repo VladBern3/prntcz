@@ -22,6 +22,7 @@ from app.ai.llm import LLM, Completion, LLMError, Turn, as_messages
 from app.ai.observability import start_generation
 from app.ai.rag.retrieval import Retrieval, render_context
 from app.ai.tools.base import ToolContext, Toolset
+from app.ai.tools.shop import catalog_summary
 from app.core.authz import Principal, ensure_owner, owner_fields
 from app.core.config import get_settings
 from app.models import ChatMessage, Conversation
@@ -159,6 +160,7 @@ def run_turn(
     with session_factory() as db:
         conv = get_conversation(db, principal, conv_id)
         history = _history(db, conv, s.chat_history_messages)
+        catalog = catalog_summary(db)
 
     retrieval = retriever(retrieval_query(history))
     model_history = as_messages(with_knowledge(history, retrieval))
@@ -203,7 +205,8 @@ def run_turn(
     yield Event("start", {"conversation_id": str(conv_id)})
     if sources:
         yield Event("sources", {"sources": sources})
-    agent = run_agent(llm, prompt.text, model_history, tools, ctx, completion)
+    system = [prompt.text, catalog]  # both stable: cached together with the tools
+    agent = run_agent(llm, system, model_history, tools, ctx, completion)
     try:
         for ev in agent:
             if ev.tool is not None:
@@ -266,6 +269,7 @@ def run_turn(
                     "input_tokens": completion.input_tokens,
                     "output_tokens": completion.output_tokens,
                     "cache_read_tokens": completion.cache_read_tokens,
+                    "cache_write_tokens": completion.cache_write_tokens,
                     "fallback_used": completion.fallback_used,
                     "latency_ms": completion.latency_ms,
                     "first_token_ms": completion.first_token_ms,

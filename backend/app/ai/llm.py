@@ -74,9 +74,15 @@ class LLM(Protocol):
     model: str
 
     def stream(
-        self, system: str, messages: list[dict], result: Completion, tools: list[dict] | None = None
+        self,
+        system: str | list[str],
+        messages: list[dict],
+        result: Completion,
+        tools: list[dict] | None = None,
     ) -> Iterator[str]:
-        """Yield text deltas; fill `result` when done. Raise LLMError on failure."""
+        """Yield text deltas; fill `result` when done. Raise LLMError on failure.
+
+        `system` may be several blocks (stable prompt, then the catalog summary)."""
         ...
 
 
@@ -108,16 +114,24 @@ class AnthropicLLM:
         self._client = client
 
     def stream(
-        self, system: str, messages: list[dict], result: Completion, tools: list[dict] | None = None
+        self,
+        system: str | list[str],
+        messages: list[dict],
+        result: Completion,
+        tools: list[dict] | None = None,
     ) -> Iterator[str]:
         s = self._s
         params: dict = {
             "model": self.model,
             "max_tokens": s.llm_max_tokens,
-            "system": system,
+            "system": _system_blocks(system, s.llm_prompt_cache),
             "messages": messages,
             "output_config": {"effort": s.llm_effort},
         }
+        if s.llm_prompt_cache:
+            # Tail of the conversation: the API moves this breakpoint forward as the loop grows,
+            # so each agent step re-reads the previous step's prefix from the cache.
+            params["cache_control"] = {"type": "ephemeral"}
         if tools:
             params["tools"] = tools
         if s.llm_fallbacks:
@@ -156,6 +170,17 @@ class AnthropicLLM:
         ]
 
 
+def _system_blocks(system: str | list[str], cache: bool) -> list[dict] | str:
+    """Tools + system are the same for every customer: one explicit breakpoint after the last
+    system block caches them across all conversations (render order: tools, system, messages)."""
+    blocks = [system] if isinstance(system, str) else [b for b in system if b]
+    if not cache:
+        return "\n\n".join(blocks)
+    out: list[dict] = [{"type": "text", "text": b} for b in blocks]
+    out[-1]["cache_control"] = {"type": "ephemeral"}
+    return out
+
+
 @dataclass
 class FakeStep:
     """One scripted model response: text chunks and/or tool calls as (name, input)."""
@@ -187,8 +212,13 @@ class FakeLLM:
         self.calls: list[tuple[str, list[dict], list[dict] | None]] = []
 
     def stream(
-        self, system: str, messages: list[dict], result: Completion, tools: list[dict] | None = None
+        self,
+        system: str | list[str],
+        messages: list[dict],
+        result: Completion,
+        tools: list[dict] | None = None,
     ) -> Iterator[str]:
+        system = system if isinstance(system, str) else "\n\n".join(system)
         self.calls.append((system, list(messages), tools))
         if self._error:
             raise self._error

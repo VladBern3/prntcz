@@ -81,8 +81,14 @@ The chat in the bottom-right corner streams answers from Claude (`claude-opus-5-
   `LANGFUSE_SECRET_KEY`. Without them tracing is off. Emails, phones and card numbers are
   masked before export; user ids are pseudonymous hashes.
 
-The system prompt lives in `backend/app/ai/prompts/prnter_v4.md` (versioned; every stored answer
-and trace records `prnter@v4#<hash>`).
+The system prompt lives in `backend/app/ai/prompts/prnter_v5.md` (versioned; every stored answer
+and trace records `prnter@v5#<hash>`).
+
+**Caching (M6, see ADR 0007).** Tools, system prompt and a catalog summary (codes only, no
+prices) form a stable prefix cached by the provider for 5 minutes; agent steps reuse the previous
+step's prefix. A 3-turn priced conversation costs about half as much ($0.167 → $0.081).
+Measure with `cd backend; uv run python -m app.ai.cachebench` (live, ~$0.35). `LLM_PROMPT_CACHE`
+turns it off.
 
 **Prompt-injection defence (M5, see ADR 0006).** Injection attempts are flagged in traces; an
 answer that leaks the system prompt or a secret is replaced by a refusal; poisoned knowledge

@@ -4,7 +4,7 @@ import pytest
 
 from app.ai.llm import Turn
 from app.ai.rag.documents import DocumentError, load_directory, parse_document
-from app.ai.rag.embeddings import HashEmbedder
+from app.ai.rag.embeddings import HashEmbedder, QueryCache
 from app.ai.rag.ingest import sync
 from app.ai.rag.retrieval import Hit, Retrieval, render_context, retrieve
 from app.ai.rag.store import KnowledgeStore, get_client
@@ -186,3 +186,19 @@ def test_owner_documents_pass_the_injection_scan():
 
     flagged = {c.chunk_id: f for c in load_directory(KNOWLEDGE) if (f := scan_document(c.answer))}
     assert flagged == {}
+
+
+def test_query_cache_reuses_vectors():
+    calls = []
+
+    class Counting(HashEmbedder):
+        def embed_query(self, text):
+            calls.append(text)
+            return super().embed_query(text)
+
+    e = QueryCache(Counting(), size=2)
+    first = e.embed_query("Jak dlouho trvá výroba?")
+    first.append(1.0)  # caller mutation must not reach the cache
+    again = e.embed_query("  Jak dlouho   trvá výroba? ")
+    assert calls == ["Jak dlouho trvá výroba?"] and len(again) == e.dim
+    assert e.cache_info().hits == 1

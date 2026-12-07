@@ -42,6 +42,17 @@ def _add(total: Completion, c: Completion) -> None:
     total.cache_write_tokens += c.cache_write_tokens
     total.fallback_used = total.fallback_used or c.fallback_used
     total.extra["steps"] = total.extra.get("steps", 0) + 1
+    total.extra.setdefault("step_usage", []).append(
+        {
+            "input": c.input_tokens,
+            "cache_read": c.cache_read_tokens,
+            "cache_write": c.cache_write_tokens,
+            "output": c.output_tokens,
+            "first_token_ms": c.first_token_ms,
+            "latency_ms": c.latency_ms,
+            "tools": [t.name for t in c.tool_calls],
+        }
+    )
 
 
 def _ms(started: float) -> int:
@@ -68,7 +79,7 @@ def _limit(call_id: str, name: str) -> ToolOutcome:
 
 def run_agent(
     llm: LLM,
-    system: str,
+    system: str | list[str],
     messages: list[dict],
     toolset: Toolset,
     ctx: ToolContext,

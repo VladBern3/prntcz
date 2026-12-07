@@ -66,6 +66,8 @@ class Settings(BaseSettings):
         "claude-haiku-5-5": (0.10, 0.50, 0.01),
     }
 
+    # Prompt caching (M6): breakpoint after tools+system, automatic one on the message tail.
+    llm_prompt_cache: bool = True
     judge_model: str = "claude-haiku-5-5"  # LLM judge for live evals (app/ai/judge.py)
 
     # --- Chat limits ---

@@ -199,6 +199,19 @@ def test_tools_not_run_after_refusal_or_truncation(db, same_session):
     assert ran == [] and total.stop_reason == "max_tokens"
 
 
+def test_step_usage_is_recorded_per_model_call(same_session):
+    toolset = Toolset([Tool("ping", "", NoInput, lambda *a: ToolResult({"ok": True}))])
+    ctx = ToolContext(Principal(session_id=None, user_id=None, role=Role.GUEST), same_session)
+    llm = FakeLLM(steps=[FakeStep([], [("ping", {})]), FakeStep(["done"])])
+    total = Completion()
+    messages = [{"role": "user", "content": "x"}]
+    list(run_agent(llm, ["PROMPT", "CATALOG"], messages, toolset, ctx, total))
+    steps = total.extra["step_usage"]
+    assert [s["tools"] for s in steps] == [["ping"], []]
+    assert sum(s["input"] for s in steps) == total.input_tokens
+    assert llm.calls[0][0] == "PROMPT\n\nCATALOG"  # both system blocks reach the model
+
+
 # --- design proposals ---
 
 

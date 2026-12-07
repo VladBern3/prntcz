@@ -28,7 +28,7 @@ from app.ai.judge import judge
 from app.ai.llm import AnthropicLLM, Completion, Turn, as_messages, estimate_cost_usd
 from app.ai.rag.retrieval import Hit, Retrieval, render_context, retrieve
 from app.ai.tools.base import ToolContext, ToolOutcome
-from app.ai.tools.shop import SHOP_TOOLS
+from app.ai.tools.shop import SHOP_TOOLS, catalog_summary
 from app.core.authz import Principal
 from app.core.config import get_settings
 from app.db import get_session_factory
@@ -169,12 +169,12 @@ def run_case(
     retrieval = _retrieval(case, history)
     messages = as_messages(with_knowledge(history, retrieval))
     ctx = ToolContext(principal, get_session_factory(), design_id)
+    with get_session_factory()() as db:
+        system = [prompt.text, catalog_summary(db)]
     total = Completion()
     parts: list[str] = []
     tools: list[ToolOutcome] = []
-    for ev in run_agent(
-        llm, prompt.text, messages, SHOP_TOOLS.for_principal(principal), ctx, total
-    ):
+    for ev in run_agent(llm, system, messages, SHOP_TOOLS.for_principal(principal), ctx, total):
         if ev.tool is not None:
             tools.append(ev.tool)
         else:

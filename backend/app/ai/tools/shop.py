@@ -95,6 +95,38 @@ def get_catalog(ctx: ToolContext, db: Session, _: NoInput) -> ToolResult:
     return ToolResult({"products": products, "prices": "use calculate_quote"})
 
 
+def catalog_summary(db: Session) -> str:
+    """Codes the tools accept, as a system block after the stable prompt (cached with it).
+
+    Deterministic (catalog order by id): the same bytes on every request until the catalog
+    changes, so it stays in the prompt cache. No prices and no stock: those only come from tools.
+    """
+    lines = [
+        "## Current catalog",
+        "",
+        "Codes to use with the tools (live data from the shop). Prices and stock are not listed "
+        "here: get them only from calculate_quote and check_stock.",
+    ]
+    for p in catalog.list_products(db):
+        colors: dict[str, str] = {}
+        sizes: list[str] = []
+        for v in p.variants:
+            colors.setdefault(v.color_code, v.color_name_en)
+            if v.size not in sizes:
+                sizes.append(v.size)
+        lines += [
+            f"- product {p.slug}: {p.name_en}",
+            "  colors: " + ", ".join(f"{code} ({name})" for code, name in colors.items()),
+            "  sizes: " + ", ".join(sizes),
+            "  areas: "
+            + "; ".join(
+                f"{a.code} ({a.name_en}, {a.width_mm}x{a.height_mm} mm: {', '.join(a.methods)})"
+                for a in p.print_areas
+            ),
+        ]
+    return "\n".join(lines)
+
+
 def check_stock(ctx: ToolContext, db: Session, args: StockRequest) -> ToolResult:
     lines = pricing.check_stock(db, args)
     return ToolResult({"stock": [x.model_dump() for x in lines]})

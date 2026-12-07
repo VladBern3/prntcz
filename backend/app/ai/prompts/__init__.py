@@ -14,7 +14,7 @@ from app.ai.guards import canary
 from app.core.config import get_settings
 
 _DIR = Path(__file__).parent
-CURRENT = {"prnter": "v4"}
+CURRENT = {"prnter": "v5"}
 
 
 @dataclass(frozen=True)

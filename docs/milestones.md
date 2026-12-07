@@ -174,7 +174,7 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 
 ### Follow-ups (not blocking)
 - Real prices from the owner (replace the demo list, new `PRICE_LIST`).
-- Catalog summary in the cached prompt prefix to skip the `get_catalog` step (M6, measure).
+- ~~Catalog summary in the cached prompt prefix~~ done in M6.
 - Quote display in the designer (the API exists).
 
 ## M5 — Prompt-injection defence + evals
@@ -205,6 +205,32 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 - Judge calibration: try Sonnet on a labelled sample before relying on judge scores.
 - Show a small notice in the widget when an answer was blocked (now: refusal text only).
 ## M6 — Caching
+
+### Plan
+- Provider prompt caching: explicit breakpoint after tools + system (shared by all customers),
+  automatic breakpoint on the conversation tail (reused between agent steps). `LLM_PROMPT_CACHE`.
+- Prompt `prnter@v5` + deterministic catalog block (codes, sizes, areas; no prices or stock) as a
+  second cached system block, so the model skips `get_catalog`.
+- In-process LRU for query embeddings. No Redis and no response cache (one process; see ADR).
+- Measure with `python -m app.ai.cachebench`. Details: [ADR 0007](adr/0007-caching.md).
+
+### Acceptance tests
+- Request shape: system blocks with `cache_control` on the last one + top-level `cache_control`;
+  `LLM_PROMPT_CACHE=false` sends a plain string.
+- Catalog block is byte-identical across calls and has no prices.
+- Repeated query (whitespace-insensitive) is embedded once; the cached vector cannot be mutated.
+- Per-step usage (input, cache read/write, output, TTFT, tools) recorded per turn.
+- Live benchmark: cost per 3-turn conversation $0.167 → $0.081 (−51 %), 6 → 5 model calls,
+  same answers.
+- Backend 191 tests.
+
+### Checklist ✅
+- [x] Cache breakpoints, catalog block, prompt v5, query LRU
+- [x] cachebench run, ADR 0007, docs
+
+### Follow-ups (not blocking)
+- 1-hour cache TTL once there is steady traffic (2× write price).
+- Keep cached knowledge in history if cross-turn tail writes ever matter (see ADR limitation).
 ## M7 — MCP + WhatsApp (mock)
 
 ## Known limitations / open business decisions

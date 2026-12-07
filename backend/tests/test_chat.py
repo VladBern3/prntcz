@@ -252,7 +252,11 @@ def test_anthropic_adapter_request_and_usage():
 
     assert out == ["Ahoj", "!"]
     assert captured["model"] == get_settings().llm_model
-    assert captured["system"] == "SYS"
+    # Prompt caching: explicit breakpoint after system (tools+system), automatic one on the tail.
+    assert captured["system"] == [
+        {"type": "text", "text": "SYS", "cache_control": {"type": "ephemeral"}}
+    ]
+    assert captured["cache_control"] == {"type": "ephemeral"}
     assert captured["messages"] == [{"role": "user", "content": "hi"}]
     assert captured["output_config"] == {"effort": get_settings().llm_effort}
     assert captured["fallbacks"] == "default"
@@ -352,3 +356,21 @@ def test_knowledge_unavailable_still_answers(guest, llm, app):
     ev = events(send(guest, conv, "hi"))
     assert ev[-1][0] == "done"
     assert 'status="unavailable"' in llm.calls[0][1][-1]["content"]
+
+
+def test_system_blocks_and_cache_switch(monkeypatch):
+    from app.ai.llm import _system_blocks
+
+    blocks = _system_blocks(["PROMPT", "CATALOG"], cache=True)
+    assert [b["text"] for b in blocks] == ["PROMPT", "CATALOG"]
+    assert "cache_control" not in blocks[0] and blocks[1]["cache_control"]["type"] == "ephemeral"
+    assert _system_blocks(["PROMPT", "CATALOG"], cache=False) == "PROMPT\n\nCATALOG"
+
+
+def test_catalog_block_is_deterministic_and_has_no_prices(db):
+    from app.ai.tools.shop import catalog_summary
+
+    first, second = catalog_summary(db), catalog_summary(db)
+    assert first == second  # same bytes on every request: stays in the prompt cache
+    assert "left_chest (Left chest, 100x100 mm: print, embroidery)" in first
+    assert "Kč" not in first and "299" not in first
