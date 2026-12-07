@@ -175,3 +175,64 @@ export interface AdminOrderDetail extends AdminOrderSummary {
   production: ProductionPlacement[]
   allowed_transitions: OrderStatus[]
 }
+
+// --- Admin: prnter conversation review (M12) ---
+export type ChatFlag = 'errors' | 'blocked' | 'tools' | 'ordered'
+export type ChatSort = 'recent' | 'cost'
+
+export interface ChatSummary {
+  id: string
+  started_at: string
+  last_at: string
+  customer: string | null // account email; null = guest
+  messages: number
+  turns: number
+  cost_usd: number
+  errors: number
+  blocked: number
+  tool_calls: number
+  first_question: string
+  orders: number[]
+}
+
+export interface ChatList {
+  totals: { days: number; conversations: number; turns: number; cost_usd: number; cost_per_conversation: number | null }
+  items: ChatSummary[]
+}
+
+export interface ToolTrace {
+  name: string
+  ok: boolean
+  error?: string | null
+  authz?: string | null
+  latency_ms?: number | null
+}
+
+export interface TurnTrace {
+  outcome: string | null
+  error: string | null
+  model: string | null
+  prompt: string | null
+  input_tokens: number
+  output_tokens: number
+  cache_read_tokens: number
+  cache_write_tokens: number
+  cost_usd: number | null
+  latency_ms: number | null
+  first_token_ms: number | null
+  steps: number
+  fallback_used: boolean
+  tools: ToolTrace[]
+  retrieval: { status?: string; best_score?: number | null; chunks?: { id: string; score: number }[]; latency_ms?: number } | null
+  sources: { id: string; title?: string; question?: string }[]
+  proposals: number
+  guard: { input?: string[]; blocked?: string | null; flags?: string[] } | null
+  trace_id: string | null
+}
+
+export interface ChatDetail {
+  summary: ChatSummary
+  prompt_version: string
+  messages: { id: number; role: 'user' | 'assistant'; content: string; created_at: string; trace: TurnTrace | null }[]
+  orders: { id: string; number: number; status: OrderStatus; total_minor: number; currency: string; created_at: string }[]
+}

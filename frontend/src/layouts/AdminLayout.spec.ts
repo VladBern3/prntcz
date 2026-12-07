@@ -21,6 +21,7 @@ async function mountAt(path: string) {
         component: AdminLayout,
         children: [
           { path: '', name: 'admin', component: stub },
+          { path: 'chats', name: 'admin-chats', component: stub },
           { path: 'login', name: 'admin-login', component: stub, meta: { public: true } },
         ],
       },

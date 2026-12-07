@@ -2,6 +2,7 @@
 /** Order desk: newest first, filter by status, search by name, email or #number. */
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 
 import { api } from '../../api/http'
 import type { AdminOrderSummary, OrderStatus } from '../../api/types'
@@ -13,7 +14,8 @@ const STATUSES: OrderStatus[] = ['new', 'confirmed', 'in_production', 'dispatche
 
 const orders = ref<AdminOrderSummary[]>([])
 const status = ref<OrderStatus | ''>('')
-const q = ref('')
+const route = useRoute()
+const q = ref(typeof route.query.q === 'string' ? route.query.q : '') // e.g. from a chat's order link
 const loading = ref(false)
 const error = ref(false)
 

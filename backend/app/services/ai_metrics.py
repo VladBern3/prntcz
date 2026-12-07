@@ -25,6 +25,22 @@ def _pct(values: list[int], q: float) -> int | None:
     return ordered[min(len(ordered) - 1, max(0, round(q * len(ordered)) - 1))]
 
 
+def completion_of(meta: dict) -> Completion:
+    """Token usage of one stored assistant turn."""
+    return Completion(
+        model=meta.get("model") or "",
+        input_tokens=meta.get("input_tokens") or 0,
+        output_tokens=meta.get("output_tokens") or 0,
+        cache_read_tokens=meta.get("cache_read_tokens") or 0,
+        cache_write_tokens=meta.get("cache_write_tokens") or 0,
+    )
+
+
+def turn_cost_usd(meta: dict | None) -> float | None:
+    """Estimated cost of one stored assistant turn (None for unknown models)."""
+    return estimate_cost_usd(completion_of(meta or {}), get_settings().llm_prices)
+
+
 def summary(db: Session, days: int = 7, now: datetime | None = None) -> dict:
     s = get_settings()
     since = (now or datetime.now(UTC)) - timedelta(days=days)
@@ -50,13 +66,7 @@ def summary(db: Session, days: int = 7, now: datetime | None = None) -> dict:
             latency.append(meta["latency_ms"])
         if meta.get("first_token_ms"):
             first_token.append(meta["first_token_ms"])
-        c = Completion(
-            model=meta.get("model") or "",
-            input_tokens=meta.get("input_tokens") or 0,
-            output_tokens=meta.get("output_tokens") or 0,
-            cache_read_tokens=meta.get("cache_read_tokens") or 0,
-            cache_write_tokens=meta.get("cache_write_tokens") or 0,
-        )
+        c = completion_of(meta)
         tokens.update(
             input=c.input_tokens,
             output=c.output_tokens,

@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "frontend/src/i18n.ts": {
-    "mtime": 1796675485.221228,
-    "seen": 1796675519.0575337,
-    "ast_hash": "eac1014448a8679dc38435d8d0474aca",
+    "mtime": 1796676299.319343,
+    "seen": 1796676391.4656117,
+    "ast_hash": "946c342ddc0e31839120a4dc3a0e765a",
     "semantic_hash": ""
   },
   "frontend/src/main.ts": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "frontend/src/router.ts": {
-    "mtime": 1796675298.2216072,
-    "seen": 1796675519.057539,
-    "ast_hash": "1b68e3d057b5550022634040049f8b23",
+    "mtime": 1796676299.3188405,
+    "seen": 1796676391.4656177,
+    "ast_hash": "dd3510176cc37cf5bff5cefc8c98a71e",
     "semantic_hash": ""
   },
   "frontend/src/style.css": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796675517.0007806,
-    "seen": 1796675519.0575705,
-    "ast_hash": "2316f0dc48ecdf8c4893103beda44daf",
+    "mtime": 1796676389.0072336,
+    "seen": 1796676391.4656544,
+    "ast_hash": "5a042d1febdc570d0dbf329f5308cf13",
     "semantic_hash": ""
   },
   "docs/adr/0001-stack.md": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "docs/milestones.md": {
-    "mtime": 1796675517.0023222,
-    "seen": 1796675519.0575883,
-    "ast_hash": "414730120a21285476e08b286e5dc052",
+    "mtime": 1796676382.683132,
+    "seen": 1796676391.4656723,
+    "ast_hash": "35d0f885f5a5daf98e5c322aba9ee0fa",
     "semantic_hash": ""
   },
   "evals/README.md": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "frontend/src/api/types.ts": {
-    "mtime": 1796663393.0960953,
-    "seen": 1796663579.6530292,
-    "ast_hash": "c2cae9c79ab33b845291b4d8bb05b48a",
+    "mtime": 1796676159.9562418,
+    "seen": 1796676391.4655879,
+    "ast_hash": "f0c1ab717546ffd227b6edb65df9d4a0",
     "semantic_hash": ""
   },
   "frontend/src/composables/useLocalized.ts": {
@@ -1032,15 +1032,15 @@
     "semantic_hash": ""
   },
   "backend/app/api/ops.py": {
-    "mtime": 1796658194.3694878,
-    "seen": 1796658337.3714325,
-    "ast_hash": "14af80446c23d01159e4e4e574b4ba1e",
+    "mtime": 1796676088.1765954,
+    "seen": 1796676391.4654975,
+    "ast_hash": "417122940db5e0df74546e9e7dfc0d2e",
     "semantic_hash": ""
   },
   "backend/app/services/ai_metrics.py": {
-    "mtime": 1796658194.3704877,
-    "seen": 1796658337.371494,
-    "ast_hash": "ca3ad89fd95bed295108e39a18f9b80f",
+    "mtime": 1796676041.567199,
+    "seen": 1796676391.4655309,
+    "ast_hash": "33fbc9ba220b155eb3be53577de362d8",
     "semantic_hash": ""
   },
   "backend/app/services/retention.py": {
@@ -1170,9 +1170,9 @@
     "semantic_hash": ""
   },
   "frontend/src/views/admin/AdminOrdersView.vue": {
-    "mtime": 1796663964.2673976,
-    "seen": 1796664013.3074417,
-    "ast_hash": "8587ae3da65f8264909b799290136dd8",
+    "mtime": 1796676245.6055484,
+    "seen": 1796676391.4656417,
+    "ast_hash": "6c536750eeee46dfbdf683e903426aac",
     "semantic_hash": ""
   },
   "backend/app/ai/prompts/prnter_v6.md": {
@@ -1356,15 +1356,15 @@
     "semantic_hash": ""
   },
   "frontend/src/layouts/AdminLayout.spec.ts": {
-    "mtime": 1796675485.2474017,
-    "seen": 1796675519.0575347,
-    "ast_hash": "efa5213c676608e275319d8deb396b97",
+    "mtime": 1796676334.0232258,
+    "seen": 1796676391.465613,
+    "ast_hash": "99ec72fc4aa4acc4f0b99597b8312c46",
     "semantic_hash": ""
   },
   "frontend/src/layouts/AdminLayout.vue": {
-    "mtime": 1796675268.7420533,
-    "seen": 1796675519.0575354,
-    "ast_hash": "daa4ea4bd45744c1bf1da8ac2a4f95e4",
+    "mtime": 1796676299.319343,
+    "seen": 1796676391.4656138,
+    "ast_hash": "1045da1f5953b08f68acf6a5c9d31b9d",
     "semantic_hash": ""
   },
   "frontend/src/layouts/ShopLayout.vue": {
@@ -1389,6 +1389,48 @@
     "mtime": 1796675435.8672054,
     "seen": 1796675519.057601,
     "ast_hash": "8f0a657add5a28d749605e751378944f",
+    "semantic_hash": ""
+  },
+  "backend/app/schemas/admin_chats.py": {
+    "mtime": 1796676048.3040316,
+    "seen": 1796676391.465521,
+    "ast_hash": "8464d2e2e067435bbfea1aa4fa003d38",
+    "semantic_hash": ""
+  },
+  "backend/app/services/admin_chats.py": {
+    "mtime": 1796676128.4150305,
+    "seen": 1796676391.46553,
+    "ast_hash": "08aa41078bd1b592bb115a5d3a3cc754",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_admin_chats.py": {
+    "mtime": 1796676128.2315156,
+    "seen": 1796676391.4655507,
+    "ast_hash": "37a184c3a2f1a735370ee06bccd2d80a",
+    "semantic_hash": ""
+  },
+  "frontend/src/views/admin/AdminChatView.vue": {
+    "mtime": 1796676277.5693817,
+    "seen": 1796676391.4656346,
+    "ast_hash": "8f566676e52216552b1428bf9460ce0d",
+    "semantic_hash": ""
+  },
+  "frontend/src/views/admin/AdminChats.spec.ts": {
+    "mtime": 1796676346.6104188,
+    "seen": 1796676391.4656355,
+    "ast_hash": "a32a8cdca195105116a3b1405ead7f71",
+    "semantic_hash": ""
+  },
+  "frontend/src/views/admin/AdminChatsView.vue": {
+    "mtime": 1796676178.969039,
+    "seen": 1796676391.4656365,
+    "ast_hash": "b94166945a39d87d3abab7b26578017b",
+    "semantic_hash": ""
+  },
+  "frontend/src/views/admin/format.ts": {
+    "mtime": 1796676241.6800644,
+    "seen": 1796676391.4656425,
+    "ast_hash": "898e9331f5f044b3e038eae9be7a2ea2",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

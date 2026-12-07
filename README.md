@@ -181,6 +181,10 @@ host-only, so the admin host has its own sign-in. Try it locally: put
 `VITE_ADMIN_HOST=admin.localhost` into `frontend/.env.local`, restart Vite and open
 http://admin.localhost:5173 (Docker: `VITE_ADMIN_HOST=admin.localhost docker compose build frontend`).
 
+"Chaty prnter" in the admin (`/admin/chats`, M12) shows customers' conversations with prnter,
+the estimated cost of every answer and what happened behind it (tools, knowledge, guards), and
+links to the customer's orders. Opening a conversation is audit-logged.
+
 ## Operations (M8, see ADR 0009 and `docs/operations.md`)
 
 - The API starts right after migrations; the knowledge base syncs in the background

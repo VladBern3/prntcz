@@ -24,6 +24,8 @@ function adminTree(onAdminHost: boolean): RouteRecordRaw {
   const children: RouteRecordRaw[] = [
     { path: '', name: 'admin', component: () => import('./views/admin/AdminOrdersView.vue') },
     { path: 'orders/:id', name: 'admin-order', component: () => import('./views/admin/AdminOrderView.vue') },
+    { path: 'chats', name: 'admin-chats', component: () => import('./views/admin/AdminChatsView.vue') },
+    { path: 'chats/:id', name: 'admin-chat', component: () => import('./views/admin/AdminChatView.vue') },
     { path: 'login', name: 'admin-login', component: () => import('./views/admin/AdminLoginView.vue'), meta: { public: true } },
   ]
   if (onAdminHost) {

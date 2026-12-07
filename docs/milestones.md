@@ -392,6 +392,34 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
   could additionally refuse `/api/v1/admin/*` unless the request came via the admin host.
 - Optional Juice screens for the designer, checkout and admin if the owner wants a fresh take.
 
+## M12 — Admin: prnter chat review
+
+### Plan
+- Admin section "Chaty prnter" (`/admin/chats`): spend in the period (1/7/30/90 days), number of
+  conversations, average per conversation; list with customer (email or guest), first question,
+  messages, estimated cost, the customer's order numbers and flags (errors, blocked, tools);
+  filters, "most expensive first", search by email, question text or `#order`.
+- Conversation page (`/admin/chats/:id`): the chat as the customer saw it; under every answer a
+  trace: outcome, cost, tokens (in/out/cache), latency, tools (ok/error/denied), retrieved
+  chunks with scores, sources, guard flags, model/prompt, Langfuse trace id. Side panel with the
+  customer's orders linking to the order detail.
+- Data from our tables only (`chat_messages` + `meta`); Langfuse keeps the full prompts.
+  API: `GET /admin/chats`, `GET /admin/chats/{id}` (admin only); opening a conversation writes
+  `chat.viewed` to the audit log. Privacy text: the shop may read assistant conversations for
+  support and answer quality; retention stays 90 days.
+- Linking: orders of the same owner (account, or the guest session).
+
+### Acceptance tests
+- Backend: list totals, per-conversation cost, flags, order links, filters, search, period;
+  detail traces + orders + audit event; 404; admin only. Backend 237 tests.
+- Frontend: list (totals, cost, order link, flags, filter reload), detail (trace summary and
+  expandable detail, order link), missing conversation, formatters. Frontend 71 tests.
+
+### Follow-ups (not blocking)
+- Owner/lawyer: confirm the privacy wording about reading assistant conversations.
+- Link to the Langfuse trace UI once the project id is configured.
+- At larger volume: aggregate in SQL and paginate instead of loading the period's messages.
+
 ## Not planned now
 - WhatsApp channel: dropped by the owner (2026-12-07) until needed.
 
