@@ -60,6 +60,9 @@ services:
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
+      # Pricing (M4): demo price list id recorded on every quote; quote validity in days.
+      PRICE_LIST: ${PRICE_LIST:-demo-2026-12}
+      QUOTE_TTL_DAYS: ${QUOTE_TTL_DAYS:-30}
       # RAG (M3): knowledge/ is mounted read-only; the embedding model (~1.2 GB) is downloaded
       # once into the `models` volume on first start.
       KNOWLEDGE_DIR: /app/knowledge

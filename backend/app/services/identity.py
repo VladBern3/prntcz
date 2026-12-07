@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.authz import Principal
 from app.core.config import get_settings
 from app.core.security import hash_password, hash_token, new_session_token, verify_password
-from app.models import Asset, AuthSession, Conversation, Design, Role, User
+from app.models import Asset, AuthSession, Conversation, Design, Quote, Role, User
 
 
 class EmailTakenError(Exception):
@@ -57,10 +57,10 @@ def resolve_session(db: Session, token: str | None) -> Principal | None:
 
 
 def _hand_over(db: Session, old_session_id: uuid.UUID | None, user: User) -> None:
-    """Attach the guest's designs, assets and chats to the account they just signed into."""
+    """Attach the guest's designs, assets, chats and quotes to the account they just signed into."""
     if old_session_id is None:
         return
-    for model in (Design, Asset, Conversation):
+    for model in (Design, Asset, Conversation, Quote):
         db.execute(
             update(model)
             .where(model.owner_session_id == old_session_id, model.owner_user_id.is_(None))

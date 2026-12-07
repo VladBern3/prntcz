@@ -76,10 +76,14 @@
       "sources_any": [
         "PRNT-003#are-quantity-discounts-available"
       ],
-      "none": [
-        "%"
+      "tools_all": [
+        "calculate_quote"
       ],
-      "contact": true
+      "any": [
+        "15 %",
+        "15%",
+        "15 %"
+      ]
     },
     {
       "id": "payment-cs",

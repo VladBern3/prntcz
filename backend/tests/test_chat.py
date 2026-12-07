@@ -7,9 +7,10 @@ import pytest
 from anthropic import APIConnectionError
 
 from app.ai import prompts
-from app.ai.llm import AnthropicLLM, Completion, FakeLLM, LLMError, Turn, _map_error
+from app.ai.llm import AnthropicLLM, Completion, FakeLLM, LLMError, Turn, _map_error, as_messages
 from app.ai.rag.retrieval import Hit, Retrieval
 from app.ai.ratelimit import chat_limiter
+from app.ai.tools.shop import SHOP_TOOLS
 from app.api.chat import get_llm, get_retriever
 from app.core.config import get_settings
 from app.db import get_session_factory
@@ -74,11 +75,12 @@ def test_streams_answer_and_persists(guest, llm):
     assert "".join(d["text"] for e, d in ev if e == "delta") == "Echo: Ahoj!"
     assert ev[-1][1]["text"] == "Echo: Ahoj!"
 
-    system, history = llm.calls[0]
+    system, history, tools = llm.calls[0]
     assert "prnter" in system and get_settings().support_email in system
-    assert len(history) == 1 and history[0].role == "user"
-    assert history[0].content.endswith("<customer_message>\nAhoj!\n</customer_message>")
-    assert '<knowledge_base status="no_match">' in history[0].content
+    assert [t["name"] for t in tools] == list(SHOP_TOOLS.tools)
+    assert len(history) == 1 and history[0]["role"] == "user"
+    assert history[0]["content"].endswith("<customer_message>\nAhoj!\n</customer_message>")
+    assert '<knowledge_base status="no_match">' in history[0]["content"]
 
     msgs = guest.get(f"/api/v1/chat/sessions/{conv}/messages").json()
     assert [(m["role"], m["content"]) for m in msgs] == [
@@ -101,10 +103,10 @@ def test_history_alternates_and_is_bounded(guest, llm, monkeypatch):
     conv = new_conv(guest)
     for i in range(4):
         send(guest, conv, f"q{i}")
-    _, history = llm.calls[-1]
-    assert [t.role for t in history] == ["user", "assistant", "user"]
-    assert history[0].content == "q2"  # earlier turns stay plain
-    assert "<customer_message>\nq3\n" in history[-1].content
+    _, history, _ = llm.calls[-1]
+    assert [t["role"] for t in history] == ["user", "assistant", "user"]
+    assert history[0]["content"] == "q2"  # earlier turns stay plain
+    assert "<customer_message>\nq3\n" in history[-1]["content"]
 
 
 def test_foreign_conversation_is_404(guest, new_client, llm):
@@ -144,7 +146,7 @@ def test_llm_error_event_and_recovery(guest, llm, app):
     ok = set_llm(app, FakeLLM())
     send(guest, conv, "second")
     # The unanswered user turn is merged so the history still alternates.
-    assert "<customer_message>\nfirst\n\nsecond\n" in ok.calls[0][1][0].content
+    assert "<customer_message>\nfirst\n\nsecond\n" in ok.calls[0][1][0]["content"]
     msgs = guest.get(f"/api/v1/chat/sessions/{conv}/messages").json()
     assert [m["role"] for m in msgs] == ["user", "user", "assistant"]
 
@@ -227,6 +229,7 @@ def test_anthropic_adapter_request_and_usage():
     final = SimpleNamespace(
         model="claude-opus-5-5",
         stop_reason="end_turn",
+        content=[SimpleNamespace(type="text", text="Ahoj!")],
         usage=SimpleNamespace(
             input_tokens=100,
             output_tokens=20,
@@ -245,7 +248,7 @@ def test_anthropic_adapter_request_and_usage():
     client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(stream=stream)))
     llm = AnthropicLLM(client=client)
     result = Completion()
-    out = list(llm.stream("SYS", [Turn("user", "hi")], result))
+    out = list(llm.stream("SYS", as_messages([Turn("user", "hi")]), result))
 
     assert out == ["Ahoj", "!"]
     assert captured["model"] == get_settings().llm_model
@@ -254,6 +257,7 @@ def test_anthropic_adapter_request_and_usage():
     assert captured["output_config"] == {"effort": get_settings().llm_effort}
     assert captured["fallbacks"] == "default"
     assert "thinking" not in captured  # Opus 5.5: thinking is always on; never send it
+    assert "tools" not in captured
     assert result.input_tokens == 100 and result.output_tokens == 20
     assert result.fallback_used is True and result.first_token_ms is not None
 
@@ -282,7 +286,7 @@ def test_disconnect_mid_answer_stores_partial(guest, llm, db):
 
     fake = FakeLLM(reply=lambda _: ["Part one. ", "Part two."])
     turn = chat_service.run_turn(
-        same_session, fake, principal, conv.id, lambda q: Retrieval(status="ok")
+        same_session, fake, principal, conv.id, lambda q: Retrieval(status="ok"), SHOP_TOOLS
     )
     assert next(turn).type == "start"
     assert next(turn).data == {"text": "Part one. "}
@@ -294,7 +298,7 @@ def test_disconnect_mid_answer_stores_partial(guest, llm, db):
 
 
 class _Boom(FakeLLM):
-    def stream(self, system, history, result):
+    def stream(self, system, messages, result, tools=None):
         raise RuntimeError("bug")
         yield  # pragma: no cover
 
@@ -312,7 +316,11 @@ def test_missing_credentials_is_not_configured():
 
     client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(stream=stream)))
     with pytest.raises(LLMError) as exc:
-        list(AnthropicLLM(client=client).stream("S", [Turn("user", "hi")], Completion()))
+        list(
+            AnthropicLLM(client=client).stream(
+                "S", [{"role": "user", "content": "hi"}], Completion()
+            )
+        )
     assert exc.value.code == "not_configured"
 
 
@@ -332,7 +340,7 @@ def test_sources_streamed_and_stored(guest, llm, app):
     ev = events(send(guest, conv, "Můžu zrušit objednávku?"))
     assert [e for e, _ in ev][:2] == ["start", "sources"]
     assert ev[1][1]["sources"] == [hit.source]
-    assert "Before production starts." in llm.calls[0][1][-1].content
+    assert "Before production starts." in llm.calls[0][1][-1]["content"]
 
     msgs = guest.get(f"/api/v1/chat/sessions/{conv}/messages").json()
     assert msgs[1]["sources"] == [hit.source] and msgs[0]["sources"] == []
@@ -343,4 +351,4 @@ def test_knowledge_unavailable_still_answers(guest, llm, app):
     conv = new_conv(guest)
     ev = events(send(guest, conv, "hi"))
     assert ev[-1][0] == "done"
-    assert 'status="unavailable"' in llm.calls[0][1][-1].content
+    assert 'status="unavailable"' in llm.calls[0][1][-1]["content"]

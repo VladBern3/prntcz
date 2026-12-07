@@ -13,7 +13,7 @@ from pathlib import Path
 from app.core.config import get_settings
 
 _DIR = Path(__file__).parent
-CURRENT = {"prnter": "v2"}
+CURRENT = {"prnter": "v3"}
 
 
 @dataclass(frozen=True)

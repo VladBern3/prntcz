@@ -3,8 +3,10 @@
 `AnthropicLLM` is the production implementation (Claude Messages API, streaming). `FakeLLM` is a
 deterministic stand-in for tests and for running the app without credentials.
 
-History is sent as plain text turns: we store only final assistant text, never thinking blocks.
-That keeps history append-only, which Opus 5.5's conversation check requires.
+Across turns, history is plain text: we store only final assistant text, never thinking blocks.
+Within one turn the agent loop (app/ai/agent.py) appends each response's content blocks
+unchanged (thinking + tool_use) before the tool results, so the history stays append-only, which
+Opus 5.5's conversation check requires.
 """
 
 import html
@@ -26,6 +28,17 @@ class Turn:
     content: str
 
 
+def as_messages(turns: list[Turn]) -> list[dict]:
+    return [{"role": t.role, "content": t.content} for t in turns]
+
+
+@dataclass(frozen=True)
+class ToolCall:
+    id: str
+    name: str
+    input: object  # unvalidated: may be anything the model produced
+
+
 @dataclass
 class Completion:
     """Filled in by the stream once it finishes."""
@@ -39,6 +52,8 @@ class Completion:
     fallback_used: bool = False
     latency_ms: int = 0
     first_token_ms: int | None = None
+    content: list = field(default_factory=list)  # response blocks, sent back as-is in a tool loop
+    tool_calls: list[ToolCall] = field(default_factory=list)
     extra: dict = field(default_factory=dict)
 
     @property
@@ -58,7 +73,9 @@ class LLMError(Exception):
 class LLM(Protocol):
     model: str
 
-    def stream(self, system: str, history: list[Turn], result: Completion) -> Iterator[str]:
+    def stream(
+        self, system: str, messages: list[dict], result: Completion, tools: list[dict] | None = None
+    ) -> Iterator[str]:
         """Yield text deltas; fill `result` when done. Raise LLMError on failure."""
         ...
 
@@ -90,15 +107,19 @@ class AnthropicLLM:
             client = anthropic.Anthropic(api_key=key, timeout=s.llm_timeout_s, max_retries=1)
         self._client = client
 
-    def stream(self, system: str, history: list[Turn], result: Completion) -> Iterator[str]:
+    def stream(
+        self, system: str, messages: list[dict], result: Completion, tools: list[dict] | None = None
+    ) -> Iterator[str]:
         s = self._s
         params: dict = {
             "model": self.model,
             "max_tokens": s.llm_max_tokens,
             "system": system,
-            "messages": [{"role": t.role, "content": t.content} for t in history],
+            "messages": messages,
             "output_config": {"effort": s.llm_effort},
         }
+        if tools:
+            params["tools"] = tools
         if s.llm_fallbacks:
             params |= {"betas": [FALLBACK_BETA], "fallbacks": "default"}
 
@@ -129,10 +150,26 @@ class AnthropicLLM:
         iterations = getattr(u, "iterations", None) or []
         result.fallback_used = any(getattr(i, "type", "") == "fallback_message" for i in iterations)
         result.latency_ms = int((time.perf_counter() - started) * 1000)
+        result.content = list(final.content)
+        result.tool_calls = [
+            ToolCall(b.id, b.name, b.input) for b in final.content if b.type == "tool_use"
+        ]
+
+
+@dataclass
+class FakeStep:
+    """One scripted model response: text chunks and/or tool calls as (name, input)."""
+
+    text: list[str] = field(default_factory=list)
+    tool_calls: list[tuple[str, object]] = field(default_factory=list)
 
 
 class FakeLLM:
-    """Deterministic LLM for tests. `reply` maps the last user message to answer chunks."""
+    """Deterministic LLM for tests.
+
+    `steps` scripts responses in order (tool calls included); once they run out, `reply` maps the
+    latest customer message to answer chunks.
+    """
 
     model = "fake-llm"
 
@@ -141,24 +178,45 @@ class FakeLLM:
         reply: Callable[[str], list[str]] | None = None,
         error: LLMError | None = None,
         stop_reason: str = "end_turn",
+        steps: list[FakeStep] | None = None,
     ) -> None:
         self._reply = reply or (lambda text: ["Echo: ", text])
         self._error = error
         self._stop_reason = stop_reason
-        self.calls: list[tuple[str, list[Turn]]] = []
+        self._steps = list(steps or [])
+        self.calls: list[tuple[str, list[dict], list[dict] | None]] = []
 
-    def stream(self, system: str, history: list[Turn], result: Completion) -> Iterator[str]:
-        self.calls.append((system, list(history)))
+    def stream(
+        self, system: str, messages: list[dict], result: Completion, tools: list[dict] | None = None
+    ) -> Iterator[str]:
+        self.calls.append((system, list(messages), tools))
         if self._error:
             raise self._error
-        chunks = self._reply(customer_text(history[-1].content))
+        if self._steps:
+            step = self._steps.pop(0)
+            chunks, calls = step.text, step.tool_calls
+        else:
+            chunks, calls = self._reply(customer_text(_last_user_text(messages))), []
         yield from chunks
+        n = len(self.calls)
+        result.tool_calls = [ToolCall(f"toolu_{n}_{i}", c[0], c[1]) for i, c in enumerate(calls)]
+        result.content = ([{"type": "text", "text": "".join(chunks)}] if chunks else []) + [
+            {"type": "tool_use", "id": c.id, "name": c.name, "input": c.input}
+            for c in result.tool_calls
+        ]
         result.model = self.model
-        result.stop_reason = self._stop_reason
-        result.input_tokens = sum(len(t.content) for t in history) // 4 + len(system) // 4
+        result.stop_reason = "tool_use" if calls else self._stop_reason
+        result.input_tokens = len(str(messages)) // 4 + len(system) // 4
         result.output_tokens = sum(len(c) for c in chunks) // 4
         result.first_token_ms = 1
         result.latency_ms = 2
+
+
+def _last_user_text(messages: list[dict]) -> str:
+    for m in reversed(messages):
+        if m["role"] == "user" and isinstance(m["content"], str):
+            return m["content"]
+    return ""
 
 
 def estimate_cost_usd(c: Completion, prices: dict[str, tuple[float, float, float]]) -> float | None:

@@ -1,7 +1,9 @@
 """prnter chat API. Answers stream as Server-Sent Events over a POST response.
 
 SSE events: `start`, `sources` {sources: [{id, title, question}]} (only when knowledge matched),
-`delta` {text}, `done` {message_id, stop_reason, text}, `error` {code, retryable}.
+`delta` {text}, `tool` {name, ok} (a tool finished), `design_patch_proposed` {proposal_id,
+design_id, expected_revision, document, changes} (applied only by the customer via PATCH
+/designs), `done` {message_id, stop_reason, text}, `error` {code, retryable}.
 `done.text` is authoritative (e.g. a refused partial answer is replaced).
 """
 
@@ -22,10 +24,12 @@ from pydantic import BaseModel, Field, field_validator
 from app.ai.llm import LLM, AnthropicLLM, FakeLLM
 from app.ai.rag.retrieval import Retrieval, retrieve
 from app.ai.ratelimit import chat_limiter
+from app.ai.tools.base import Toolset
+from app.ai.tools.shop import SHOP_TOOLS
 from app.api.deps import DB, CurrentPrincipal
 from app.core.config import get_settings
 from app.db import get_session_factory
-from app.services import chat
+from app.services import chat, designs
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -50,6 +54,11 @@ def get_retriever() -> Callable[[str], Retrieval]:
     return retrieve
 
 
+def get_toolset() -> Toolset:
+    """Overridden in tests to exercise the loop with scripted tools."""
+    return SHOP_TOOLS
+
+
 class ConversationOut(BaseModel):
     id: uuid.UUID
 
@@ -66,10 +75,12 @@ class MessageOut(BaseModel):
     content: str
     created_at: datetime
     sources: list[SourceOut] = []
+    proposals: list[dict] = []
 
 
 class MessageIn(BaseModel):
     content: str = Field(min_length=1)
+    design_id: uuid.UUID | None = None  # the design open in the designer, if any
 
     @field_validator("content")
     @classmethod
@@ -100,6 +111,7 @@ def get_messages(conv_id: uuid.UUID, db: DB, principal: CurrentPrincipal) -> lis
             content=m.content,
             created_at=m.created_at,
             sources=(m.meta or {}).get("sources", []),
+            proposals=(m.meta or {}).get("proposals", []),
         )
         for m in chat.list_messages(db, conv)
         if m.content
@@ -180,8 +192,11 @@ def post_message(
     llm: Annotated[LLM, Depends(get_llm)],
     session_factory: Annotated[object, Depends(get_session_factory)],
     retriever: Annotated[Callable[[str], Retrieval], Depends(get_retriever)],
+    toolset: Annotated[Toolset, Depends(get_toolset)],
 ) -> StreamingResponse:
     conv = chat.get_conversation(db, principal, conv_id)  # 404 before spending rate budget
+    if body.design_id is not None:
+        designs.get_design(db, principal, body.design_id)  # someone else's design: 404
     _rate_limit(request, principal)
     try:
         chat.add_user_message(db, conv, body.content)
@@ -190,4 +205,14 @@ def post_message(
     except chat.ConversationOutdatedError:
         raise HTTPException(status.HTTP_409_CONFLICT, {"code": "conversation_outdated"}) from None
     db.commit()
-    return TurnStream(chat.run_turn(session_factory, llm, principal, conv_id, retriever))  # type: ignore[arg-type]
+    return TurnStream(
+        chat.run_turn(
+            session_factory,  # type: ignore[arg-type]
+            llm,
+            principal,
+            conv_id,
+            retriever,
+            toolset,
+            design_id=body.design_id,
+        )
+    )

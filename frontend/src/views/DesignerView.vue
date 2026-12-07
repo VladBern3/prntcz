@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -8,6 +8,7 @@ import type { Asset, Design, DesignDocument, FieldError, Placement, Product } fr
 import { useLocalized } from '../composables/useLocalized'
 import DesignerCanvas from '../designer/DesignerCanvas.vue'
 import { initialPlacement, placementFits } from '../designer/geometry'
+import { useOpenDesign } from '../stores/openDesign'
 import { useSession } from '../stores/session'
 
 const route = useRoute()
@@ -15,6 +16,7 @@ const router = useRouter()
 const { t, te } = useI18n()
 const loc = useLocalized()
 const session = useSession()
+const openDesign = useOpenDesign()
 
 const product = ref<Product | null>(null)
 const doc = reactive<DesignDocument>({ color_code: '', placements: [], quantities: {} })
@@ -54,7 +56,22 @@ function applyDesign(d: Design) {
   revision.value = d.revision
   Object.assign(doc, structuredClone(d.document))
   savedSnapshot.value = JSON.stringify(doc)
+  openDesign.open(d.id) // the chat may now read and propose changes to this design
 }
+
+watch(dirty, (v) => (openDesign.dirty = v), { immediate: true })
+
+// A change the customer applied from a prnter proposal (or undid): show it here.
+watch(
+  () => openDesign.applied,
+  (d) => {
+    if (!d || d.id !== designId.value) return
+    applyDesign(d)
+    message.value = { kind: 'ok', text: t('designer.appliedFromChat', { revision: d.revision }) }
+  },
+)
+
+onUnmounted(() => openDesign.close())
 
 function errorText(e: unknown): string {
   const code = e instanceof ApiError ? (typeof e.detail === 'string' ? e.detail : (e.detail as { code?: string })?.code) : null

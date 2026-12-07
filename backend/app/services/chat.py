@@ -16,9 +16,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.ai import prompts
-from app.ai.llm import LLM, Completion, LLMError, Turn
+from app.ai.agent import run_agent
+from app.ai.llm import LLM, Completion, LLMError, Turn, as_messages
 from app.ai.observability import start_generation
 from app.ai.rag.retrieval import Retrieval, render_context
+from app.ai.tools.base import ToolContext, Toolset
 from app.core.authz import Principal, ensure_owner, owner_fields
 from app.core.config import get_settings
 from app.models import ChatMessage, Conversation
@@ -41,7 +43,7 @@ class ConversationOutdatedError(Exception):
 
 @dataclass(frozen=True)
 class Event:
-    type: str  # start | delta | done | error
+    type: str  # start | sources | delta | tool | design_patch_proposed | done | error
     data: dict
 
 
@@ -142,11 +144,14 @@ def run_turn(
     principal: Principal,
     conv_id: uuid.UUID,
     retriever: Callable[[str], Retrieval],
+    toolset: Toolset,
+    design_id: uuid.UUID | None = None,
 ) -> Iterator[Event]:
     """Stream one assistant answer to the latest user message and persist it.
 
     Runs inside the response generator, so it opens its own DB sessions. Whatever happens
     (error, refusal, client disconnect) the assistant message is stored with its outcome.
+    `design_id` is the caller's open design (ownership checked by the API and again by tools).
     """
     s = get_settings()
     prompt = prompts.load("prnter")
@@ -155,7 +160,9 @@ def run_turn(
         history = _history(db, conv, s.chat_history_messages)
 
     retrieval = retriever(retrieval_query(history))
-    model_history = with_knowledge(history, retrieval)
+    model_history = as_messages(with_knowledge(history, retrieval))
+    tools = toolset.for_principal(principal)
+    ctx = ToolContext(principal=principal, session_factory=session_factory, design_id=design_id)
     sources = [h.source for h in retrieval.hits]
     retrieval_meta = {
         "status": retrieval.status,
@@ -172,24 +179,40 @@ def run_turn(
         prompt_id=prompt.id,
         model=llm.model,
         model_parameters={"effort": s.llm_effort, "max_tokens": s.llm_max_tokens},
-        input=[{"role": t.role, "content": t.content} for t in model_history],
-        metadata={"retrieval": retrieval_meta},
+        input=list(model_history),
+        metadata={
+            "retrieval": retrieval_meta,
+            "tools": list(tools.tools),
+            "design_open": design_id is not None,
+        },
     )
     completion = Completion()
     parts: list[str] = []
+    tool_log: list[dict] = []
+    proposals: list[dict] = []
     first_token_at: datetime | None = None
     error: LLMError | None = None
     outcome = INTERRUPTED
     yield Event("start", {"conversation_id": str(conv_id)})
     if sources:
         yield Event("sources", {"sources": sources})
-    stream = llm.stream(prompt.text, model_history, completion)
+    agent = run_agent(llm, prompt.text, model_history, tools, ctx, completion)
     try:
-        for delta in stream:
+        for ev in agent:
+            if ev.tool is not None:
+                out = ev.tool
+                tool_log.append(out.meta())
+                gen.tool(out.name, input=out.input, output=out.content, meta=out.meta())
+                yield Event("tool", {"name": out.name, "ok": out.ok})
+                if out.event is not None:
+                    kind, data = out.event
+                    proposals.append(data)
+                    yield Event(kind, data)
+                continue
             if first_token_at is None:
                 first_token_at = datetime.now(UTC)
-            parts.append(delta)
-            yield Event("delta", {"text": delta})
+            parts.append(ev.text)
+            yield Event("delta", {"text": ev.text})
         outcome = completion.stop_reason or "end_turn"
     except LLMError as e:
         error = e
@@ -199,11 +222,12 @@ def run_turn(
         error = LLMError("unavailable", retryable=False)
         outcome = "error"
     finally:
-        stream.close()  # releases the HTTP stream if the client went away mid-answer
+        agent.close()  # stops the model stream if the client went away mid-answer
         text = "".join(parts)
         if completion.refused:
             # Discard partial output of a refused turn; never show or replay it.
             text = REFUSAL_TEXT.format(email=s.support_email)
+            proposals = []
         gen.finish(
             text,
             completion,
@@ -227,8 +251,11 @@ def run_turn(
                     "latency_ms": completion.latency_ms,
                     "first_token_ms": completion.first_token_ms,
                     "trace_id": gen.trace_id,
+                    "steps": completion.extra.get("steps", 0),
                     "retrieval": retrieval_meta,
+                    "tools": tool_log,
                     "sources": sources if not completion.refused else [],
+                    "proposals": proposals,
                 },
             )
             db.add(msg)

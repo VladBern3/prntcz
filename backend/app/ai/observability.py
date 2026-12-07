@@ -82,6 +82,24 @@ class Generation:
     trace_id: str | None = None
     metadata: dict = field(default_factory=dict)
 
+    def tool(self, name: str, *, input: dict, output: str, meta: dict) -> None:
+        """Record one finished tool call as a child observation (masked like everything else)."""
+        if self._obs is None:
+            return
+        try:
+            span = self._obs.start_observation(
+                name=f"tool.{name}",
+                as_type="tool",
+                input=input,
+                output=output,
+                metadata=meta,
+                level="DEFAULT" if meta.get("ok") else "WARNING",
+                status_message=meta.get("error"),
+            )
+            span.end()
+        except Exception:
+            log.exception("Langfuse tool span failed")
+
     def finish(
         self,
         output: str,

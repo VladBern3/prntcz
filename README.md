@@ -81,8 +81,14 @@ The chat in the bottom-right corner streams answers from Claude (`claude-opus-5-
   `LANGFUSE_SECRET_KEY`. Without them tracing is off. Emails, phones and card numbers are
   masked before export; user ids are pseudonymous hashes.
 
-The system prompt lives in `backend/app/ai/prompts/prnter_v2.md` (versioned; every stored answer
-and trace records `prnter@v2#<hash>`).
+The system prompt lives in `backend/app/ai/prompts/prnter_v3.md` (versioned; every stored answer
+and trace records `prnter@v3#<hash>`).
+
+**Tools (M4, see ADR 0005).** prnter calls server tools for live data: catalog, stock, price
+quotes (`calculate_quote`, the only source of prices) and the design open in the designer. It
+can *propose* a design change; the customer applies it with the "Použít / Apply" button in the
+chat. Prices come from a **demo price list** (`PRICE_LIST`, quotes valid `QUOTE_TTL_DAYS=30`),
+so every quote is marked indicative. The same quotes are available at `POST /api/v1/quotes`.
 
 **Knowledge base (RAG, see ADR 0004).** Answers are grounded in `knowledge/*.md` (generated from
 the owner's PDFs in `CompanyDocumentsRAG/`), embedded locally with `google/embeddinggemma-300m`
@@ -97,7 +103,8 @@ uv run python -m app.ai.rag.ingest             # sync Qdrant (idempotent)
 uv run python -m app.ai.rag.evaluate --model google/embeddinggemma-300m -v   # retrieval hit@k
 ```
 
-Live evals (real API calls, ~$0.33 per run of all suites; needs Qdrant with the synced knowledge):
+Live evals (real API calls, ~$0.8 per run of all suites; needs Postgres and Qdrant with the synced
+knowledge; each case uses a throwaway guest session that is deleted afterwards):
 
 ```powershell
 cd backend; uv run python -m app.ai.evals     # cases: evals/cases/prnter_*.json

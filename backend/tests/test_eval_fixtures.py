@@ -1,10 +1,14 @@
 import json
+import uuid
 
 import pytest
 
 from app.ai.evals import CASES_DIR, CHECK_KEYS, check
+from app.ai.tools.base import ToolOutcome
+from app.ai.tools.shop import SHOP_TOOLS
+from app.schemas.designs import DesignDocument
 
-ALLOWED = {"id", "category", "input"} | CHECK_KEYS
+ALLOWED = {"id", "category", "input", "design"} | CHECK_KEYS
 SUITES = sorted(CASES_DIR.glob("prnter_*.json"))
 
 
@@ -16,6 +20,11 @@ def test_fixtures_are_well_formed(path):
     for case in suite["cases"]:
         assert set(case) <= ALLOWED, case["id"]
         assert case["input"].strip()
+        for name in case.get("tools_all", []) + case.get("tools_none", []):
+            assert name in SHOP_TOOLS.tools, (case["id"], name)
+        if "design" in case:  # must be a valid document once the synthetic asset is filled in
+            raw = json.dumps(case["design"]).replace('"$asset"', f'"{uuid.uuid4()}"')
+            DesignDocument.model_validate_json(raw)
 
 
 def test_check_rules():
@@ -29,6 +38,26 @@ def test_check_all_and_sources():
     case = {"all": ["3", "7"], "sources_any": ["A#x"]}
     assert check(case, "3-7 days", "c", ["A#x", "B#y"]) == []
     assert len(check(case, "3 days", "c", [])) == 2
+
+
+def test_check_tools_and_proposals():
+    case = {
+        "tools_all": ["calculate_quote"],
+        "tools_none": ["check_stock"],
+        "proposal_fields": ["color_code"],
+    }
+    quote = ToolOutcome("t1", "calculate_quote", True, "{}")
+    proposal = ToolOutcome(
+        "t2",
+        "propose_design_change",
+        True,
+        "{}",
+        event=("x", {"changes": [{"field": "color_code"}]}),
+    )
+    assert check(case, "", "c", tools=[quote, proposal]) == []
+    failed = ToolOutcome("t3", "calculate_quote", False, "{}", error="invalid")
+    stock = ToolOutcome("t4", "check_stock", True, "{}")
+    assert len(check(case, "", "c", tools=[failed, stock])) == 3
 
 
 def test_retrieval_suite_references_existing_chunks():

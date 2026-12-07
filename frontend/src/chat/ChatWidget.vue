@@ -7,22 +7,27 @@ import { nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { api, ApiError } from '../api/http'
+import { useOpenDesign } from '../stores/openDesign'
 import { useSession } from '../stores/session'
-import { type Source, streamChat } from './sse'
+import ProposalCard from './ProposalCard.vue'
+import { type Proposal, type Source, streamChat } from './sse'
 
 interface Msg {
   role: 'user' | 'assistant'
   content: string
   pending?: boolean
   sources?: Source[]
+  proposals?: Proposal[]
+  tool?: string // tool currently running, shown while there is no text yet
 }
 
 const MAX_CHARS = 2000
 const STORAGE_KEY = 'prnter.conversation'
 const KNOWN_ERRORS = ['busy', 'unavailable', 'not_configured', 'rate_limited', 'conversation_full', 'too_long']
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const session = useSession()
+const openDesign = useOpenDesign()
 
 const open = ref(false)
 const messages = ref<Msg[]>([])
@@ -63,7 +68,7 @@ async function toggle() {
   try {
     await session.ensure()
     const history = await api<Msg[]>(`/chat/sessions/${conversationId}/messages`)
-    messages.value = history.map(({ role, content, sources }) => ({ role, content, sources }))
+    messages.value = history.map(({ role, content, sources, proposals }) => ({ role, content, sources, proposals }))
     scrollDown()
   } catch {
     resetConversation() // expired session or another account: start fresh
@@ -99,6 +104,7 @@ async function send() {
     if (!(e instanceof DOMException && e.name === 'AbortError')) error.value = errorKey(e)
   } finally {
     reply.pending = false
+    reply.tool = undefined
     if (!reply.content) messages.value.splice(messages.value.indexOf(reply), 1)
     busy.value = false
     controller = null
@@ -109,9 +115,13 @@ async function send() {
 async function run(text: string, reply: Msg, signal: AbortSignal, canRetry: boolean) {
   const id = conversationId ?? (await newConversation())
   try {
-    for await (const ev of streamChat(id, text, signal)) {
+    for await (const ev of streamChat(id, text, signal, openDesign.designId)) {
       if (ev.type === 'sources') {
         reply.sources = ev.data.sources
+      } else if (ev.type === 'tool') {
+        reply.tool = ev.data.name
+      } else if (ev.type === 'design_patch_proposed') {
+        reply.proposals = [...(reply.proposals ?? []), ev.data]
       } else if (ev.type === 'delta') {
         reply.content += ev.data.text
         scrollDown()
@@ -166,7 +176,7 @@ function onKey(e: KeyboardEvent) {
 
       <div ref="log" class="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite" data-testid="chat-log">
         <p class="rounded-xl bg-neutral-100 px-3 py-2">{{ t('chat.greeting') }}</p>
-        <p
+        <div
           v-for="(m, i) in messages"
           :key="i"
           class="rounded-xl px-3 py-2 break-words"
@@ -174,6 +184,9 @@ function onKey(e: KeyboardEvent) {
           :data-role="m.role"
         >
           <span class="whitespace-pre-wrap">{{ m.content }}</span>
+          <span v-if="m.pending && !m.content && m.tool" class="text-neutral-500" data-testid="chat-tool">
+            {{ te(`chat.tools.${m.tool}`) ? t(`chat.tools.${m.tool}`) : t('chat.tools.default') }}
+          </span>
           <span v-if="m.pending" class="animate-pulse">▍</span>
           <span
             v-if="m.sources?.length && !m.pending"
@@ -183,7 +196,8 @@ function onKey(e: KeyboardEvent) {
             {{ t('chat.sources') }}:
             <span v-for="s in m.sources" :key="s.id" class="block">{{ s.title }} — {{ s.question }}</span>
           </span>
-        </p>
+          <ProposalCard v-for="p in m.proposals ?? []" :key="p.proposal_id" :proposal="p" />
+        </div>
         <p v-if="error" class="text-red-700" role="alert" data-testid="chat-error">{{ t(`chat.errors.${error}`) }}</p>
       </div>
 

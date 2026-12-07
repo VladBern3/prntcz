@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { i18n } from '../i18n'
+import { useOpenDesign } from '../stores/openDesign'
 import ChatWidget from './ChatWidget.vue'
 
 const json = (status: number, body: unknown) =>
@@ -20,9 +21,13 @@ function router(routes: Record<string, () => Response>) {
   })
 }
 
-const mountIt = () => mount(ChatWidget, { global: { plugins: [i18n, createPinia()] } })
+let pinia: ReturnType<typeof createPinia>
+const mountIt = () => mount(ChatWidget, { global: { plugins: [i18n, pinia] } })
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  pinia = createPinia()
+})
 afterEach(() => vi.unstubAllGlobals())
 
 async function ask(w: ReturnType<typeof mountIt>, text: string) {
@@ -58,6 +63,36 @@ describe('ChatWidget', () => {
     expect(w.get('[data-testid=chat-sources]').text()).toContain('FAQ — Can I cancel?')
     expect(bubbles[1]!.find('b').exists()).toBe(false)
     expect(localStorage.getItem('prnter.conversation')).toBe('c1')
+  })
+
+  it('sends the open design and shows a proposal card', async () => {
+    useOpenDesign(pinia).open('d1')
+    const proposal = {
+      proposal_id: 'p1',
+      design_id: 'd1',
+      expected_revision: 1,
+      document: { color_code: 'black', placements: [], quantities: {} },
+      changes: [{ field: 'color_code', from: 'white', to: 'black' }],
+    }
+    const fetchMock = router({
+      'POST /api/v1/auth/guest': () => json(200, { role: 'guest', email: null }),
+      'POST /api/v1/chat/sessions/c1/messages': () =>
+        sse(
+          'event: tool\ndata: {"name":"propose_design_change","ok":true}\n\n' +
+            `event: design_patch_proposed\ndata: ${JSON.stringify(proposal)}\n\n` +
+            'event: delta\ndata: {"text":"Připraveno, klikněte na Použít."}\n\n' +
+            'event: done\ndata: {"message_id":2,"stop_reason":"end_turn","text":"Připraveno, klikněte na Použít."}\n\n',
+        ),
+      'POST /api/v1/chat/sessions': () => json(201, { id: 'c1' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const w = mountIt()
+    await ask(w, 'Udělej ho černé')
+
+    const post = fetchMock.mock.calls.find(([url]) => url === '/api/v1/chat/sessions/c1/messages')!
+    expect(JSON.parse(post[1]!.body as string)).toEqual({ content: 'Udělej ho černé', design_id: 'd1' })
+    expect(w.get('[data-testid=chat-proposal]').text()).toContain('Barva: bílá → černá')
+    expect(w.find('[data-testid=chat-tool]').exists()).toBe(false) // only while waiting for text
   })
 
   it('shows a friendly error when rate limited', async () => {

@@ -4,7 +4,7 @@ Money is stored as integer minor units (CZK haléře), never floats.
 """
 
 from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, UniqueConstraint
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -21,6 +21,8 @@ class Product(Base):
     description_en: Mapped[str] = mapped_column(String(2000), default="")
     base_price_minor: Mapped[int] = mapped_column(Integer)
     currency: Mapped[str] = mapped_column(String(3), default="CZK")
+    # One-time preparation fee per embroidered area (a new stitch file each).
+    embroidery_setup_minor: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
 
     variants: Mapped[list["Variant"]] = relationship(
@@ -66,6 +68,8 @@ class PrintArea(Base):
     width_mm: Mapped[int] = mapped_column(Integer)
     height_mm: Mapped[int] = mapped_column(Integer)
     methods: Mapped[list[str]] = mapped_column(ARRAY(String(32)))  # print | embroidery
+    # Per-item decoration price by method, e.g. {"print": 6000, "embroidery": 9000}.
+    prices_minor: Mapped[dict[str, int]] = mapped_column(JSONB, default=dict, server_default="{}")
 
     product: Mapped[Product] = relationship(back_populates="print_areas")
 

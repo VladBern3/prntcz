@@ -1,8 +1,10 @@
 /**
  * Server-Sent Events over a POST response (EventSource only supports GET without a body).
- * Mirrors backend app/api/chat.py: events start | sources | delta | done | error.
+ * Mirrors backend app/api/chat.py: events start | sources | delta | tool | design_patch_proposed |
+ * done | error.
  */
 import { ApiError } from '../api/http'
+import type { DesignDocument } from '../api/types'
 
 export interface Source {
   id: string
@@ -10,10 +12,27 @@ export interface Source {
   question: string
 }
 
+export interface Change {
+  field: string
+  from: unknown
+  to: unknown
+}
+
+/** A design change prepared by prnter. Applied only when the customer clicks Apply. */
+export interface Proposal {
+  proposal_id: string
+  design_id: string
+  expected_revision: number
+  document: DesignDocument
+  changes: Change[]
+}
+
 export type ChatEvent =
   | { type: 'start'; data: { conversation_id: string } }
   | { type: 'sources'; data: { sources: Source[] } }
   | { type: 'delta'; data: { text: string } }
+  | { type: 'tool'; data: { name: string; ok: boolean } }
+  | { type: 'design_patch_proposed'; data: Proposal }
   | { type: 'done'; data: { message_id: number; stop_reason: string; text: string } }
   | { type: 'error'; data: { code: string; retryable: boolean } }
 
@@ -35,6 +54,8 @@ export class SSEParser {
   }
 }
 
+const EVENTS = ['start', 'sources', 'delta', 'tool', 'design_patch_proposed', 'done', 'error']
+
 function parseBlock(block: string): ChatEvent | null {
   let type = 'message'
   const data: string[] = []
@@ -47,7 +68,7 @@ function parseBlock(block: string): ChatEvent | null {
     if (field === 'event') type = value
     else if (field === 'data') data.push(value)
   }
-  if (!data.length || !['start', 'sources', 'delta', 'done', 'error'].includes(type)) return null
+  if (!data.length || !EVENTS.includes(type)) return null
   try {
     return { type, data: JSON.parse(data.join('\n')) } as ChatEvent
   } catch {
@@ -60,11 +81,12 @@ export async function* streamChat(
   conversationId: string,
   content: string,
   signal?: AbortSignal,
+  designId?: string | null,
 ): AsyncGenerator<ChatEvent> {
   const res = await fetch(`/api/v1/chat/sessions/${conversationId}/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-    body: JSON.stringify({ content }),
+    body: JSON.stringify(designId ? { content, design_id: designId } : { content }),
     credentials: 'same-origin',
     signal,
   })

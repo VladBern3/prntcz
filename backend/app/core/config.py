@@ -87,6 +87,17 @@ class Settings(BaseSettings):
     rag_min_score: float = 0.29
     rag_timeout_s: float = 3.0
 
+    # --- Agent tools (M4): bounds for one assistant turn ---
+    agent_max_steps: int = 6  # model calls per turn (each may request tools)
+    agent_max_tool_calls: int = 10  # tool executions per turn
+    agent_turn_timeout_s: float = 90.0  # no new model step starts after this
+    agent_tool_timeout_ms: int = 3000  # Postgres statement_timeout inside a tool
+    agent_tool_result_chars: int = 4000  # tool output sent back to the model
+
+    # --- Pricing ---
+    price_list: str = "demo-2026-12"  # recorded on every quote; DEMO values until the owner's
+    quote_ttl_days: int = 30
+
     # --- Tracing (Langfuse Cloud). Disabled when keys are missing. ---
     langfuse_public_key: str | None = None
     langfuse_secret_key: SecretStr | None = None
