@@ -131,4 +131,28 @@ describe('ChatWidget', () => {
     expect(w.findAll('[data-role]').map((b) => b.text())).toEqual(['hi', 'OK'])
     expect(localStorage.getItem('prnter.conversation')).toBe('new')
   })
+
+  it('resizes from the grip (drag, keyboard), remembers the size and resets on double-click', async () => {
+    const w = mountIt()
+    await w.get('[data-testid=chat-toggle]').trigger('click')
+    await flushPromises()
+    const panel = () => w.get('[data-testid=chat-panel]').element as HTMLElement
+    expect(panel().style.width).toBe('352px')
+
+    const grip = w.get('[data-testid=chat-resize]')
+    grip.element.dispatchEvent(new MouseEvent('pointerdown', { clientX: 500, clientY: 300, bubbles: true }))
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 400, clientY: 250 }))
+    window.dispatchEvent(new MouseEvent('pointerup'))
+    await flushPromises()
+    expect(panel().style.width).toBe('452px') // dragged 100 px to the left
+    expect(panel().style.height).toBe('562px') // and 50 px up
+    expect(JSON.parse(localStorage.getItem('prnter.size')!)).toEqual({ width: 452, height: 562 })
+
+    await grip.trigger('keydown', { key: 'ArrowRight' })
+    expect(panel().style.width).toBe('420px')
+
+    await grip.trigger('dblclick')
+    expect(panel().style.width).toBe('352px')
+    expect(panel().style.height).toBe('512px')
+  })
 })

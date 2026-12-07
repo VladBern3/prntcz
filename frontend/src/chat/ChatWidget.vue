@@ -3,13 +3,14 @@
  * prnter chat, bottom-right. Answers stream over SSE; text is rendered as plain text only
  * (model output is untrusted: no v-html, no markdown-to-HTML).
  */
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { api, ApiError } from '../api/http'
 import { useOpenDesign } from '../stores/openDesign'
 import { useSession } from '../stores/session'
 import ProposalCard from './ProposalCard.vue'
+import { clampSize, DEFAULT_SIZE, parseSize, type Size } from './resize'
 import { type Proposal, type Source, streamChat } from './sse'
 
 interface Msg {
@@ -38,6 +39,61 @@ const log = ref<HTMLElement | null>(null)
 let conversationId: string | null = localStorage.getItem(STORAGE_KEY)
 let loaded = false
 let controller: AbortController | null = null
+
+// Resizable panel: drag the left edge, the top edge or the top-left grip (the panel is anchored
+// bottom-right). Double-click the grip to reset; arrow keys on the grip resize from the keyboard.
+const SIZE_KEY = 'prnter.size'
+const STEP = 32
+const viewport = ref<Size>({ width: window.innerWidth, height: window.innerHeight })
+const size = ref<Size>(parseSize(localStorage.getItem(SIZE_KEY)))
+const panelSize = computed(() => clampSize(size.value, viewport.value))
+const resizing = ref(false)
+
+function setSize(s: Size, persist = true) {
+  size.value = clampSize(s, viewport.value)
+  if (persist) localStorage.setItem(SIZE_KEY, JSON.stringify(size.value))
+}
+function onViewport() {
+  viewport.value = { width: window.innerWidth, height: window.innerHeight }
+}
+onMounted(() => window.addEventListener('resize', onViewport))
+onBeforeUnmount(() => window.removeEventListener('resize', onViewport))
+
+function startResize(e: PointerEvent, dir: 'x' | 'y' | 'xy') {
+  const start = { x: e.clientX, y: e.clientY, ...panelSize.value }
+  resizing.value = true
+  const move = (ev: PointerEvent) =>
+    setSize(
+      {
+        width: dir === 'y' ? start.width : start.width + (start.x - ev.clientX),
+        height: dir === 'x' ? start.height : start.height + (start.y - ev.clientY),
+      },
+      false,
+    )
+  const up = () => {
+    resizing.value = false
+    setSize(size.value)
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', up)
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
+}
+function resizeByKey(e: KeyboardEvent) {
+  const d: Record<string, [number, number]> = {
+    ArrowLeft: [STEP, 0],
+    ArrowRight: [-STEP, 0],
+    ArrowUp: [0, STEP],
+    ArrowDown: [0, -STEP],
+  }
+  const delta = d[e.key]
+  if (!delta) return
+  e.preventDefault()
+  setSize({ width: panelSize.value.width + delta[0], height: panelSize.value.height + delta[1] })
+}
+function resetSize() {
+  setSize({ ...DEFAULT_SIZE })
+}
 
 function scrollDown() {
   void nextTick(() => {
@@ -159,10 +215,27 @@ function onKey(e: KeyboardEvent) {
   <div class="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3">
     <section
       v-if="open"
-      class="flex h-[32rem] max-h-[80vh] w-[22rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+      class="relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+      :class="resizing ? 'select-none' : ''"
+      :style="{ width: `${panelSize.width}px`, height: `${panelSize.height}px` }"
       :aria-label="t('chat.title')"
       data-testid="chat-panel"
     >
+      <div class="absolute inset-y-0 left-0 z-10 w-1.5 cursor-ew-resize hover:bg-coral/30" aria-hidden="true" @pointerdown.prevent="startResize($event, 'x')" />
+      <div class="absolute inset-x-0 top-0 z-10 h-1.5 cursor-ns-resize hover:bg-white/30" aria-hidden="true" @pointerdown.prevent="startResize($event, 'y')" />
+      <button
+        class="absolute top-0 left-0 z-20 flex h-5 w-5 cursor-nwse-resize items-center justify-center text-white/70 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+        :aria-label="t('chat.resize')"
+        :title="t('chat.resize')"
+        data-testid="chat-resize"
+        @pointerdown.prevent="startResize($event, 'xy')"
+        @dblclick="resetSize"
+        @keydown="resizeByKey"
+      >
+        <svg viewBox="0 0 10 10" class="h-2.5 w-2.5" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+          <path d="M1 9L9 1M1 5L5 1" />
+        </svg>
+      </button>
       <header class="flex items-center gap-2 bg-coral px-4 py-3 text-white">
         <div class="flex-1">
           <div class="font-bold">{{ t('chat.title') }}</div>

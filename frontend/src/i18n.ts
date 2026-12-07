@@ -108,6 +108,7 @@ export const messages = {
     chat: {
       open: 'Otevřít chat s prnterem',
       close: 'Zavřít chat',
+      resize: 'Změnit velikost okna (táhněte, šipky, dvojklik = výchozí)',
       title: 'prnter',
       subtitle: 'AI asistent PRNT.CZ',
       greeting: 'Dobrý den, jsem prnter. Poradím vám s návrhem, katalogem nebo objednávkou.',
@@ -392,6 +393,7 @@ export const messages = {
     chat: {
       open: 'Open chat with prnter',
       close: 'Close chat',
+      resize: 'Resize the window (drag, arrow keys, double-click = default)',
       title: 'prnter',
       subtitle: 'PRNT.CZ AI assistant',
       greeting: "Hi, I'm prnter. I can help with the designer, the catalog or your order.",

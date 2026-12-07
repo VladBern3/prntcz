@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "frontend/src/i18n.ts": {
-    "mtime": 1796663877.08577,
-    "seen": 1796664013.3074229,
-    "ast_hash": "9d40e139caca0a8a062b51a090e5d654",
+    "mtime": 1796664350.7099283,
+    "seen": 1796664383.8955047,
+    "ast_hash": "2987c168c132b8967ebc7fc88e47d51b",
     "semantic_hash": ""
   },
   "frontend/src/main.ts": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "frontend/src/style.css": {
-    "mtime": 1796663852.2263043,
-    "seen": 1796664013.307428,
-    "ast_hash": "b214ef9f9838611465103ea9d8415579",
+    "mtime": 1796664150.3660898,
+    "seen": 1796664383.895509,
+    "ast_hash": "3f2dc1dd1ce18787f73184528ac23fcb",
     "semantic_hash": ""
   },
   "frontend/tsconfig.app.json": {
@@ -672,15 +672,15 @@
     "semantic_hash": ""
   },
   "frontend/src/chat/ChatWidget.spec.ts": {
-    "mtime": 1796651932.904469,
-    "seen": 1796652073.9550612,
-    "ast_hash": "2e494c81c2a5452473169b6d3d7d61cc",
+    "mtime": 1796664369.4163115,
+    "seen": 1796664383.8954825,
+    "ast_hash": "815dea244629da1bb557a4d4ab47e70c",
     "semantic_hash": ""
   },
   "frontend/src/chat/ChatWidget.vue": {
-    "mtime": 1796663393.102127,
-    "seen": 1796663579.6530309,
-    "ast_hash": "2f362b72b03a103478fb95ca99e2bb8d",
+    "mtime": 1796664346.631887,
+    "seen": 1796664383.8954842,
+    "ast_hash": "12555bb3cefbbbab6579f74cf7437a9c",
     "semantic_hash": ""
   },
   "frontend/src/chat/sse.spec.ts": {
@@ -1311,6 +1311,18 @@
     "mtime": 1796663866.6283183,
     "seen": 1796664013.3074102,
     "ast_hash": "62bb4c8155f4e6f27dc6edcfe90d145c",
+    "semantic_hash": ""
+  },
+  "frontend/src/chat/resize.spec.ts": {
+    "mtime": 1796664369.2455797,
+    "seen": 1796664383.8954873,
+    "ast_hash": "b7cbfd7a2c79d7cb70e68ef4e031945e",
+    "semantic_hash": ""
+  },
+  "frontend/src/chat/resize.ts": {
+    "mtime": 1796664330.1036742,
+    "seen": 1796664383.8954883,
+    "ast_hash": "93cf7c8dc1f36add11a8d33de207a217",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
