@@ -3,6 +3,7 @@
 import hashlib
 import math
 import re
+import threading
 from collections.abc import Sequence
 from functools import lru_cache
 from typing import Protocol
@@ -81,9 +82,25 @@ class QueryCache:
         return self._query.cache_info()
 
 
-@lru_cache
+_lock = threading.Lock()
+_instance: Embedder | None = None
+
+
 def get_embedder() -> Embedder:
-    s = get_settings()
-    if s.embed_model == HashEmbedder.name:
-        return HashEmbedder()
-    return QueryCache(FastEmbedder(s.embed_model, cache_dir=s.embed_cache_dir))
+    """The process-wide embedder. Thread-safe: the start-up warm-up and the first chat must not
+    load (or download) the model twice."""
+    global _instance
+    if _instance is None:
+        with _lock:
+            if _instance is None:
+                s = get_settings()
+                if s.embed_model == HashEmbedder.name:
+                    _instance = HashEmbedder()
+                else:
+                    _instance = QueryCache(FastEmbedder(s.embed_model, cache_dir=s.embed_cache_dir))
+    return _instance
+
+
+def embedder_loaded() -> bool:
+    """True when get_embedder() returns without loading a model (the hash fake is instant)."""
+    return _instance is not None or get_settings().embed_model == HashEmbedder.name

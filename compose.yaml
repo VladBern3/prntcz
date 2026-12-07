@@ -66,13 +66,15 @@ services:
       # RAG (M3): knowledge/ is mounted read-only; the embedding model (~1.2 GB) is downloaded
       # once into the `models` volume on first start.
       KNOWLEDGE_DIR: /app/knowledge
+      KNOWLEDGE_SYNC_ON_START: "true"
       HF_HUB_DISABLE_TELEMETRY: "1"
     # Local only: seed the catalog and sync the knowledge base on start (both idempotent).
     # A failed knowledge sync must not keep the shop down: the chat then answers without it.
+    # Knowledge sync runs inside the API in the background (KNOWLEDGE_SYNC_ON_START): the API
+    # answers right after migrations; /health/ready shows knowledge "starting" until it is done.
     command: >-
       sh -c "alembic upgrade head && python -m app.cli seed
-      && (python -m app.ai.rag.ingest || echo 'knowledge sync failed; chat runs without RAG')
-      && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+      && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
     volumes:
       - uploads:/app/var/uploads
       - models:/app/var/models

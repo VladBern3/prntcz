@@ -14,8 +14,9 @@ from app.api.deps import (
 )
 from app.core.authz import Principal
 from app.core.config import get_settings
+from app.core.security import verify_password
 from app.models import Role, User
-from app.services import identity
+from app.services import identity, retention
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -80,3 +81,32 @@ def logout(db: DB, response: Response, principal: CurrentPrincipal) -> None:
     identity.logout(db, principal)
     db.commit()
     clear_session_cookie(response)
+
+
+class EraseRequest(BaseModel):
+    # Signed-in customers confirm with their password; guests have none.
+    password: Annotated[str | None, Field(max_length=128)] = None
+
+
+class EraseResult(BaseModel):
+    deleted: dict[str, int]
+
+
+@router.post("/erase", response_model=EraseResult)
+def erase_my_data(
+    body: EraseRequest, db: DB, response: Response, principal: CurrentPrincipal
+) -> EraseResult:
+    """ "Delete my data" (GDPR erasure): designs, uploads, chats, quotes, contact requests and,
+    for a signed-in customer, the account itself. Irreversible."""
+    if principal.user_id is not None:
+        user = db.get(User, principal.user_id)
+        if not verify_password(body.password or "", user.password_hash if user else None):
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Password required")
+    try:
+        counts = retention.erase(db, principal)
+    except retention.EraseRefused:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Admin accounts are removed by the operator"
+        ) from None
+    clear_session_cookie(response)
+    return EraseResult(deleted=dict(counts))

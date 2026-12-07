@@ -10,7 +10,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Literal
 
-from app.ai.rag.embeddings import Embedder, get_embedder
+from app.ai.rag.embeddings import Embedder, embedder_loaded, get_embedder
 from app.ai.rag.store import KnowledgeStore, get_store
 from app.core.config import get_settings
 
@@ -47,9 +47,15 @@ def retrieve(
     question: str,
     store: KnowledgeStore | None = None,
     embedder: Embedder | None = None,
+    wait_for_model: bool = True,
 ) -> Retrieval:
+    """`wait_for_model=False` (chat): while the model is still loading after a start, answer
+    without knowledge instead of making the customer wait (CLI tools wait)."""
     s = get_settings()
     started = time.perf_counter()
+    if embedder is None and not wait_for_model and not embedder_loaded():
+        log.info("embedding model still loading; answering without knowledge")
+        return Retrieval(status="unavailable", latency_ms=_ms(started))
     try:
         store = store or get_store()
         embedder = embedder or get_embedder()

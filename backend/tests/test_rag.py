@@ -202,3 +202,22 @@ def test_query_cache_reuses_vectors():
     again = e.embed_query("  Jak dlouho   trvá výroba? ")
     assert calls == ["Jak dlouho trvá výroba?"] and len(again) == e.dim
     assert e.cache_info().hits == 1
+
+
+def test_chat_does_not_wait_for_a_loading_model(monkeypatch):
+    from app.ai.rag import retrieval
+
+    monkeypatch.setattr(retrieval, "embedder_loaded", lambda: False)
+    r = retrieval.retrieve("Jak dlouho trvá výroba?", wait_for_model=False)
+    assert r.status == "unavailable"  # answered without knowledge, no blocking
+
+
+def test_warm_up_states(monkeypatch, tmp_path):
+    from app.ai.rag import warmup
+
+    monkeypatch.setattr(warmup.STATE, "status", "off")
+    warmup.run(sync_knowledge=False)  # hash embedder in tests: instant
+    assert warmup.STATE.status == "ok"
+    monkeypatch.setattr(get_settings(), "knowledge_dir", str(tmp_path))  # empty: no documents
+    warmup.run(sync_knowledge=True)
+    assert warmup.STATE.status == "failed"  # and the index is left alone

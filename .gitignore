@@ -26,3 +26,6 @@ backend/var/
 
 # graphify: local AST cache (graph itself is committed)
 graphify-out/cache/
+
+# Database/upload backups (customer data)
+backups/

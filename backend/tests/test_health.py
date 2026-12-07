@@ -66,3 +66,24 @@ def test_safe_request_id_is_echoed(make_client):
 def test_unsafe_request_id_is_replaced(make_client):
     r = make_client().get("/health", headers={"X-Request-ID": "<script>alert(1)</script>"})
     assert r.headers["X-Request-ID"] != "<script>alert(1)</script>"
+
+
+def test_knowledge_start_up_degrades_but_stays_ready(make_client):
+    r = make_client(database=_ok, qdrant=_ok, knowledge=lambda: "starting").get("/health/ready")
+    assert r.status_code == 200
+    assert r.json() == {
+        "status": "degraded",
+        "components": {"database": "ok", "qdrant": "ok", "knowledge": "starting"},
+    }
+
+
+def test_knowledge_check_follows_the_warm_up_state(monkeypatch):
+    from app.ai.rag import warmup
+    from app.api.health import check_knowledge
+
+    for state, expected in [("starting", "starting"), ("ok", None), ("failed", "unavailable")]:
+        monkeypatch.setattr(warmup.STATE, "status", state)
+        assert check_knowledge() == expected
+        assert "knowledge" in get_checks()
+    monkeypatch.setattr(warmup.STATE, "status", "off")
+    assert "knowledge" not in get_checks()

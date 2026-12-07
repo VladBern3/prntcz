@@ -102,7 +102,7 @@ so every quote is marked indicative. The same quotes are available at `POST /api
 
 **Knowledge base (RAG, see ADR 0004).** Answers are grounded in `knowledge/*.md` (generated from
 the owner's PDFs in `CompanyDocumentsRAG/`), embedded locally with `google/embeddinggemma-300m`
-and stored in Qdrant. Docker syncs it on every backend start; the first start downloads ~1.2 GB
+and stored in Qdrant. Docker syncs it in the background on every backend start; the first start downloads ~1.2 GB
 of model weights into the `models` volume. Manually:
 
 ```powershell
@@ -158,6 +158,15 @@ uv run pytest   # needs `docker compose up -d postgres qdrant`; uses a separate 
 cd frontend
 npm run lint ; npm run typecheck ; npm test ; npm run build
 ```
+
+## Operations (M8, see ADR 0009 and `docs/operations.md`)
+
+- The API starts right after migrations; the knowledge base syncs in the background
+  (`/health/ready` shows `knowledge: starting` → `ok`).
+- Data retention runs daily; manually: `uv run python -m app.cli cleanup --dry-run`.
+- Customers delete their data on the "Moje data" page; operators: `app.cli erase-user <email>`.
+- Backups: `scripts/backup.sh`, restore test: `scripts/restore.sh backups/<file>.dump`.
+- prnter health and cost: `GET /api/v1/admin/ai-metrics?days=7` (admin session).
 
 ## Security notes
 

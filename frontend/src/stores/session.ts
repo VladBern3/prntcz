@@ -31,5 +31,15 @@ export const useSession = defineStore('session', () => {
     await ensure()
   }
 
-  return { me, ensure, login, register, logout }
+  /** "Delete my data": irreversible. Signed-in customers confirm with their password. */
+  async function erase(password?: string): Promise<Record<string, number>> {
+    const r = await api<{ deleted: Record<string, number> }>('/auth/erase', {
+      json: password ? { password } : {},
+    })
+    me.value = null
+    localStorage.removeItem('prnter.conversation') // the chat it pointed to is gone
+    return r.deleted
+  }
+
+  return { me, ensure, login, register, logout, erase }
 })

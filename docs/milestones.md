@@ -258,7 +258,40 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 ### Follow-ups (not blocking)
 - Streamable HTTP with real auth + rate limits, only if a remote client is needed.
 
-## Next — WhatsApp (mock, with consent) and production hardening
+## M8 — Production hardening, part 1
+
+### Plan
+- Start-up without downtime: knowledge sync in a background thread; chat answers without
+  knowledge until the model is loaded; `/health/ready` reports `knowledge`.
+- Retention (defaults to confirm with the owner): guest data until session expiry, chats 90
+  days inactive, quotes and contact requests 365 days; CLI `cleanup [--dry-run]` + daily in-app.
+- "Delete my data": `POST /auth/erase` + page "Moje data" (password for customers; admins
+  refused); operator `cli erase-user`.
+- Backups: `scripts/backup.sh` / `restore.sh` (restore test into a scratch DB by default).
+- Admin `GET /admin/ai-metrics`; runbook `docs/operations.md`. Details:
+  [ADR 0009](adr/0009-production-hardening.md).
+
+### Acceptance tests
+- Docker: API answers 16 s after container start, `knowledge` starting → ok at 22 s.
+- Purge: expired guest content + files gone, dry run deletes nothing, live guest and user data
+  kept, inactive chats / old feedback removed, audit event with counts.
+- Erase: guest deletes all (session gone, no PII in audit), customer needs the password and
+  loses the account, admin refused, operator CLI works.
+- Backup + restore test on the dev stack: 9/9 tables match, uploads archived.
+- Metrics: percentiles, outcomes, tools, guard, retrieval, cost; admin only; no customer text.
+- Backend 213 tests, frontend 33.
+
+### Checklist ✅
+- [x] Background start-up, retention, erasure (API + UI + CLI), backup/restore, AI metrics
+- [x] ADR 0009, operations runbook, README
+
+### Follow-ups (not blocking)
+- Owner/lawyer: confirm retention periods and the privacy text.
+- Playwright e2e in CI; alerting on the metrics; off-site encrypted backups on real hosting.
+- Payment, legal and operational review before a public launch (plan M7, part 2).
+
+## Not planned now
+- WhatsApp channel: dropped by the owner (2026-12-07) until needed.
 
 ## Known limitations / open business decisions
 - Real support phone number (optional `SUPPORT_PHONE`; Kontakt form + email for now)

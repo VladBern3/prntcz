@@ -4,6 +4,10 @@ Readiness policy (see docs/adr/0001-stack.md):
 - PostgreSQL is critical: if it is down, the API is not ready (503).
 - Qdrant is optional: if it is down, the API stays ready but reports "degraded",
   because the storefront must keep working without the assistant's knowledge base.
+- Knowledge start-up (model load + sync, in the background since M8) reports "starting" until
+  done; also "degraded", never 503.
+
+A check returns None when healthy or a state name; raising means "unavailable".
 """
 
 from collections.abc import Callable
@@ -13,12 +17,13 @@ from fastapi import APIRouter, Depends, Response, status
 from qdrant_client import QdrantClient
 from sqlalchemy import text
 
+from app.ai.rag import warmup
 from app.core.config import get_settings
 from app.db import get_engine
 
 router = APIRouter(tags=["health"])
 
-Check = Callable[[], None]
+Check = Callable[[], str | None]
 CRITICAL = frozenset({"database"})
 
 
@@ -40,8 +45,16 @@ def check_qdrant() -> None:
         client.close()
 
 
+def check_knowledge() -> str | None:
+    state = warmup.STATE.status
+    return None if state == "ok" else "starting" if state == "starting" else "unavailable"
+
+
 def get_checks() -> dict[str, Check]:
-    return {"database": check_database, "qdrant": check_qdrant}
+    checks: dict[str, Check] = {"database": check_database, "qdrant": check_qdrant}
+    if warmup.STATE.status != "off":
+        checks["knowledge"] = check_knowledge
+    return checks
 
 
 @router.get("/health")
@@ -54,8 +67,7 @@ def readiness(response: Response, checks: Annotated[dict[str, Check], Depends(ge
     components: dict[str, str] = {}
     for name, check in checks.items():
         try:
-            check()
-            components[name] = "ok"
+            components[name] = check() or "ok"
         except Exception:  # noqa: BLE001 - any failure means "unavailable"; details go to logs
             components[name] = "unavailable"
 

@@ -1,7 +1,5 @@
 """FastAPI application entry point."""
 
-import logging
-import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -9,26 +7,21 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.ai import observability
-from app.api import assets, auth, catalog, chat, designs, feedback, health, quotes
+from app.ai.rag import warmup
+from app.api import assets, auth, catalog, chat, designs, feedback, health, ops, quotes
 from app.core.config import get_settings
 from app.core.csrf import OriginCheckMiddleware
 from app.core.request_id import RequestIdMiddleware
-
-
-def _warm_up_embedder() -> None:
-    """Load the embedding model in the background (first load takes seconds)."""
-    try:
-        from app.ai.rag.embeddings import get_embedder
-
-        get_embedder()
-    except Exception:
-        logging.getLogger(__name__).exception("embedding model warm-up failed")
+from app.services import retention
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    if get_settings().env != "test":
-        threading.Thread(target=_warm_up_embedder, name="embedder-warmup", daemon=True).start()
+    s = get_settings()
+    if s.env != "test":
+        # Model load + knowledge sync in the background: the API is up at once (ADR 0009).
+        warmup.start(sync_knowledge=s.knowledge_sync_on_start)
+        retention.start_scheduler()  # daily purge of expired data
     yield
     observability.shutdown()  # flush pending traces
 
@@ -62,6 +55,7 @@ def create_app() -> FastAPI:
     for module in (auth, catalog, assets, designs, feedback, quotes, chat):
         api_v1.include_router(module.router)
     api_v1.include_router(catalog.admin_router)
+    api_v1.include_router(ops.router)
     app.include_router(api_v1)
     return app
 

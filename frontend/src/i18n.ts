@@ -3,7 +3,7 @@ import { createI18n } from 'vue-i18n'
 export const messages = {
   cs: {
     tagline: 'Potisk a vlastní výšivky na trička',
-    nav: { catalog: 'Katalog', feedback: 'Kontakt', login: 'Přihlásit', logout: 'Odhlásit' },
+    nav: { catalog: 'Katalog', feedback: 'Kontakt', privacy: 'Moje data', login: 'Přihlásit', logout: 'Odhlásit' },
     status: {
       title: 'Stav systému',
       loading: 'Kontroluji…',
@@ -100,6 +100,21 @@ export const messages = {
         generic: 'Něco se pokazilo. Zkuste to prosím znovu.',
       },
     },
+    privacy: {
+      title: 'Moje data',
+      intro:
+        'Ukládáme vaše návrhy, nahrané obrázky, konverzace s asistentem, cenové nabídky a zprávy z kontaktního formuláře. Konverzace mažeme po 90 dnech nečinnosti, nabídky a zprávy po roce, data nepřihlášených návštěvníků po vypršení relace (7 dní).',
+      eraseTitle: 'Smazat moje data',
+      eraseGuest: 'Smaže vše, co jste v této relaci vytvořili. Nelze vrátit zpět.',
+      eraseUser: 'Smaže váš účet i všechna data k němu. Nelze vrátit zpět. Potvrďte heslem.',
+      password: 'Heslo',
+      confirm: 'Rozumím, že smazání je nevratné',
+      submit: 'Smazat data',
+      done: 'Data byla smazána.',
+      wrongPassword: 'Nesprávné heslo.',
+      admin: 'Účet správce lze odstranit jen u provozovatele.',
+      error: 'Smazání se nepodařilo. Zkuste to prosím znovu.',
+    },
     auth: {
       login: 'Přihlášení',
       register: 'Registrace',
@@ -117,7 +132,7 @@ export const messages = {
   },
   en: {
     tagline: 'Prints and custom embroidery on t-shirts',
-    nav: { catalog: 'Catalog', feedback: 'Contact', login: 'Sign in', logout: 'Sign out' },
+    nav: { catalog: 'Catalog', feedback: 'Contact', privacy: 'My data', login: 'Sign in', logout: 'Sign out' },
     status: {
       title: 'System status',
       loading: 'Checking…',
@@ -213,6 +228,21 @@ export const messages = {
         too_long: 'The message is too long.',
         generic: 'Something went wrong. Please try again.',
       },
+    },
+    privacy: {
+      title: 'My data',
+      intro:
+        'We store your designs, uploaded images, assistant conversations, price quotes and contact form messages. Conversations are deleted after 90 days without activity, quotes and messages after a year, data of visitors without an account when their session expires (7 days).',
+      eraseTitle: 'Delete my data',
+      eraseGuest: 'Deletes everything you created in this session. This cannot be undone.',
+      eraseUser: 'Deletes your account and all its data. This cannot be undone. Confirm with your password.',
+      password: 'Password',
+      confirm: 'I understand that deletion is permanent',
+      submit: 'Delete data',
+      done: 'Your data has been deleted.',
+      wrongPassword: 'Wrong password.',
+      admin: 'Admin accounts can only be removed by the operator.',
+      error: 'Deletion failed. Please try again.',
     },
     auth: {
       login: 'Sign in',

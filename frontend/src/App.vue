@@ -23,6 +23,7 @@ onMounted(() => {
       <RouterLink to="/" class="font-bold">PRNT.CZ</RouterLink>
       <RouterLink to="/" class="hover:underline">{{ t('nav.catalog') }}</RouterLink>
       <RouterLink to="/feedback" class="hover:underline">{{ t('nav.feedback') }}</RouterLink>
+      <RouterLink to="/privacy" class="hover:underline">{{ t('nav.privacy') }}</RouterLink>
       <span class="flex-1" />
       <template v-if="session.me?.email">
         <span class="text-neutral-500">{{ session.me.email }}</span>

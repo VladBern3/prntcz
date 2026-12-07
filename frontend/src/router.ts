@@ -9,5 +9,6 @@ export const router = createRouter({
     { path: '/designer/:slug', name: 'designer', component: () => import('./views/DesignerView.vue') },
     { path: '/feedback', name: 'feedback', component: () => import('./views/FeedbackView.vue') },
     { path: '/login', name: 'login', component: () => import('./views/LoginView.vue') },
+    { path: '/privacy', name: 'privacy', component: () => import('./views/PrivacyView.vue') },
   ],
 })

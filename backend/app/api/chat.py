@@ -12,7 +12,7 @@ import time
 import uuid
 from collections.abc import AsyncIterator, Callable, Generator
 from datetime import datetime
-from functools import lru_cache
+from functools import lru_cache, partial
 from typing import Annotated, Literal
 
 import anyio
@@ -51,7 +51,7 @@ def get_llm() -> LLM:
 
 def get_retriever() -> Callable[[str], Retrieval]:
     """Overridden in tests (no Qdrant, no embedding model)."""
-    return retrieve
+    return partial(retrieve, wait_for_model=False)
 
 
 def get_toolset() -> Toolset:

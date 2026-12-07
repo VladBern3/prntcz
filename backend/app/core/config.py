@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     guest_session_ttl_days: int = 7
     user_session_ttl_days: int = 30
 
+    # --- Retention (M8). DEFAULTS, to be confirmed by the owner's privacy review. ---
+    chat_retention_days: int = 90  # conversations without activity for this long
+    quote_retention_days: int = 365
+    feedback_retention_days: int = 365  # contact requests (name, email, phone)
+    retention_interval_hours: float = 24.0  # in-app cleanup; 0 = only the CLI command
+
     # --- Uploads (private storage; S3-compatible adapter later) ---
     storage_dir: str = "var/uploads"
     max_upload_bytes: int = 5 * 1024 * 1024
@@ -90,6 +96,8 @@ class Settings(BaseSettings):
     # Calibrated for embeddinggemma: answerable top-1 >= 0.316, off-topic <= 0.261.
     rag_min_score: float = 0.29
     rag_timeout_s: float = 3.0
+    # Sync knowledge/ into Qdrant in the background on API start (Docker: true; dev: manual).
+    knowledge_sync_on_start: bool = False
 
     # --- Agent tools (M4): bounds for one assistant turn ---
     agent_max_steps: int = 6  # model calls per turn (each may request tools)
