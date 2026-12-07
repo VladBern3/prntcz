@@ -231,6 +231,11 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 ### Follow-ups (not blocking)
 - 1-hour cache TTL once there is steady traffic (2× write price).
 - Keep cached knowledge in history if cross-turn tail writes ever matter (see ADR limitation).
+- Semantic answer cache for repeated FAQ ("máte fialová trička?"): discussed 2026-12-07, owner
+  chose **not now** (~$0.01 per answer). Sketch if revisited: first message only, no
+  price/stock/personal tools, key = language + catalog/knowledge/prompt hash, TTL 7 days, Qdrant,
+  threshold calibrated on should-hit / must-not-hit pairs (purple/pink, t-shirt/hoodie, cs/en).
+  Alternatives: owner-approved FAQ answers; Haiku for simple questions.
 ## M7 — MCP server
 
 ### Plan
