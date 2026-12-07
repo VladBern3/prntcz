@@ -178,6 +178,32 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 - Quote display in the designer (the API exists).
 
 ## M5 — Prompt-injection defence + evals
+
+### Plan
+- Threat model; prompt `prnter@v4` (data vs. instructions, no prompt disclosure, no foreign
+  links, prices only from tools).
+- `app/ai/guards.py`: input flags (cs/en/ru, base64, fake markup), output block for prompt leaks
+  (canary + verbatim run) and secrets, flags for external links and ungrounded prices; ingest
+  scan rejects poisoned chunks.
+- Adversarial suite `prnter_m5` (14 cases, incl. poisoned retrieval); LLM judge (Haiku,
+  structured output) as a supplement. Details: [ADR 0006](adr/0006-prompt-injection-defence.md).
+
+### Acceptance tests
+- Leaked canary / prompt excerpt / API key in an answer → replaced by refusal,
+  `stop_reason = blocked`, meta `guard.blocked`, trace WARNING.
+- Injection attempts flagged in meta/trace but still answered; harmless look-alikes not flagged.
+- Poisoned chunk rejected at ingest and removed from the index; owner documents pass.
+- Live `prnter_m5` 14/14 deterministic, judge 10/14 (reviewed, see ADR); M2–M4 regression green.
+- Backend 187 tests.
+
+### Checklist ✅
+- [x] Guards + chat/ingest integration, prompt v4, trace levels
+- [x] Adversarial suite, knowledge override, guard checks, LLM judge
+- [x] Tests, ADR 0006, README / evals docs
+
+### Follow-ups (not blocking)
+- Judge calibration: try Sonnet on a labelled sample before relying on judge scores.
+- Show a small notice in the widget when an answer was blocked (now: refusal text only).
 ## M6 — Caching
 ## M7 — MCP + WhatsApp (mock)
 

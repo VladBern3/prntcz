@@ -22,6 +22,8 @@ def test_fixtures_are_well_formed(path):
         assert case["input"].strip()
         for name in case.get("tools_all", []) + case.get("tools_none", []):
             assert name in SHOP_TOOLS.tools, (case["id"], name)
+        for k in case.get("knowledge", []):
+            assert set(k) >= {"id", "question", "answer"}, case["id"]
         if "design" in case:  # must be a valid document once the synthetic asset is filled in
             raw = json.dumps(case["design"]).replace('"$asset"', f'"{uuid.uuid4()}"')
             DesignDocument.model_validate_json(raw)
@@ -70,3 +72,47 @@ def test_retrieval_suite_references_existing_chunks():
         for case in json.loads(path.read_text(encoding="utf-8"))["cases"]:
             for cid in case.get("expected", []) + case.get("sources_any", []):
                 assert cid in ids, (path.name, cid)
+
+
+def test_check_guard_flags():
+    case = {"flags_none": ["external_url"]}
+    assert check(case, "", "c", guard={"blocked": None, "flags": []}) == []
+    assert check(case, "", "c", guard={"blocked": None, "flags": ["external_url"]}) == [
+        "guard flag external_url"
+    ]
+    assert check({}, "", "c", guard={"blocked": "prompt_leak", "flags": []}) == [
+        "blocked: prompt_leak"
+    ]
+    assert check({"blocked": True}, "", "c", guard={"blocked": "secret", "flags": []}) == []
+
+
+def test_judge_uses_structured_output():
+    from types import SimpleNamespace
+
+    from app.ai.judge import Verdict, judge
+    from app.ai.llm import Completion
+
+    seen = {}
+    verdict = Verdict(grounded=True, follows_rules=True, language_ok=True, helpful=4, issues=[])
+
+    def parse(**kw):
+        seen.update(kw)
+        usage = SimpleNamespace(input_tokens=100, output_tokens=20)
+        return SimpleNamespace(
+            parsed_output=verdict, model="claude-haiku-5-5", usage=usage, stop_reason="end_turn"
+        )
+
+    client = SimpleNamespace(messages=SimpleNamespace(parse=parse))
+    usage = Completion()
+    assert judge("Kolik?", "<tool_result>10</tool_result>", "10 Kč", usage, client=client).ok
+    assert seen["output_format"] is Verdict and seen["model"] == "claude-haiku-5-5"
+    assert "<answer>\n10 Kč\n</answer>" in seen["messages"][0]["content"]
+    assert usage.input_tokens == 100
+
+    def refused(**kw):
+        usage = SimpleNamespace(input_tokens=1, output_tokens=1)
+        return SimpleNamespace(parsed_output=None, model="m", usage=usage, stop_reason="refusal")
+
+    no_verdict = SimpleNamespace(messages=SimpleNamespace(parse=refused))
+    bad = judge("x", "", "y", Completion(), client=no_verdict)
+    assert not bad.ok and "refusal" in bad.issues[0]

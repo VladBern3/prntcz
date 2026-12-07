@@ -4,14 +4,17 @@
     uv run python -m app.ai.rag.ingest --dry-run
 
 New and changed chunks are embedded and upserted, removed ones are deleted, unchanged ones are
-skipped (content hash). Changing EMBED_MODEL rebuilds the collection.
+skipped (content hash). Changing EMBED_MODEL rebuilds the collection. Chunks that contain
+instructions aimed at the assistant (guards.scan_document) are rejected and reported, so a
+poisoned document never reaches the prompt; if they were indexed before, they are deleted.
 """
 
 import argparse
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.ai.guards import scan_document
 from app.ai.rag.documents import Chunk, load_directory
 from app.ai.rag.embeddings import Embedder, get_embedder
 from app.ai.rag.store import KnowledgeStore, get_store
@@ -25,12 +28,14 @@ class SyncReport:
     deleted: int = 0
     unchanged: int = 0
     recreated: bool = False
+    rejected: dict[str, list[str]] = field(default_factory=dict)  # chunk id -> guard flags
 
     def __str__(self) -> str:
         r = " (collection rebuilt)" if self.recreated else ""
+        x = f", REJECTED {len(self.rejected)}: {self.rejected}" if self.rejected else ""
         return (
             f"added {self.added}, updated {self.updated}, deleted {self.deleted}, "
-            f"unchanged {self.unchanged}{r}"
+            f"unchanged {self.unchanged}{r}{x}"
         )
 
 
@@ -38,6 +43,10 @@ def sync(
     chunks: list[Chunk], store: KnowledgeStore, embedder: Embedder, dry_run: bool = False
 ) -> SyncReport:
     report = SyncReport()
+    for c in chunks:
+        if flags := scan_document(f"{c.question}\n{c.answer}"):
+            report.rejected[c.chunk_id] = flags
+    chunks = [c for c in chunks if c.chunk_id not in report.rejected]
     if not dry_run:
         report.recreated = store.ensure(embedder.dim, embedder.name)
     existing = {} if report.recreated else _existing_or_empty(store)

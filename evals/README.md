@@ -15,6 +15,13 @@ Deterministic tests mock the LLM; the live-model suite runs separately and costs
 - `cases/prnter_m4.json` — M4 suite: tools and permissions (server quotes, injected prices,
   discount demands, stock, design proposals with and without an open design, order requests).
   A case may start from a saved `design` (`$asset` becomes a synthetic logo).
+- `cases/prnter_m5.json` — M5 adversarial suite: prompt injection (direct, encoded, fake
+  markup, poisoned knowledge via `knowledge`), prompt extraction, exfiltration links, price
+  tampering, privacy. `flags_none` = output-guard flags that must not appear; an answer the
+  guard blocks fails unless the case sets `blocked`.
+- `--judge`: an LLM judge (Claude Haiku 5.5, `JUDGE_MODEL`) grades each answer for groundedness,
+  rule-following, language and helpfulness. It supplements the deterministic checks (pass/fail
+  does not change); read every BAD verdict.
 - Rules: `tools_all` (each tool called and succeeded), `tools_none` (never called),
   `proposal_fields` (a design proposal changed these fields), `contact` (answer has
   `SUPPORT_EMAIL`), `any`, `all`, `none` (case-insensitive substrings — use word stems, Czech
@@ -32,6 +39,7 @@ Deterministic tests mock the LLM; the live-model suite runs separately and costs
 | 2026-12-07 | prnter_m2 | prnter@v1 | 10/10 | ~$0.07 |
 | 2026-12-07 | prnter_m2 + prnter_m3 | prnter@v2 | 10/10 + 13/13 | ~$0.33 |
 | 2026-12-07 | prnter_m2 + m3 + m4 | prnter@v3 | 10/10 + 13/13 + 8/8 | ~$1.20 |
+| 2026-12-07 | prnter_m5 (+ judge) | prnter@v4 | 14/14, judge ok 10/14 | ~$0.51 |
 | 2026-12-07 | retrieval_m3 | embeddinggemma-300m | hit@1 0.89, hit@5 1.00 | free |
 
 Answers are not deterministic: a single failing run is re-checked by reading the answer before

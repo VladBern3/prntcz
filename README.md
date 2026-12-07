@@ -81,8 +81,12 @@ The chat in the bottom-right corner streams answers from Claude (`claude-opus-5-
   `LANGFUSE_SECRET_KEY`. Without them tracing is off. Emails, phones and card numbers are
   masked before export; user ids are pseudonymous hashes.
 
-The system prompt lives in `backend/app/ai/prompts/prnter_v3.md` (versioned; every stored answer
-and trace records `prnter@v3#<hash>`).
+The system prompt lives in `backend/app/ai/prompts/prnter_v4.md` (versioned; every stored answer
+and trace records `prnter@v4#<hash>`).
+
+**Prompt-injection defence (M5, see ADR 0006).** Injection attempts are flagged in traces; an
+answer that leaks the system prompt or a secret is replaced by a refusal; poisoned knowledge
+documents are rejected at ingest. `uv run python -m app.ai.evals --judge` adds LLM-judge verdicts.
 
 **Tools (M4, see ADR 0005).** prnter calls server tools for live data: catalog, stock, price
 quotes (`calculate_quote`, the only source of prices) and the design open in the designer. It

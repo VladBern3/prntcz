@@ -66,6 +66,8 @@ class Settings(BaseSettings):
         "claude-haiku-5-5": (0.10, 0.50, 0.01),
     }
 
+    judge_model: str = "claude-haiku-5-5"  # LLM judge for live evals (app/ai/judge.py)
+
     # --- Chat limits ---
     chat_max_message_chars: int = 2000
     chat_history_messages: int = 20  # most recent messages sent to the model

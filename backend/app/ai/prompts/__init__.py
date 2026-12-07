@@ -10,10 +10,11 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from app.ai.guards import canary
 from app.core.config import get_settings
 
 _DIR = Path(__file__).parent
-CURRENT = {"prnter": "v3"}
+CURRENT = {"prnter": "v4"}
 
 
 @dataclass(frozen=True)
@@ -34,7 +35,8 @@ def load(name: str, version: str | None = None) -> Prompt:
     raw = (_DIR / f"{name}_{version}.md").read_text(encoding="utf-8")
     s = get_settings()
     text = (
-        raw.replace("{{support_contact}}", s.support_contact)
+        raw.replace("{{canary}}", canary())
+        .replace("{{support_contact}}", s.support_contact)
         .replace("{{support_email}}", s.support_email)
         .replace("{{support_phone}}", s.support_phone or s.support_email)  # v1 only
         .strip()

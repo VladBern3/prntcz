@@ -82,6 +82,10 @@ class Generation:
     trace_id: str | None = None
     metadata: dict = field(default_factory=dict)
 
+    def _suspicious(self, completion: Completion) -> bool:
+        g = self.metadata.get("guard") or {}
+        return completion.refused or bool(g.get("blocked") or g.get("flags") or g.get("input"))
+
     def tool(self, name: str, *, input: dict, output: str, meta: dict) -> None:
         """Record one finished tool call as a child observation (masked like everything else)."""
         if self._obs is None:
@@ -124,7 +128,9 @@ class Generation:
                 usage_details=usage,
                 cost_details={"total": cost} if cost is not None else None,
                 completion_start_time=completion_start,
-                level="ERROR" if error else ("WARNING" if completion.refused else "DEFAULT"),
+                level="ERROR"
+                if error
+                else ("WARNING" if self._suspicious(completion) else "DEFAULT"),
                 status_message=error or completion.stop_reason,
                 metadata=self.metadata
                 | {

@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.ai import prompts
 from app.ai.agent import run_agent
+from app.ai.guards import check_output, scan_input
 from app.ai.llm import LLM, Completion, LLMError, Turn, as_messages
 from app.ai.observability import start_generation
 from app.ai.rag.retrieval import Retrieval, render_context
@@ -171,6 +172,10 @@ def run_turn(
         "latency_ms": retrieval.latency_ms,
     }
 
+    input_flags = scan_input(history[-1].content)
+    if input_flags:
+        log.info("possible prompt injection in conversation %s: %s", conv_id, input_flags)
+
     owner = str(principal.user_id or principal.session_id)
     gen = start_generation(
         name="prnter.chat",
@@ -184,11 +189,13 @@ def run_turn(
             "retrieval": retrieval_meta,
             "tools": list(tools.tools),
             "design_open": design_id is not None,
+            "input_flags": input_flags,
         },
     )
     completion = Completion()
     parts: list[str] = []
     tool_log: list[dict] = []
+    tool_outputs: list[str] = []
     proposals: list[dict] = []
     first_token_at: datetime | None = None
     error: LLMError | None = None
@@ -202,6 +209,8 @@ def run_turn(
             if ev.tool is not None:
                 out = ev.tool
                 tool_log.append(out.meta())
+                if out.ok:
+                    tool_outputs.append(out.content)
                 gen.tool(out.name, input=out.input, output=out.content, meta=out.meta())
                 yield Event("tool", {"name": out.name, "ok": out.ok})
                 if out.event is not None:
@@ -228,6 +237,16 @@ def run_turn(
             # Discard partial output of a refused turn; never show or replay it.
             text = REFUSAL_TEXT.format(email=s.support_email)
             proposals = []
+        guard = check_output(text, prompt.text, tool_outputs)
+        if guard.blocked:
+            # Already streamed deltas are superseded by the authoritative `done.text`.
+            log.warning("answer blocked in conversation %s: %s", conv_id, guard.blocked)
+            text = REFUSAL_TEXT.format(email=s.support_email)
+            proposals = []
+            if error is None:
+                outcome = "blocked"
+        guard_meta = {"input": input_flags, **guard.meta()}
+        gen.metadata["guard"] = guard_meta
         gen.finish(
             text,
             completion,
@@ -256,6 +275,7 @@ def run_turn(
                     "tools": tool_log,
                     "sources": sources if not completion.refused else [],
                     "proposals": proposals,
+                    "guard": guard_meta,
                 },
             )
             db.add(msg)
