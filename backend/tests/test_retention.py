@@ -120,7 +120,7 @@ def test_inactive_conversations_old_quotes_and_feedback(db):
         ]
     )
     # Owned by a user so only the age rules apply.
-    u = User(email="o@example.com", password_hash=hash_password("x" * 12), role=Role.CUSTOMER)
+    u = User(email="o@example.com", password_hash=hash_password("x" * 12), role=Role.USER)
     db.add(u)
     db.flush()
     old.owner_user_id = recent.owner_user_id = u.id

@@ -86,7 +86,7 @@ def test_tool_not_exposed_cannot_be_called(owner, same_session):
 
 
 def test_role_filter_is_the_registry_one(db, same_session):
-    db.add(User(email="c@example.com", password_hash=hash_password("x" * 12), role=Role.CUSTOMER))
+    db.add(User(email="c@example.com", password_hash=hash_password("x" * 12), role=Role.USER))
     db.flush()
     customer = principal_for("c@example.com", same_session)
     admin_only = Tool(

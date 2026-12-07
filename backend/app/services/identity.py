@@ -82,7 +82,7 @@ def register(db: Session, email: str, password: str, current: Principal | None) 
     email = email.strip().lower()
     if db.scalar(select(User.id).where(User.email == email)):
         raise EmailTakenError
-    user = User(email=email, password_hash=hash_password(password), role=Role.CUSTOMER)
+    user = User(email=email, password_hash=hash_password(password), role=Role.USER)
     db.add(user)
     db.flush()
     return _rotate(db, current, user)

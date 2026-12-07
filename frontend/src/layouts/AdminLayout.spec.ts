@@ -3,16 +3,18 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import type { Role } from '../api/types'
+import { meAs } from '../test-me'
 import { i18n } from '../i18n'
 import { useSession } from '../stores/session'
 import AdminLayout from './AdminLayout.vue'
 
 const stub = { template: '<p data-testid="page">page</p>' }
 
-async function mountAt(path: string) {
+async function mountAt(path: string, role: Role = 'admin') {
   const pinia = createPinia()
   setActivePinia(pinia)
-  useSession().me = { role: 'admin', email: 'boss@example.com' } as never
+  useSession().me = meAs(role, 'boss@example.com')
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -23,6 +25,7 @@ async function mountAt(path: string) {
           { path: '', name: 'admin', component: stub },
           { path: 'chats', name: 'admin-chats', component: stub },
           { path: 'knowledge', name: 'admin-knowledge', component: stub },
+          { path: 'users', name: 'admin-users', component: stub },
           { path: 'login', name: 'admin-login', component: stub, meta: { public: true } },
         ],
       },
@@ -44,6 +47,14 @@ describe('AdminLayout', () => {
     expect(side.find('a[href="/"]').exists()).toBe(true)
     expect(w.find('[data-testid=chat-toggle]').exists()).toBe(false)
     expect(w.find('[data-testid=page]').exists()).toBe(true)
+  })
+
+  it('shows only the sections the role may open, and the role name', async () => {
+    i18n.global.locale.value = 'en'
+    const nav = async (role: Role) => (await mountAt('/admin', role)).w.findAll('nav a').map((a) => a.text())
+    expect(await nav('admin')).toEqual(['Orders', 'prnter chats', 'Knowledge', 'Users'])
+    expect(await nav('worker')).toEqual(['Orders'])
+    expect((await mountAt('/admin', 'worker')).w.get('[data-testid=admin-role]').text()).toBe('Worker')
   })
 
   it('renders the sign-in page without the sidebar', async () => {

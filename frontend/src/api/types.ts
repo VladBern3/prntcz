@@ -1,9 +1,23 @@
 // Mirrors backend Pydantic schemas (app/schemas/*). Keep in sync.
 
-export type Role = 'guest' | 'customer' | 'admin'
+/** Least to most trusted. What each role may do is decided by the API (core/permissions.py). */
+export type Role = 'guest' | 'user' | 'worker' | 'admin' | 'super_admin'
+export type AssignableRole = Exclude<Role, 'guest'>
+export type Permission =
+  | 'admin.access'
+  | 'orders.view'
+  | 'orders.manage'
+  | 'catalog.manage'
+  | 'chats.view'
+  | 'metrics.view'
+  | 'knowledge.manage'
+  | 'users.view'
+  | 'roles.assign'
 export interface Me {
   role: Role
   email: string | null
+  /** For showing UI only; the API checks every request. */
+  permissions?: Permission[]
 }
 
 export interface Variant {

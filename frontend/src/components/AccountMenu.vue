@@ -83,7 +83,7 @@ async function logout() {
           </div>
           <RouterLink to="/studio" role="menuitem" class="block px-4 py-2.5 hover:bg-card">{{ t('nav.studio') }}</RouterLink>
           <RouterLink to="/privacy" role="menuitem" class="block px-4 py-2.5 hover:bg-card">{{ t('nav.privacy') }}</RouterLink>
-          <template v-if="session.me?.role === 'admin'">
+          <template v-if="session.can('admin.access')">
             <a v-if="ADMIN_HOST" :href="adminHref()" role="menuitem" class="block px-4 py-2.5 font-semibold text-coral hover:bg-card">
               {{ t('nav.admin') }} ↗
             </a>

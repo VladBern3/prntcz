@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Response, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.api.deps import (
     DB,
@@ -14,6 +14,7 @@ from app.api.deps import (
 )
 from app.core.authz import Principal
 from app.core.config import get_settings
+from app.core.permissions import permissions
 from app.core.security import verify_password
 from app.models import Role, User
 from app.services import identity, retention
@@ -24,6 +25,13 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 class Me(BaseModel):
     role: Role
     email: str | None = None
+    # What the UI may show; the API checks every request itself (app/core/permissions.py).
+    permissions: list[str] = []
+
+    @model_validator(mode="after")
+    def _fill_permissions(self) -> "Me":
+        self.permissions = sorted(permissions(self.role))
+        return self
 
 
 class Credentials(BaseModel):
@@ -60,7 +68,7 @@ def register(body: Credentials, db: DB, response: Response, principal: OptionalP
         raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered") from None
     db.commit()
     set_session_cookie(response, token, get_settings().user_session_ttl_days)
-    return Me(role=Role.CUSTOMER, email=body.email.lower())
+    return Me(role=Role.USER, email=body.email.lower())
 
 
 @router.post("/login", response_model=Me)

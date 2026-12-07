@@ -2,7 +2,7 @@
 
 Prices come from the pricing service (same as quotes and prnter); nothing here computes money.
 Ownership follows designs: the session, then the account after sign-in. Admin functions are only
-reachable through AdminPrincipal routes; every status change is audited.
+reachable through the admin routes (orders.view / orders.manage); status changes are audited.
 """
 
 import uuid

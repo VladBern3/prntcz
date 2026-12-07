@@ -2,11 +2,14 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 import { api } from '../api/http'
-import type { Me } from '../api/types'
+import type { Me, Permission } from '../api/types'
 
 export const useSession = defineStore('session', () => {
   const me = ref<Me | null>(null)
   let pending: Promise<Me> | null = null
+
+  /** UI only (show/hide); the API enforces permissions itself. */
+  const can = (p: Permission) => me.value?.permissions?.includes(p) ?? false
 
   /** Ensure a (guest) session exists; safe to call from many places at once. */
   function ensure(): Promise<Me> {
@@ -41,5 +44,5 @@ export const useSession = defineStore('session', () => {
     return r.deleted
   }
 
-  return { me, ensure, login, register, logout, erase }
+  return { me, can, ensure, login, register, logout, erase }
 })

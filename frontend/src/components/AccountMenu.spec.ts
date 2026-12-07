@@ -3,13 +3,15 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import type { Me } from '../api/types'
 import { i18n } from '../i18n'
 import { useSession } from '../stores/session'
 import AccountMenu from './AccountMenu.vue'
+import { meAs } from '../test-me'
 
 const stub = { template: '<div />' }
 
-async function mountAs(me: { role: string; email: string | null }) {
+async function mountAs(me: Me) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useSession().me = me as never
@@ -39,7 +41,7 @@ describe('AccountMenu', () => {
   })
 
   it('opens the menu with the email, admin link and sign out; closes on Escape', async () => {
-    const w = await mountAs({ role: 'admin', email: 'boss@example.com' })
+    const w = await mountAs(meAs('admin', 'boss@example.com'))
     await w.get('[data-testid=account-button]').trigger('click')
     const menu = w.get('[data-testid=account-menu]')
     expect(menu.text()).toContain('boss@example.com')
@@ -57,7 +59,7 @@ describe('AccountMenu', () => {
       json: async () => (String(url).endsWith('/auth/guest') ? { role: 'guest', email: null } : {}),
     }))
     vi.stubGlobal('fetch', fetch)
-    const w = await mountAs({ role: 'customer', email: 'a@example.com' })
+    const w = await mountAs(meAs('user', 'a@example.com'))
     await w.get('[data-testid=account-button]').trigger('click')
     await w.get('[data-testid=logout]').trigger('click')
     await flushPromises()

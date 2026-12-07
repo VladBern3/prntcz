@@ -3,8 +3,10 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import type { Me } from '../api/types'
 import { i18n } from '../i18n'
 import StudioView from './StudioView.vue'
+import { meAs } from '../test-me'
 
 const json = (body: unknown, status = 200) => ({
   ok: status < 400,
@@ -38,7 +40,7 @@ const PRODUCTS = [
   },
 ]
 
-function server(me = { role: 'customer', email: 'a@example.com' }) {
+function server(me: Me = meAs('user', 'a@example.com')) {
   return vi.fn(async (url: string, init?: RequestInit) => {
     const u = String(url)
     if (u.endsWith('/auth/guest')) return json(me)

@@ -30,7 +30,7 @@ async function submit() {
   error.value = null
   try {
     await session.login(email.value, password.value)
-    if (session.me?.role !== 'admin') {
+    if (!session.can('admin.access')) {
       await session.logout()
       error.value = t('admin.notAdmin')
       return

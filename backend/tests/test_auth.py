@@ -48,7 +48,7 @@ def test_register_rotates_token_and_keeps_guest_designs(guest, upload):
 
     r = guest.post("/api/v1/auth/register", json=CREDS)
     assert r.status_code == 201
-    assert r.json() == {"role": "customer", "email": "alice@example.com"}
+    assert r.json() == {"role": "user", "email": "alice@example.com", "permissions": []}
     assert guest.cookies["prnt_session"] != old_token
 
     assert guest.get(f"/api/v1/designs/{design['id']}").status_code == 200
@@ -75,7 +75,7 @@ def test_login_and_logout(new_client):
         c.post("/api/v1/auth/login", json={**CREDS, "password": "wrong-password"}).status_code
         == 401
     )
-    assert c.post("/api/v1/auth/login", json=CREDS).json()["role"] == "customer"
+    assert c.post("/api/v1/auth/login", json=CREDS).json()["role"] == "user"
     assert c.post("/api/v1/auth/logout").status_code == 204
     assert c.get("/api/v1/auth/me").status_code == 401
 
@@ -94,7 +94,7 @@ def test_register_cannot_set_role(new_client):
     r = new_client().post("/api/v1/auth/register", json={**CREDS, "role": "admin"})
     assert r.status_code in (201, 422)
     if r.status_code == 201:
-        assert r.json()["role"] == "customer"
+        assert r.json()["role"] == "user"
 
 
 def test_short_password_rejected(new_client):

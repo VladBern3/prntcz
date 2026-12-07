@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.core.authz import Principal
 from app.core.config import get_settings
+from app.core.permissions import is_staff
 from app.db import get_session_factory
 from app.models import (
     Asset,
@@ -36,7 +37,6 @@ from app.models import (
     Feedback,
     OrderAsset,
     Quote,
-    Role,
     User,
 )
 from app.services.storage import Storage, get_storage
@@ -145,13 +145,13 @@ def purge(
 
 
 class EraseRefused(Exception):
-    """Admin accounts are removed with the CLI, never by self-service."""
+    """Staff accounts (worker and up) are removed with the CLI, never by self-service."""
 
 
 def erase(db: Session, principal: Principal, storage: Storage | None = None) -> Counter:
     """Delete everything the caller owns. The caller must re-authenticate first (API layer)."""
     counts: Counter = Counter()
-    if principal.role is Role.ADMIN:
+    if is_staff(principal.role):
         raise EraseRefused
     uid, sid = principal.user_id, principal.session_id
     if uid is None:

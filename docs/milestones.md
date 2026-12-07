@@ -20,7 +20,7 @@ Order and scope: see [ADR 0001](adr/0001-stack.md). Only mark items done when te
 - Server-side sessions: random 256-bit token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in
   production); only its SHA-256 hash is stored. Guest TTL 7 days, user TTL 30 days.
 - Roles: `guest` (session without user), `customer`, `admin`. Admins are created only via CLI
-  (`python -m app.cli create-admin`), never via API or chat.
+  (`python -m app.cli create-admin`; roles since M14: ADR 0012), never via API or chat.
 - Email + password (argon2). Login/register rotate the session token (no session fixation) and
   transfer the guest's designs/assets to the account.
 - Ownership enforced in services on every lookup; foreign resources return **404** (no enumeration).
@@ -449,6 +449,31 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 - Export published documents back to `knowledge/*.md` (git history of the business rules).
 - OCR for scanned PDFs, if the owner needs it.
 - Run the RAG retrieval eval after big document changes (`app.ai.rag.evaluate`).
+
+## M14 — Roles and permissions
+
+### Plan
+- Roles guest, user (was customer), worker, admin, super admin (migration 0008).
+- Permission map in `app/core/permissions.py`; endpoints require permissions, not roles.
+  Worker: orders only. Admin: whole admin, gives user/worker. Super admin: also admins.
+- Admin "Uživatelé" (`/admin/users`): registered accounts with search and role filter, role
+  legend, role change with confirmation; only manageable rows and assignable roles are offered.
+  Audit `user.role_changed`; the change applies to open sessions immediately.
+- `/auth/me` returns permissions; admin navigation and route guard use them.
+- CLI: `create-admin --super`, `set-role EMAIL ROLE`. See ADR 0012.
+
+### Acceptance tests
+- Backend: permission matrix is monotonic; `/auth/me` permissions; worker handles orders and is
+  refused chats, metrics, knowledge, users and catalog; user and guest have no admin access;
+  admin promotes user → worker (applies in the open session, audited); admin cannot make or
+  change admins, nobody changes their own role; super admin manages admins; worker cannot
+  assign roles; staff cannot self-erase; CLI `set-role`. Backend 265 tests.
+- Frontend: router (worker gets orders, other admin pages open the orders), sidebar per role,
+  users page (roles offered, change with confirm, refusal message, filter). Frontend 80 tests.
+
+### Follow-ups (not blocking)
+- Finer split of permissions per role on the site, when the owner defines it.
+- Inviting staff by e-mail instead of asking them to register first.
 
 ## Not planned now
 - WhatsApp channel: dropped by the owner (2026-12-07) until needed.

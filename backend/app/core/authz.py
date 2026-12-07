@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from fastapi import HTTPException, status
 
+from app.core.permissions import Permission, has
 from app.models import Role
 from app.models.content import OwnedMixin
 
@@ -19,9 +20,8 @@ class Principal:
     user_id: uuid.UUID | None
     role: Role
 
-    @property
-    def is_admin(self) -> bool:
-        return self.role is Role.ADMIN
+    def can(self, permission: Permission) -> bool:
+        return has(self.role, permission)
 
 
 def not_found() -> HTTPException:

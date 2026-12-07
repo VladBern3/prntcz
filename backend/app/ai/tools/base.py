@@ -26,7 +26,7 @@ from app.services.designs import DesignValidationError, RevisionConflictError
 
 log = logging.getLogger(__name__)
 
-EVERYONE = frozenset({Role.GUEST, Role.CUSTOMER, Role.ADMIN})
+EVERYONE = frozenset(Role)
 
 
 @dataclass(frozen=True)

@@ -13,7 +13,7 @@ from app.ai.knowledge_convert import (
     get_converter,
 )
 from app.ai.llm import LLMError
-from app.api.deps import DB, AdminPrincipal
+from app.api.deps import DB, KnowledgeManager
 from app.models import KnowledgeDocument
 from app.schemas.knowledge import (
     ImportResult,
@@ -45,12 +45,12 @@ def _conflict(exc: Exception) -> HTTPException:
 
 
 @router.get("", response_model=list[KnowledgeSummary])
-def list_documents(db: DB, _: AdminPrincipal) -> list[KnowledgeSummary]:
+def list_documents(db: DB, _: KnowledgeManager) -> list[KnowledgeSummary]:
     return knowledge.list_documents(db)
 
 
 @router.post("", response_model=KnowledgeDetail, status_code=status.HTTP_201_CREATED)
-def create_document(body: NewDocument, db: DB, admin: AdminPrincipal) -> KnowledgeDetail:
+def create_document(body: NewDocument, db: DB, admin: KnowledgeManager) -> KnowledgeDetail:
     """An empty draft document to fill in the editor."""
     doc = knowledge.create(db, admin, KnowledgeContent(meta=body.meta))
     return knowledge.detail(db, doc)
@@ -60,7 +60,7 @@ def create_document(body: NewDocument, db: DB, admin: AdminPrincipal) -> Knowled
 def import_file(
     file: UploadFile,
     db: DB,
-    admin: AdminPrincipal,
+    admin: KnowledgeManager,
     converter: ConverterDep,
     doc_id: Annotated[str | None, Form(max_length=16)] = None,
     title: Annotated[str | None, Form(max_length=200)] = None,
@@ -109,26 +109,26 @@ def import_file(
 
 
 @router.post("/reindex", response_model=IndexReport)
-def reindex(db: DB, _: AdminPrincipal) -> IndexReport:
+def reindex(db: DB, _: KnowledgeManager) -> IndexReport:
     """Re-sync Qdrant with the published documents (e.g. after Qdrant was down at publish)."""
     return knowledge.reindex(db)
 
 
 @router.get("/{doc_id}", response_model=KnowledgeDetail)
-def get_document(doc_id: str, db: DB, _: AdminPrincipal) -> KnowledgeDetail:
+def get_document(doc_id: str, db: DB, _: KnowledgeManager) -> KnowledgeDetail:
     return knowledge.detail(db, _doc(db, doc_id))
 
 
 @router.patch("/{doc_id}/draft", response_model=KnowledgeDetail)
 def save_draft(
-    doc_id: str, body: KnowledgeContent, db: DB, admin: AdminPrincipal
+    doc_id: str, body: KnowledgeContent, db: DB, admin: KnowledgeManager
 ) -> KnowledgeDetail:
     doc = knowledge.save_draft(db, admin, _doc(db, doc_id), body)
     return knowledge.detail(db, doc)
 
 
 @router.delete("/{doc_id}/draft", status_code=status.HTTP_204_NO_CONTENT)
-def discard_draft(doc_id: str, db: DB, admin: AdminPrincipal) -> None:
+def discard_draft(doc_id: str, db: DB, admin: KnowledgeManager) -> None:
     try:
         knowledge.discard_draft(db, admin, _doc(db, doc_id))
     except knowledge.KnowledgeError as exc:
@@ -136,12 +136,12 @@ def discard_draft(doc_id: str, db: DB, admin: AdminPrincipal) -> None:
 
 
 @router.post("/{doc_id}/preview", response_model=KnowledgePreview)
-def preview(doc_id: str, db: DB, _: AdminPrincipal) -> KnowledgePreview:
+def preview(doc_id: str, db: DB, _: KnowledgeManager) -> KnowledgePreview:
     return knowledge.preview(_doc(db, doc_id))
 
 
 @router.post("/{doc_id}/publish", response_model=PublishResult)
-def publish(doc_id: str, body: PublishRequest, db: DB, admin: AdminPrincipal) -> PublishResult:
+def publish(doc_id: str, body: PublishRequest, db: DB, admin: KnowledgeManager) -> PublishResult:
     try:
         return knowledge.publish(db, admin, _doc(db, doc_id), body.note)
     except knowledge.KnowledgeError as exc:
@@ -150,7 +150,7 @@ def publish(doc_id: str, body: PublishRequest, db: DB, admin: AdminPrincipal) ->
 
 @router.post("/{doc_id}/revisions/{revision_id}/restore", response_model=KnowledgeDetail)
 def restore_revision(
-    doc_id: str, revision_id: int, db: DB, admin: AdminPrincipal
+    doc_id: str, revision_id: int, db: DB, admin: KnowledgeManager
 ) -> KnowledgeDetail:
     doc = _doc(db, doc_id)
     try:
@@ -161,7 +161,7 @@ def restore_revision(
 
 
 @router.post("/{doc_id}/archive", response_model=IndexReport)
-def archive(doc_id: str, db: DB, admin: AdminPrincipal) -> IndexReport:
+def archive(doc_id: str, db: DB, admin: KnowledgeManager) -> IndexReport:
     try:
         return knowledge.archive(db, admin, _doc(db, doc_id))
     except knowledge.KnowledgeError as exc:

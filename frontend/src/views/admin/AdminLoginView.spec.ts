@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { meAs } from '../../test-me'
 import { i18n } from '../../i18n'
 import AdminLoginView from './AdminLoginView.vue'
 
@@ -13,17 +14,17 @@ const json = (body: unknown, status = 200) => ({
   json: async () => body,
 })
 
-function server(role: 'admin' | 'customer') {
+function server(role: 'admin' | 'user') {
   return vi.fn(async (url: string) => {
     const u = String(url)
-    if (u.endsWith('/auth/login')) return json({ role, email: 'x@example.com' })
+    if (u.endsWith('/auth/login')) return json(meAs(role, 'x@example.com'))
     if (u.endsWith('/auth/logout')) return json({})
     if (u.endsWith('/auth/guest')) return json({ role: 'guest', email: null })
     return json({}, 404)
   })
 }
 
-async function signIn(role: 'admin' | 'customer', next?: string) {
+async function signIn(role: 'admin' | 'user', next?: string) {
   setActivePinia(createPinia())
   const fetch = server(role)
   vi.stubGlobal('fetch', fetch)
@@ -59,7 +60,7 @@ describe('AdminLoginView', () => {
   })
 
   it('refuses a non-admin account and signs it out again', async () => {
-    const { w, router, fetch } = await signIn('customer')
+    const { w, router, fetch } = await signIn('user')
     expect(w.get('[role=alert]').text()).toContain('nemá přístup')
     expect(router.currentRoute.value.name).toBe('admin-login')
     expect(fetch.mock.calls.some(([u]) => String(u).endsWith('/auth/logout'))).toBe(true)

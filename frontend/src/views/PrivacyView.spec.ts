@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { meAs } from '../test-me'
 import { i18n } from '../i18n'
 import { useSession } from '../stores/session'
 import PrivacyView from './PrivacyView.vue'
@@ -51,7 +52,7 @@ describe('PrivacyView', () => {
   })
 
   it('signed-in customer confirms with the password', async () => {
-    useSession().me = { role: 'customer', email: 'a@example.com' }
+    useSession().me = meAs('user', 'a@example.com')
     const fetchMock = vi.fn().mockResolvedValue(ok({ deleted: { users: 1 } }))
     vi.stubGlobal('fetch', fetchMock)
     const w = mountIt()

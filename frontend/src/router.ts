@@ -7,6 +7,7 @@ import {
 
 import { ADMIN_HOST, adminBase, isAdminHost } from './admin/host'
 import ShopLayout from './layouts/ShopLayout.vue'
+import type { Permission } from './api/types'
 import { useSession } from './stores/session'
 import CatalogView from './views/CatalogView.vue'
 
@@ -22,12 +23,14 @@ const NotFoundView = () => import('./views/NotFoundView.vue')
 
 function adminTree(onAdminHost: boolean): RouteRecordRaw {
   const children: RouteRecordRaw[] = [
-    { path: '', name: 'admin', component: () => import('./views/admin/AdminOrdersView.vue') },
-    { path: 'orders/:id', name: 'admin-order', component: () => import('./views/admin/AdminOrderView.vue') },
-    { path: 'chats', name: 'admin-chats', component: () => import('./views/admin/AdminChatsView.vue') },
-    { path: 'chats/:id', name: 'admin-chat', component: () => import('./views/admin/AdminChatView.vue') },
-    { path: 'knowledge', name: 'admin-knowledge', component: () => import('./views/admin/AdminKnowledgeView.vue') },
-    { path: 'knowledge/:id', name: 'admin-knowledge-doc', component: () => import('./views/admin/AdminKnowledgeDocView.vue') },
+    // `perm`: the permission the page needs (staff without it land on the orders page).
+    { path: '', name: 'admin', component: () => import('./views/admin/AdminOrdersView.vue'), meta: { perm: 'orders.view' } },
+    { path: 'orders/:id', name: 'admin-order', component: () => import('./views/admin/AdminOrderView.vue'), meta: { perm: 'orders.view' } },
+    { path: 'chats', name: 'admin-chats', component: () => import('./views/admin/AdminChatsView.vue'), meta: { perm: 'chats.view' } },
+    { path: 'chats/:id', name: 'admin-chat', component: () => import('./views/admin/AdminChatView.vue'), meta: { perm: 'chats.view' } },
+    { path: 'knowledge', name: 'admin-knowledge', component: () => import('./views/admin/AdminKnowledgeView.vue'), meta: { perm: 'knowledge.manage' } },
+    { path: 'knowledge/:id', name: 'admin-knowledge-doc', component: () => import('./views/admin/AdminKnowledgeDocView.vue'), meta: { perm: 'knowledge.manage' } },
+    { path: 'users', name: 'admin-users', component: () => import('./views/admin/AdminUsersView.vue'), meta: { perm: 'users.view' } },
     { path: 'login', name: 'admin-login', component: () => import('./views/admin/AdminLoginView.vue'), meta: { public: true } },
   ]
   if (onAdminHost) {
@@ -64,7 +67,8 @@ export function buildRoutes(mode: Mode): RouteRecordRaw[] {
 }
 
 /**
- * UX only: the API enforces the admin role on every /admin endpoint.
+ * UX only: the API enforces permissions on every /admin endpoint.
+ * - Staff (worker and up) enter the admin; a page they lack the permission for opens the orders.
  * - On the shop host (`/admin` prefix) admin pages look exactly like a missing page to
  *   non-admins: same 404 view, URL kept. Admins use `/admin/login`.
  * - On the dedicated admin host everyone who is not an admin is sent to its sign-in page.
@@ -72,12 +76,14 @@ export function buildRoutes(mode: Mode): RouteRecordRaw[] {
 export function makeGuard(mode: Mode) {
   return async (to: RouteLocationNormalized) => {
     if (!to.meta.admin) return true
-    const me = await useSession()
-      .ensure()
-      .catch(() => null)
-    const isAdmin = me?.role === 'admin'
-    if (to.meta.public) return to.name === 'admin-login' && isAdmin ? { name: 'admin' } : true
-    if (isAdmin) return true
+    const session = useSession()
+    await session.ensure().catch(() => null)
+    const isStaff = session.can('admin.access')
+    if (to.meta.public) return to.name === 'admin-login' && isStaff ? { name: 'admin' } : true
+    if (isStaff) {
+      const perm = to.meta.perm as Permission | undefined
+      return !perm || session.can(perm) || to.name === 'admin' ? true : { name: 'admin', replace: true }
+    }
     if (mode === 'admin') return { name: 'admin-login', query: { next: to.fullPath } }
     return {
       name: 'not-found',

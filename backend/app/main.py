@@ -20,6 +20,7 @@ from app.api import (
     ops,
     orders,
     quotes,
+    users,
 )
 from app.core.config import get_settings
 from app.core.csrf import OriginCheckMiddleware
@@ -69,6 +70,7 @@ def create_app() -> FastAPI:
     api_v1.include_router(catalog.admin_router)
     api_v1.include_router(ops.router)
     api_v1.include_router(knowledge.router)
+    api_v1.include_router(users.router)
     api_v1.include_router(orders.admin_router)
     app.include_router(api_v1)
     return app

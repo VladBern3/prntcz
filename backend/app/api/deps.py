@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.authz import Principal
 from app.core.config import get_settings
+from app.core.permissions import Permission
 from app.db import get_session
 from app.services import identity
 
@@ -43,12 +44,24 @@ def current_principal(
     return principal
 
 
-def admin_principal(principal: Annotated[Principal, Depends(current_principal)]) -> Principal:
-    if not principal.is_admin:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Admin only")
-    return principal
+def require(permission: Permission):
+    """Dependency: the caller must hold `permission` (roles -> permissions: core/permissions)."""
+
+    def dep(principal: Annotated[Principal, Depends(current_principal)]) -> Principal:
+        if not principal.can(permission):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed")
+        return principal
+
+    return dep
 
 
 CurrentPrincipal = Annotated[Principal, Depends(current_principal)]
 OptionalPrincipal = Annotated[Principal | None, Depends(optional_principal)]
-AdminPrincipal = Annotated[Principal, Depends(admin_principal)]
+OrdersViewer = Annotated[Principal, Depends(require(Permission.ORDERS_VIEW))]
+OrdersManager = Annotated[Principal, Depends(require(Permission.ORDERS_MANAGE))]
+CatalogManager = Annotated[Principal, Depends(require(Permission.CATALOG_MANAGE))]
+ChatsViewer = Annotated[Principal, Depends(require(Permission.CHATS_VIEW))]
+MetricsViewer = Annotated[Principal, Depends(require(Permission.METRICS_VIEW))]
+KnowledgeManager = Annotated[Principal, Depends(require(Permission.KNOWLEDGE_MANAGE))]
+UsersViewer = Annotated[Principal, Depends(require(Permission.USERS_VIEW))]
+RolesAssigner = Annotated[Principal, Depends(require(Permission.ROLES_ASSIGN))]

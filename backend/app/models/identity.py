@@ -12,9 +12,13 @@ from app.db import Base
 
 
 class Role(enum.StrEnum):
-    GUEST = "guest"  # implicit: a session without a user
-    CUSTOMER = "customer"
+    """Ordered from least to most trusted. What each role may do: app/core/permissions.py."""
+
+    GUEST = "guest"  # implicit: a session without a user, never stored on a user
+    USER = "user"  # registered customer
+    WORKER = "worker"  # staff: production and orders
     ADMIN = "admin"
+    SUPER_ADMIN = "super_admin"  # also manages admins
 
 
 class User(Base):
@@ -23,10 +27,10 @@ class User(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
-    # Stored roles are only customer/admin; "guest" is never persisted on a user.
+    # "guest" is never persisted on a user.
     role: Mapped[Role] = mapped_column(
         Enum(Role, name="user_role", values_callable=lambda e: [m.value for m in e]),
-        default=Role.CUSTOMER,
+        default=Role.USER,
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

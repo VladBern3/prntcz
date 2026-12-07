@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from app.api.assets import StorageDep
-from app.api.deps import DB, AdminPrincipal, CurrentPrincipal
+from app.api.deps import DB, CurrentPrincipal, OrdersManager, OrdersViewer
 from app.models import OrderStatus
 from app.schemas.orders import (
     AdminOrderDetail,
@@ -53,7 +53,7 @@ def my_order(order_id: uuid.UUID, db: DB, principal: CurrentPrincipal) -> OrderO
 @admin_router.get("", response_model=list[AdminOrderSummary])
 def list_orders(
     db: DB,
-    _: AdminPrincipal,
+    _: OrdersViewer,
     status_: Annotated[OrderStatus | None, Query(alias="status")] = None,
     q: Annotated[str | None, Query(max_length=120)] = None,
 ) -> list[AdminOrderSummary]:
@@ -61,13 +61,13 @@ def list_orders(
 
 
 @admin_router.get("/{order_id}", response_model=AdminOrderDetail)
-def get_order(order_id: uuid.UUID, db: DB, _: AdminPrincipal) -> AdminOrderDetail:
+def get_order(order_id: uuid.UUID, db: DB, _: OrdersViewer) -> AdminOrderDetail:
     return orders.admin_get(db, order_id)
 
 
 @admin_router.patch("/{order_id}", response_model=AdminOrderDetail)
 def update_order(
-    order_id: uuid.UUID, body: AdminOrderPatch, db: DB, admin: AdminPrincipal
+    order_id: uuid.UUID, body: AdminOrderPatch, db: DB, admin: OrdersManager
 ) -> AdminOrderDetail:
     try:
         out = orders.admin_update(db, admin, order_id, body)
@@ -86,7 +86,7 @@ def order_asset(
     asset_id: uuid.UUID,
     db: DB,
     storage: StorageDep,
-    _: AdminPrincipal,
+    _: OrdersViewer,
     download: bool = False,
 ) -> Response:
     """The original (sanitized) logo for production; only assets the order uses."""

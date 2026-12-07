@@ -69,10 +69,14 @@ versions with `backend/.venv/Scripts/python scripts/build_mockups.py` (see ADR 0
 Homepage images (`frontend/public/home/`) are our real mockups with a sample logo; rebuild them
 with `cd design/juice; uv run --project ../../backend python make_assets.py`.
 
-Admin accounts are created only from the CLI (never via the API or the assistant):
+Roles (M14, ADR 0012): guest (no account), user (registered customer), worker (orders only),
+admin (the whole admin; gives user/worker) and super admin (also manages admins). The first
+super admin is created from the CLI; later roles are given in the admin ("Uživatelé",
+`/admin/users`) or from the CLI. Never via the assistant:
 
 ```powershell
-cd backend; uv run python -m app.cli create-admin you@example.com
+cd backend; uv run python -m app.cli create-admin you@example.com --super
+uv run python -m app.cli set-role someone@example.com worker
 ```
 
 ## AI assistant (prnter)
@@ -175,8 +179,8 @@ Customers order a saved design with the "Objednat" button (no online payment; pe
 a Zásilkovna pickup point). Admins manage orders at http://localhost:8080/admin: list, design
 preview, production sizes in mm with DPI, original logo download and the status workflow.
 Customers see their designs and orders (with status) in "Moje studio" (`/studio`). Create
-an admin with `uv run python -m app.cli create-admin you@example.com`, then sign in at
-`/admin/login` (non-admins get a 404 on `/admin`).
+an admin with `uv run python -m app.cli create-admin you@example.com --super`, then sign in at
+`/admin/login` (non-staff get a 404 on `/admin`; a worker sees only the orders).
 
 The admin has its own layout (sidebar, no shop header and no prnter chat) and is ready for a
 separate host: build the frontend with `VITE_ADMIN_HOST=admin.prnt.cz` and point that host at
