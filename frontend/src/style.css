@@ -4,17 +4,24 @@
 @import '@fontsource/arimo/700.css';
 @import '@fontsource/archivo/900-italic.css';
 
-/* Design tokens from the Juice homepage (design/juice/01-home.html). */
+/* Design tokens. Brand palette (owner, 2026-12-07): accent #ff573d, secondary #599CF8,
+   primary #42448E, dark #2C2A6F, background #1C1B49. Layout from the Juice homepage. */
 @theme {
   --font-sans: 'Arimo', ui-sans-serif, system-ui, sans-serif;
   --font-wordmark: 'Archivo', ui-sans-serif, sans-serif;
 
-  --color-coral: #ff573d;
+  --color-coral: #ff573d; /* accent: calls to action */
   --color-coral-dark: #e4432e;
   --color-coral-soft: #ffe1d6;
-  --color-band: #ffede5;
-  --color-card: #fff6f2;
-  --color-ink: #080808;
+  --color-sky: #599cf8; /* secondary: the top wash, highlights */
+  --color-sky-soft: #e3eefe;
+  --color-indigo: #42448e; /* primary */
+  --color-dusk: #2c2a6f; /* dark */
+  --color-night: #1c1b49; /* background: dark surfaces */
+  --color-band: #eaf2fe;
+  --color-card: #f4f8ff;
+  --color-ink: #1c1b49;
+  --color-grid: oklch(18% 0.012 60 / 0.05); /* homepage grid decoration */
 }
 
 @layer base {
@@ -22,9 +29,10 @@
      so content does not jump sideways on route changes. */
   html {
     scrollbar-gutter: stable;
+    background-color: #fff;
   }
   body {
-    @apply bg-white font-sans text-ink antialiased;
+    @apply font-sans text-ink antialiased;
   }
   input:not([type='radio']):not([type='checkbox']),
   select,
@@ -34,18 +42,36 @@
 }
 
 @layer components {
-  /* orange-to-white wash at the top: long on the homepage, short on working pages */
+  /* Blue-to-white wash at the top: long on the homepage, short on working pages. Set on <html>
+     (App.vue) so it also paints the reserved scrollbar gutter. */
   .wash-hero {
-    background: linear-gradient(180deg, #ff6a3d 0px, #ff9a6b 220px, #ffd9c7 520px, #ffffff 820px) no-repeat;
+    position: relative;
+    isolation: isolate;
+    background: #fff linear-gradient(180deg, #599cf8 0px, #9cc3fa 240px, #d9e8fd 560px, #ffffff 900px) no-repeat;
+  }
+  /* homepage grid decoration over the wash, fading out downwards */
+  .wash-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1100px;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: center top;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
   }
   .wash-page {
-    background: linear-gradient(180deg, #ff6a3d 0px, #ffb08f 90px, #fff1ea 200px, #ffffff 320px) no-repeat;
+    background: #fff linear-gradient(180deg, #599cf8 0px, #a9cbfb 90px, #eaf2fe 200px, #ffffff 320px) no-repeat;
   }
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-coral px-6 py-2.5 font-semibold text-white shadow-[0_4px_15px_rgba(17,17,17,0.13)] transition hover:bg-coral-dark hover:shadow-[0_8px_22px_rgba(17,17,17,0.2)] disabled:opacity-40 disabled:shadow-none;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-2 text-neutral-900 transition hover:border-coral hover:text-coral disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-2 text-neutral-900 transition hover:border-indigo hover:text-indigo disabled:opacity-40;
   }
   .page {
     @apply mx-auto w-full px-6 pt-8 pb-10;

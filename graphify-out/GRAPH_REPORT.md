@@ -1,7 +1,7 @@
 # Graph Report - prntcz  (2026-12-07)
 
 ## Corpus Check
-- 195 files · ~88,413 words
+- 195 files · ~88,602 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f5b1a883`
+- Built from commit: `c0cd4c42`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -144,14 +144,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Plan` --references--> `FakeLLM`  [INFERRED]
   docs/milestones.md → backend/app/ai/llm.py
+- `Plan` --references--> `get_catalog()`  [INFERRED]
+  docs/milestones.md → backend/app/ai/tools/shop.py
 - `Threat model` --references--> `calculate_quote()`  [INFERRED]
   docs/adr/0006-prompt-injection-defence.md → backend/app/ai/tools/shop.py
 - `AI assistant (prnter)` --references--> `calculate_quote()`  [INFERRED]
   README.md → backend/app/ai/tools/shop.py
 - `Consequences` --references--> `get_catalog()`  [INFERRED]
   docs/adr/0005-agent-tools-and-permissions.md → backend/app/ai/tools/shop.py
-- `Measurement (`python -m app.ai.cachebench`, 2026-12-07)` --references--> `get_catalog()`  [INFERRED]
-  docs/adr/0007-caching.md → backend/app/ai/tools/shop.py
 
 ## Import Cycles
 - None detected.
@@ -559,15 +559,15 @@ Nodes (5): ADR 0007 — Caching: provider prompt cache, catalog in the prefix, q
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `get_settings()` connect `get_settings` to `auth.py`, `services/chat.py`, `models/__init__.py`, `test_chat.py`, `api/chat.py`, `pydantic`, `test_agent.py`, `ingest.py`, `test_rag.py`, `llm.py`, `observability.py`, `base.py`, `services/identity.py`, `deps.py`, `retention.py`, `services/pricing.py`, `evals.py`, `health.py`, `get_client`, `retrieval.py`, `main.py`, `observability.py`, `ToolContext`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Are the 35 inferred relationships involving `Principal` (e.g. with `make_design()` and `run_case()`) actually correct?**
   _`Principal` has 35 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@vue/tsconfig/tsconfig.dom.json`, `MSYS_NO_PATHCONV`, `MSYS_NO_PATHCONV` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `auth.py` be split into smaller, more focused modules?**
   _Cohesion score 0.06557377049180328 - nodes in this community are weakly interconnected._
-- **Why does `calculate_quote()` connect `shop.py` to `ADR 0006 — Prompt-injection defence and LLM-judged evals`, `PRNT.CZ`, `M4 — Tools + permissions`, `services/pricing.py`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `Principal` connect `Principal` to `evals.py`, `auth.py`, `conftest.py`, `test_agent.py`, `services/chat.py`, `shop.py`, `models/__init__.py`, `ToolContext`, `services/orders.py`, `services/identity.py`, `deps.py`, `retention.py`, `test_chat.py`, `services/catalog.py`, `test_mcp.py`, `Retrieval`, `services/pricing.py`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `Completion` (e.g. with `_add()` and `judge()`) actually correct?**
   _`Completion` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `conftest.py` be split into smaller, more focused modules?**

@@ -375,6 +375,10 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 - Remaining pages restyled with shared classes (`page`, `page-title`, `card`, `field`, `chip`,
   `btn-primary`, `btn-secondary`): checkout, My Studio, login, contact, privacy, admin.
 - Frontend 47 tests (account menu spec added).
+- Brand palette from the owner: accent #ff573d (CTAs), secondary #599CF8 (blue top wash),
+  primary #42448E, dark #2C2A6F, background #1C1B49 (text, dark surfaces); faint grid
+  decoration `oklch(18% .012 60 / .05)` on the homepage. The wash is set on `<html>` so it
+  also paints the reserved scrollbar gutter.
 
 ### Follow-ups (not blocking)
 - Optional Juice screens for the designer, checkout and admin if the owner wants a fresh take.

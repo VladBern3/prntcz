@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.vue": {
-    "mtime": 1796663964.2673976,
-    "seen": 1796664013.3073986,
-    "ast_hash": "cc0d2ff6e82a687a8fbd2d0cfe973118",
+    "mtime": 1796674975.1877556,
+    "seen": 1796675008.2253742,
+    "ast_hash": "2240b57352fff4b38699fdcf04f13ee5",
     "semantic_hash": ""
   },
   "frontend/src/api/health.ts": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "frontend/src/style.css": {
-    "mtime": 1796664150.3660898,
-    "seen": 1796664383.895509,
-    "ast_hash": "3f2dc1dd1ce18787f73184528ac23fcb",
+    "mtime": 1796674975.186751,
+    "seen": 1796675008.2254062,
+    "ast_hash": "e766507bbeec8be74168fada67a6c49f",
     "semantic_hash": ""
   },
   "frontend/tsconfig.app.json": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "docs/milestones.md": {
-    "mtime": 1796664011.3572738,
-    "seen": 1796664013.3074706,
-    "ast_hash": "04a741a502d676c6c8ab802222264384",
+    "mtime": 1796675005.63504,
+    "seen": 1796675008.2254515,
+    "ast_hash": "0d4b119cd69aa3292a25a7f750065aa0",
     "semantic_hash": ""
   },
   "evals/README.md": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0010-orders-and-admin.md": {
-    "mtime": 1796664734.614806,
-    "seen": 1796664736.5053453,
-    "ast_hash": "fe10e0b618fe9be48f10363aac146cc0",
+    "mtime": 1796664747.0301135,
+    "seen": 1796675008.2254505,
+    "ast_hash": "ffcb596bca0091e86ff48a47b19b2d12",
     "semantic_hash": ""
   },
   "frontend/src/components/StatusBadge.vue": {
