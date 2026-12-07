@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * Konva canvas for one print area. Renders the shirt silhouette, the print area and the
- * placements of that area; emits normalized geometry after drag/resize/rotate.
+ * Konva canvas for one print area. Renders the product photo (front or back, tinted for colors
+ * without a photo), the print area in real proportions and the placements of that area; emits
+ * normalized geometry after drag/resize/rotate.
  * Konva is used imperatively (no wrapper library). Preview only — not production artwork.
  */
 import Konva from 'konva'
@@ -9,8 +10,11 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import type { Placement, PrintArea } from '../api/types'
 import { fromStage, placementFits, type Rect, toStage } from './geometry'
+import { areaRectOnPhoto, areaSide, mockupFor, type Mockup } from './mockups'
 
 const props = defineProps<{
+  productSlug: string
+  colorCode: string
   colorHex: string
   area: PrintArea
   placements: Placement[] // all placements; only those for `area` are drawn
@@ -19,44 +23,76 @@ const emit = defineEmits<{
   change: [index: number, geom: Pick<Placement, 'x' | 'y' | 'width' | 'height' | 'rotation'>]
 }>()
 
-const W = 400
-const H = 460
-const PX_PER_MM = 0.6
+const SIZE = 460 // square stage; photos are square
 
-/** Where each print area sits on the silhouette (stage px). */
-function areaRect(a: PrintArea): Rect {
-  const width = a.width_mm * PX_PER_MM
-  const height = a.height_mm * PX_PER_MM
-  if (a.code === 'left_chest') return { x: 225, y: 105, width, height } // wearer's left
-  return { x: (W - width) / 2, y: 110, width, height }
+// Fallback for products without photos: a simple silhouette and fixed area positions.
+const SILHOUETTE = [175, 30, 135, 40, 65, 90, 100, 160, 130, 140, 130, 440, 330, 440, 330, 140, 360, 160, 395, 90, 325, 40, 285, 30, 260, 50, 230, 55, 205, 50]
+function fallbackRect(a: PrintArea): Rect {
+  const width = a.width_mm * 0.6
+  const height = a.height_mm * 0.6
+  if (a.code === 'left_chest') return { x: 260, y: 105, width, height }
+  return { x: (SIZE - width) / 2, y: 110, width, height }
 }
-
-const SHIRT = [150, 30, 110, 40, 40, 90, 75, 160, 105, 140, 105, 440, 295, 440, 295, 140, 325, 160, 360, 90, 290, 40, 250, 30, 225, 50, 200, 55, 175, 50]
 
 const container = ref<HTMLDivElement>()
 let stage: Konva.Stage | null = null
 let layer: Konva.Layer
-let shirt: Konva.Line
+let photo: Konva.Image
+let silhouette: Konva.Line
 let areaBox: Konva.Rect
 let transformer: Konva.Transformer
-const images = new Map<string, HTMLImageElement>()
 
-function image(assetId: string): HTMLImageElement {
-  let img = images.get(assetId)
+const images = new Map<string, HTMLImageElement>()
+const tinted = new Map<string, HTMLCanvasElement>()
+
+function loadImage(src: string): HTMLImageElement {
+  let img = images.get(src)
   if (!img) {
     img = new window.Image()
-    img.onload = () => layer?.batchDraw()
-    img.src = `/api/v1/assets/${assetId}/content` // same-origin; session cookie authorizes
-    images.set(assetId, img)
+    img.onload = () => render()
+    img.src = src
+    images.set(src, img)
   }
   return img
 }
 
+/** White photo x color (multiply), clipped back to the photo's alpha. Cached per src+color. */
+function tintedPhoto(img: HTMLImageElement, hex: string): HTMLCanvasElement | null {
+  if (!img.complete || !img.naturalWidth) return null
+  const key = `${img.src}|${hex}`
+  let canvas = tinted.get(key)
+  if (!canvas) {
+    canvas = document.createElement('canvas')
+    canvas.width = img.naturalWidth
+    canvas.height = img.naturalHeight
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(img, 0, 0)
+    ctx.globalCompositeOperation = 'multiply'
+    ctx.fillStyle = hex
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.globalCompositeOperation = 'destination-in'
+    ctx.drawImage(img, 0, 0)
+    tinted.set(key, canvas)
+  }
+  return canvas
+}
+
+function drawGarment(mockup: Mockup | null) {
+  silhouette.visible(!mockup)
+  photo.visible(!!mockup)
+  if (!mockup) {
+    silhouette.fill(props.colorHex)
+    return
+  }
+  const img = loadImage(mockup.src)
+  photo.image(mockup.tint ? (tintedPhoto(img, mockup.tint) ?? undefined) : img)
+}
+
 function render() {
   if (!stage) return
-  const rect = areaRect(props.area)
-  shirt.fill(props.colorHex)
-  const dark = parseInt(props.colorHex.slice(1, 3), 16) < 128
+  const mockup = mockupFor(props.productSlug, props.colorCode, props.colorHex, areaSide(props.area.code))
+  drawGarment(mockup)
+  const rect = mockup ? areaRectOnPhoto(props.area, mockup.calibration, SIZE) : fallbackRect(props.area)
   areaBox.setAttrs({ ...rect })
 
   layer.find('.placement').forEach((n) => n.destroy())
@@ -70,7 +106,7 @@ function render() {
     const g = toStage(p, rect)
     const node = new Konva.Image({
       name: 'placement',
-      image: image(p.asset_id),
+      image: loadImage(`/api/v1/assets/${p.asset_id}/content`), // same-origin; cookie authorizes
       x: g.cx,
       y: g.cy,
       width: g.width,
@@ -92,31 +128,35 @@ function render() {
     layer.add(node)
   })
 
-  areaBox.stroke(anyInvalid ? '#dc2626' : dark ? '#e5e5e5' : '#737373')
+  const dark = parseInt(props.colorHex.slice(1, 3), 16) < 128
+  areaBox.stroke(anyInvalid ? '#dc2626' : dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.45)')
   transformer.moveToTop()
   layer.batchDraw()
 }
 
 onMounted(() => {
-  stage = new Konva.Stage({ container: container.value!, width: W, height: H })
+  stage = new Konva.Stage({ container: container.value!, width: SIZE, height: SIZE })
   layer = new Konva.Layer()
-  shirt = new Konva.Line({ points: SHIRT, closed: true, stroke: '#a3a3a3', strokeWidth: 2 })
+  photo = new Konva.Image({ image: undefined, x: 0, y: 0, width: SIZE, height: SIZE, listening: false })
+  silhouette = new Konva.Line({ points: SILHOUETTE, closed: true, stroke: '#a3a3a3', strokeWidth: 2 })
   areaBox = new Konva.Rect({ dash: [6, 4], strokeWidth: 1.5, listening: false })
   transformer = new Konva.Transformer({
     keepRatio: true,
     enabledAnchors: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
     rotationSnaps: [0, 90, 180, 270],
   })
-  layer.add(shirt, areaBox, transformer)
+  layer.add(photo, silhouette, areaBox, transformer)
   stage.add(layer)
   // Click on empty space deselects.
   stage.on('mousedown touchstart', (e) => {
-    if (e.target === stage || e.target === shirt) transformer.nodes([])
+    if (e.target === stage || e.target === silhouette) transformer.nodes([])
   })
   render()
 })
 
-watch(() => [props.colorHex, props.area, props.placements], render, { deep: true })
+watch(() => [props.productSlug, props.colorCode, props.colorHex, props.area, props.placements], render, {
+  deep: true,
+})
 
 onBeforeUnmount(() => {
   stage?.destroy()
@@ -125,5 +165,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="container" class="rounded-xl border border-neutral-200 bg-neutral-50" data-testid="designer-canvas" />
+  <div
+    ref="container"
+    class="rounded-xl border border-neutral-200 bg-neutral-100"
+    :style="{ width: `${SIZE}px`, height: `${SIZE}px` }"
+    data-testid="designer-canvas"
+  />
 </template>

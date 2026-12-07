@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796639415.8724189,
-    "seen": 1796639426.7750819,
-    "ast_hash": "de65d0210e2effb30fd469d45539289d",
+    "mtime": 1796641327.7397637,
+    "seen": 1796641329.2970285,
+    "ast_hash": "be9397062de2ea1f1a6d43e18ba525cb",
     "semantic_hash": ""
   },
   "docs/adr/0001-stack.md": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "frontend/src/designer/DesignerCanvas.vue": {
-    "mtime": 1796579655.5858545,
-    "seen": 1796580457.5909805,
-    "ast_hash": "93f6236fd11174f27cc124b9577074f7",
+    "mtime": 1796641265.7847877,
+    "seen": 1796641329.2970042,
+    "ast_hash": "f2da6c598b5b095fe602038666071a4a",
     "semantic_hash": ""
   },
   "frontend/src/designer/geometry.spec.ts": {
@@ -486,15 +486,15 @@
     "semantic_hash": ""
   },
   "frontend/src/views/CatalogView.vue": {
-    "mtime": 1796579655.7040987,
-    "seen": 1796580457.5909889,
-    "ast_hash": "53b79cdb3712724c7a872371e2dabec4",
+    "mtime": 1796641276.231741,
+    "seen": 1796641329.2970166,
+    "ast_hash": "cb22420794b05112b64e93652839a9a6",
     "semantic_hash": ""
   },
   "frontend/src/views/DesignerView.vue": {
-    "mtime": 1796580381.8918388,
-    "seen": 1796580457.5909898,
-    "ast_hash": "5e9864cfeb3aa51496a4092c822b5279",
+    "mtime": 1796641276.1269045,
+    "seen": 1796641329.2970173,
+    "ast_hash": "5f5167ce6d354b57d433796200a53033",
     "semantic_hash": ""
   },
   "frontend/src/views/FeedbackView.spec.ts": {
@@ -516,9 +516,81 @@
     "semantic_hash": ""
   },
   "docs/adr/0002-designer-canvas-konva.md": {
-    "mtime": 1796580413.17387,
-    "seen": 1796580457.5910034,
-    "ast_hash": "001996dbeef49585af5d2c6e2560e844",
+    "mtime": 1796641327.608589,
+    "seen": 1796641329.2970302,
+    "ast_hash": "b02c71d5748630e44ae9c751a78d8b40",
+    "semantic_hash": ""
+  },
+  "frontend/src/designer/mockups.generated.json": {
+    "mtime": 1796641214.0903866,
+    "seen": 1796641329.297008,
+    "ast_hash": "880174aaa643d8bd1b91ef081127986c",
+    "semantic_hash": ""
+  },
+  "frontend/src/designer/mockups.spec.ts": {
+    "mtime": 1796641243.3503792,
+    "seen": 1796641329.2970095,
+    "ast_hash": "4415c1aa018bad1d25cdd05520d8af58",
+    "semantic_hash": ""
+  },
+  "frontend/src/designer/mockups.ts": {
+    "mtime": 1796641243.3058887,
+    "seen": 1796641329.2970102,
+    "ast_hash": "0d298182d3f84e4f07e25086751a27b3",
+    "semantic_hash": ""
+  },
+  "scripts/build_mockups.py": {
+    "mtime": 1796641198.5747924,
+    "seen": 1796641329.2970245,
+    "ast_hash": "cf0b0f439f5038bc7f974545a556e983",
+    "semantic_hash": ""
+  },
+  "frontend/public/mockups/classic-tshirt/black-back.webp": {
+    "mtime": 1796641202.7032225,
+    "seen": 1796641329.297037,
+    "ast_hash": "a35612ba6429822e9a4c2dd32cab29cb",
+    "semantic_hash": ""
+  },
+  "frontend/public/mockups/classic-tshirt/black-front.webp": {
+    "mtime": 1796641206.2205858,
+    "seen": 1796641329.2970378,
+    "ast_hash": "c353c3369ba87ee3830e6cbb80424a2b",
+    "semantic_hash": ""
+  },
+  "frontend/public/mockups/classic-tshirt/white-back.webp": {
+    "mtime": 1796641209.8742285,
+    "seen": 1796641329.2970386,
+    "ast_hash": "4766cc2594124f605c8fa09e2d8b8a11",
+    "semantic_hash": ""
+  },
+  "frontend/public/mockups/classic-tshirt/white-front.webp": {
+    "mtime": 1796641214.0893865,
+    "seen": 1796641329.2970393,
+    "ast_hash": "e02da327eccf6704417dc12a7df39f82",
+    "semantic_hash": ""
+  },
+  "shirtsImages/black-back.png": {
+    "mtime": 1796640661.8731415,
+    "seen": 1796641329.2970402,
+    "ast_hash": "d4dda19e34eebd7a20e858040434ded5",
+    "semantic_hash": ""
+  },
+  "shirtsImages/black-front.png": {
+    "mtime": 1796640650.3284862,
+    "seen": 1796641329.297041,
+    "ast_hash": "7f38c8d18a5bf4ed82005b046817f3c8",
+    "semantic_hash": ""
+  },
+  "shirtsImages/white-back.png": {
+    "mtime": 1796640660.2063298,
+    "seen": 1796641329.297042,
+    "ast_hash": "c1bcf274bbcdcc974a00ba86fa91b05b",
+    "semantic_hash": ""
+  },
+  "shirtsImages/white-front.png": {
+    "mtime": 1796640911.818927,
+    "seen": 1796641329.2970426,
+    "ast_hash": "497095d76c6433dbc8d76745ab6e17df",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

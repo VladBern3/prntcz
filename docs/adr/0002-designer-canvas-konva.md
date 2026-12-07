@@ -29,3 +29,14 @@ validated by the working designer (browser check: upload, save, out-of-area dete
   (`app/services/designs.py::placement_fits`); the backend stays authoritative.
 - The canvas itself is not covered by jsdom unit tests (no canvas in jsdom); geometry is.
   Playwright e2e for the designer is a follow-up.
+
+## Update 2026-12-07 — product photos as mockups
+
+- Source photos live in `shirtsImages/<color>-<side>.png` (transparent, square).
+  `scripts/build_mockups.py` converts them to 920 px WebP in `frontend/public/mockups/` and writes
+  per-photo calibration (collar top, torso center, px per mm assuming a 520 mm chest) to
+  `frontend/src/designer/mockups.generated.json`. Re-run it after replacing photos.
+- Print areas are placed on the photo in real millimetres (`designer/mockups.ts`), so their size
+  relative to the shirt is physically plausible. `left_chest` is on the viewer's right.
+- Colors without a photo (navy, red) use the white photo tinted with multiply blending.
+- Products without photos fall back to the drawn silhouette.

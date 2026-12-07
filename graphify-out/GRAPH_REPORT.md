@@ -1,22 +1,22 @@
 # Graph Report - prntcz  (2026-12-07)
 
 ## Corpus Check
-- 84 files · ~19,143 words
+- 88 files · ~20,453 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
 ## Summary
-- 766 nodes · 1457 edges · 46 communities (30 shown, 16 thin omitted)
+- 791 nodes · 1508 edges · 49 communities (32 shown, 17 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 60 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e420decd`
+- Built from commit: `2326b0a1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- auth.py
+- get_settings
 - conftest.py
 - package.json
 - backend
@@ -28,7 +28,7 @@
 - models/__init__.py
 - compilerOptions
 - services/designs.py
-- health.py
+- test_health.py
 - tsconfig.json
 - CLAUDE.md
 - .claude/CLAUDE.md
@@ -36,25 +36,27 @@
 - knowledge/README.md
 - prnt-backend
 - services/identity.py
-- api/assets.py
+- vue
 - services/catalog.py
 - DesignerView.vue
 - DesignerCanvas.vue
-- request_id.py
-- test_designs.py
+- create_app
 - ApiStatus.spec.ts
-- FeedbackView.vue
+- dependencies
 - submit
 - ApiStatus.vue
 - CatalogView.vue
 - types.ts
 - cli.py
-- get_settings
-- LocalStorage
-- db.py
+- eslint.config.js
+- vite.config.ts
+- scripts
 - sqlalchemy
 - models/catalog.py
-- upload
+- services/assets.py
+- .dispatch
+- RequestIdMiddleware
+- ADR 0002 — Designer canvas: Konva (used directly)
 
 ## God Nodes (most connected - your core abstractions)
 1. `Principal` - 29 edges
@@ -71,39 +73,39 @@
 ## Surprising Connections (you probably didn't know these)
 - `Consequences` --references--> `placement_fits()`  [EXTRACTED]
   docs/adr/0002-designer-canvas-konva.md → backend/app/services/designs.py
-- `create_asset()` --uses--> `Storage`  [INFERRED]
-  backend/app/services/assets.py → backend/app/services/storage.py
 - `_me()` --uses--> `Principal`  [INFERRED]
   backend/app/api/auth.py → backend/app/core/authz.py
 - `admin_principal()` --uses--> `Principal`  [INFERRED]
   backend/app/api/deps.py → backend/app/core/authz.py
 - `current_principal()` --uses--> `Principal`  [INFERRED]
   backend/app/api/deps.py → backend/app/core/authz.py
+- `optional_principal()` --uses--> `Principal`  [INFERRED]
+  backend/app/api/deps.py → backend/app/core/authz.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (46 total, 16 thin omitted)
+## Communities (49 total, 17 thin omitted)
 
-### Community 0 - "auth.py"
-Cohesion: 0.26
-Nodes (10): Credentials, ensure_guest_session(), login(), logout(), Me, _me(), me(), register() (+2 more)
+### Community 0 - "get_settings"
+Cohesion: 0.07
+Nodes (22): Credentials, ensure_guest_session(), login(), logout(), Me, _me(), me(), register() (+14 more)
 
 ### Community 1 - "conftest.py"
-Cohesion: 0.10
-Nodes (21): get_engine(), admin(), app(), db(), guest(), migrated_db(), new_client(), png_bytes() (+13 more)
+Cohesion: 0.08
+Nodes (22): get_engine(), app(), db(), guest(), migrated_db(), new_client(), png_bytes(), upload() (+14 more)
 
 ### Community 2 - "package.json"
-Cohesion: 0.07
-Nodes (40): devDependencies, eslint@^10.16.0, @eslint/js@^10.0.1, eslint-plugin-vue@^10.13.0, jsdom@^29.1.1, tailwindcss@^4.3.5, @tailwindcss/vite@^4.3.5, @types/node@^26.6.6 (+32 more)
+Cohesion: 0.14
+Nodes (19): devDependencies, eslint@^10.16.0, jsdom@^29.1.1, tailwindcss@^4.3.5, @types/node@^26.6.6, typescript@~6.0.3, vue-tsc@^3.3.14, @vue/tsconfig@^0.9.1 (+11 more)
 
 ### Community 3 - "backend"
 Cohesion: 0.05
 Nodes (41): defaults, env, runs-on, services, steps, run, DATABASE_URL, POSTGRES_DB (+33 more)
 
 ### Community 4 - "LoginView.vue"
-Cohesion: 0.16
-Nodes (12): api(), ApiError, Options, useSession, busy, email, error, mode (+4 more)
+Cohesion: 0.11
+Nodes (20): vue-router@^5.6.1, api(), ApiError, Options, router, useSession, consentNeedsPhone, form (+12 more)
 
 ### Community 5 - "7. Implementation milestones"
 Cohesion: 0.07
@@ -122,55 +124,55 @@ Cohesion: 0.12
 Nodes (16): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, noEmit, noFallthroughCasesInSwitch (+8 more)
 
 ### Community 9 - "models/__init__.py"
-Cohesion: 0.19
-Nodes (6): Base, Asset, Design, Feedback, OwnedMixin, AuditEvent
+Cohesion: 0.15
+Nodes (7): Base, Asset, Design, Feedback, OwnedMixin, AuthSession, Role
 
 ### Community 10 - "compilerOptions"
 Cohesion: 0.17
 Nodes (11): compilerOptions, allowArbitraryExtensions, erasableSyntaxOnly, noFallthroughCasesInSwitch, noUnusedLocals, noUnusedParameters, tsBuildInfoFile, types (+3 more)
 
 ### Community 11 - "services/designs.py"
-Cohesion: 0.06
-Nodes (36): create(), get(), _invalid(), list_mine(), update(), ensure_owner(), is_owner(), not_found() (+28 more)
+Cohesion: 0.08
+Nodes (35): create(), get(), _invalid(), list_mine(), update(), DesignRevision, DesignCreate, DesignDocument (+27 more)
 
-### Community 12 - "health.py"
-Cohesion: 0.09
-Nodes (12): check_database(), check_qdrant(), get_checks(), liveness(), readiness(), _fail(), _ok(), test_database_outage_is_not_ready() (+4 more)
+### Community 12 - "test_health.py"
+Cohesion: 0.29
+Nodes (6): _fail(), _ok(), test_database_outage_is_not_ready(), test_error_details_are_not_leaked(), test_qdrant_outage_degrades_but_stays_ready(), test_ready_when_all_components_ok()
 
 ### Community 22 - "services/identity.py"
-Cohesion: 0.18
-Nodes (14): hash_token(), verify_password(), AuthSession, User, create_session(), EmailTakenError, _hand_over(), InvalidCredentialsError (+6 more)
+Cohesion: 0.15
+Nodes (14): Principal, hash_token(), new_session_token(), verify_password(), create_session(), EmailTakenError, _hand_over(), InvalidCredentialsError (+6 more)
+
+### Community 23 - "vue"
+Cohesion: 0.25
+Nodes (7): locales, session, { t, locale }, Locale, messages, vue, vue-i18n
 
 ### Community 24 - "services/catalog.py"
-Cohesion: 0.19
-Nodes (17): get_product(), list_products(), patch_product(), patch_variant(), AdminProductPatch, AdminVariantPatch, PrintAreaOut, ProductOut (+9 more)
+Cohesion: 0.18
+Nodes (18): get_product(), list_products(), patch_product(), patch_variant(), AuditEvent, AdminProductPatch, AdminVariantPatch, PrintAreaOut (+10 more)
 
 ### Community 25 - "DesignerView.vue"
 Cohesion: 0.08
-Nodes (25): applyDesign(), area, areaCode, areaPlacements, busy, colorHex, colors, designId (+17 more)
+Nodes (27): initialPlacement(), placementFits(), applyDesign(), area, areaCode, areaPlacements, busy, colorHex (+19 more)
 
 ### Community 26 - "DesignerCanvas.vue"
-Cohesion: 0.18
-Nodes (15): Placement, areaRect(), container, emit, image(), images, props, render() (+7 more)
-
-### Community 27 - "request_id.py"
 Cohesion: 0.11
-Nodes (5): OriginCheckMiddleware, RequestIdMiddleware, create_app(), make_client(), _make()
+Nodes (25): PrintArea, container, drawGarment(), emit, fallbackRect(), images, loadImage(), props (+17 more)
 
-### Community 29 - "test_designs.py"
-Cohesion: 0.29
-Nodes (13): create(), doc(), _p(), test_create_get_update_flow(), test_extra_fields_rejected(), test_foreign_asset_is_rejected(), test_invalid_placements(), test_other_session_gets_404() (+5 more)
+### Community 29 - "create_app"
+Cohesion: 0.32
+Nodes (4): create_app(), make_client(), _make(), test_ready_against_real_services()
 
 ### Community 30 - "ApiStatus.spec.ts"
-Cohesion: 0.16
-Nodes (8): vitest@^5.1.2, locales, session, { t, locale }, i18n, Locale, messages, vitest
+Cohesion: 0.22
+Nodes (5): vitest@^5.1.2, @vue/test-utils@^2.6.0, i18n, vitest, @vue/test-utils
 
-### Community 31 - "FeedbackView.vue"
-Cohesion: 0.13
-Nodes (15): dependencies, konva@^10.13.0, pinia@^4.1.0, vue@^3.5.46, vue-router@^5.6.1, router, consentNeedsPhone, form (+7 more)
+### Community 31 - "dependencies"
+Cohesion: 0.29
+Nodes (7): dependencies, konva@^10.13.0, pinia@^4.1.0, vue@^3.5.46, vue-i18n@^11.4.26, konva, pinia
 
 ### Community 32 - "submit"
-Cohesion: 0.22
+Cohesion: 0.18
 Nodes (3): FeedbackAck, FeedbackIn, submit()
 
 ### Community 33 - "ApiStatus.vue"
@@ -179,51 +181,59 @@ Nodes (8): ComponentState, fetchReadiness(), OverallState, Readiness, badge, con
 
 ### Community 34 - "CatalogView.vue"
 Cohesion: 0.21
-Nodes (9): vue-i18n@^11.4.26, Product, formatPrice(), useLocalized(), failed, loc, products, { t, locale } (+1 more)
+Nodes (9): Product, formatPrice(), useLocalized(), catalogImage(), failed, image(), loc, products (+1 more)
 
 ### Community 35 - "types.ts"
-Cohesion: 0.22
-Nodes (8): Asset, Design, DesignDocument, FieldError, Me, PrintArea, Role, Variant
+Cohesion: 0.20
+Nodes (8): Asset, Design, DesignDocument, FieldError, Me, Placement, Role, Variant
 
 ### Community 36 - "cli.py"
-Cohesion: 0.24
-Nodes (3): main(), hash_password(), new_session_token()
+Cohesion: 0.36
+Nodes (4): main(), hash_password(), User, admin()
 
-### Community 37 - "get_settings"
-Cohesion: 0.23
-Nodes (5): admin_principal(), current_principal(), optional_principal(), get_settings(), Settings
+### Community 37 - "eslint.config.js"
+Cohesion: 0.29
+Nodes (6): @eslint/js@^10.0.1, eslint-plugin-vue@^10.13.0, typescript-eslint@^8.74.0, @eslint/js, eslint-plugin-vue, typescript-eslint
 
-### Community 40 - "db.py"
-Cohesion: 0.21
-Nodes (3): get_session(), _session_factory(), Role
+### Community 38 - "vite.config.ts"
+Cohesion: 0.29
+Nodes (6): @tailwindcss/vite@^4.3.5, vite@^8.4.0, @vitejs/plugin-vue@^6.0.11, @tailwindcss/vite, vite, @vitejs/plugin-vue
+
+### Community 40 - "scripts"
+Cohesion: 0.29
+Nodes (7): scripts, build, dev, lint, preview, test, typecheck
 
 ### Community 42 - "models/catalog.py"
-Cohesion: 0.27
+Cohesion: 0.26
 Nodes (4): PrintArea, Product, Variant, seed_catalog()
 
-### Community 43 - "upload"
-Cohesion: 0.24
-Nodes (3): AssetOut, content(), upload()
+### Community 43 - "services/assets.py"
+Cohesion: 0.07
+Nodes (15): AssetOut, content(), upload(), ensure_owner(), is_owner(), not_found(), owner_fields(), AssetRejectedError (+7 more)
+
+### Community 47 - "ADR 0002 — Designer canvas: Konva (used directly)"
+Cohesion: 0.33
+Nodes (5): ADR 0002 — Designer canvas: Konva (used directly), Consequences, Context, Decision, Update 2026-12-07 — product photos as mockups
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `@vue/tsconfig/tsconfig.dom.json`, `prnt-backend`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 344 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 355 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `get_settings()` connect `get_settings` to `auth.py`, `conftest.py`, `db.py`, `sqlalchemy`, `upload`, `health.py`, `services/designs.py`, `services/identity.py`, `api/assets.py`, `request_id.py`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `get_settings()` connect `get_settings` to `conftest.py`, `sqlalchemy`, `services/assets.py`, `main.py`, `services/identity.py`, `create_app`?**
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Are the 17 inferred relationships involving `Principal` (e.g. with `_me()` and `admin_principal()`) actually correct?**
   _`Principal` has 17 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@vue/tsconfig/tsconfig.dom.json`, `prnt-backend` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `conftest.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.1021021021021021 - nodes in this community are weakly interconnected._
-- **Why does `Principal` connect `services/designs.py` to `auth.py`, `services/catalog.py`, `get_settings`, `services/identity.py`?**
+- **Should `get_settings` be split into smaller, more focused modules?**
+  _Cohesion score 0.07078039927404718 - nodes in this community are weakly interconnected._
+- **Why does `Principal` connect `services/identity.py` to `get_settings`, `services/catalog.py`, `services/assets.py`, `services/designs.py`?**
   _High betweenness centrality (0.019) - this node is a cross-community bridge._
-- **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.0664451827242525 - nodes in this community are weakly interconnected._
-- **Why does `vue` connect `FeedbackView.vue` to `ApiStatus.vue`, `package.json`, `CatalogView.vue`, `LoginView.vue`, `DesignerView.vue`, `DesignerCanvas.vue`, `ApiStatus.spec.ts`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Should `conftest.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.07822410147991543 - nodes in this community are weakly interconnected._
+- **Why does `vue` connect `vue` to `ApiStatus.vue`, `package.json`, `CatalogView.vue`, `LoginView.vue`, `DesignerView.vue`, `DesignerCanvas.vue`, `dependencies`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._

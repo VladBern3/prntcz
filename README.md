@@ -61,6 +61,9 @@ Open **http://localhost:5173** (Vite dev server, proxies `/api` to :8000).
 
 Stop everything: `docker compose down` (add `-v` to also delete the database and uploads).
 
+Product mockup photos: put `<color>-<side>.png` into `shirtsImages/`, then regenerate the web
+versions with `backend/.venv/Scripts/python scripts/build_mockups.py` (see ADR 0002).
+
 Admin accounts are created only from the CLI (never via the API or the assistant):
 
 ```powershell

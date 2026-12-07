@@ -140,6 +140,8 @@ async function save() {
     <section class="space-y-2">
       <DesignerCanvas
         v-if="area"
+        :product-slug="product.slug"
+        :color-code="doc.color_code"
         :color-hex="colorHex"
         :area="area"
         :placements="doc.placements"
