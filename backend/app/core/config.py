@@ -75,6 +75,11 @@ class Settings(BaseSettings):
     # Prompt caching (M6): breakpoint after tools+system, automatic one on the message tail.
     llm_prompt_cache: bool = True
     judge_model: str = "claude-haiku-5-5"  # LLM judge for live evals (app/ai/judge.py)
+    # Knowledge import (M13): PDF/text -> Q&A draft. Sonnet: good at faithful restructuring,
+    # half the price of Opus; a typical 5-10 page document costs a few cents.
+    knowledge_import_model: str = "claude-sonnet-5-5"
+    knowledge_import_max_tokens: int = 16000
+    knowledge_import_timeout_s: float = 300.0
 
     # --- Chat limits ---
     chat_max_message_chars: int = 2000

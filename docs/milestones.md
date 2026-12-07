@@ -420,6 +420,36 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 - Link to the Langfuse trace UI once the project id is configured.
 - At larger volume: aggregate in SQL and paginate instead of loading the period's messages.
 
+## M13 — Knowledge base in the admin
+
+### Plan
+- Documents move to Postgres (`knowledge_documents`, `knowledge_revisions`, migration 0007);
+  Qdrant indexes the published ones. Empty table → seeded from `knowledge/*.md` on start.
+- Admin "Znalosti" (`/admin/knowledge`): list (status, version, questions, pending draft),
+  new document, reindex, upload (PDF/TXT/MD → draft; new document or new version of one).
+- Document editor (`/admin/knowledge/:id`): meta, sections → question/answer form with
+  add/remove/move, status label hint, notes; Save draft, Preview changes (per chunk + guard),
+  Publish (version bump, revision, audit, incremental reindex), Discard draft, Archive, version
+  history with restore.
+- PDF conversion by Claude (`knowledge_import_v1`, Sonnet 5.5, structured output); cost shown,
+  traced and audited. See ADR 0011.
+
+### Acceptance tests
+- Backend: Markdown ↔ structure round trip keeps every chunk of all four documents; free text
+  cannot become a heading; seeding is idempotent; edit → preview → publish → change one answer
+  (1 re-embedded, 1 deleted) → restore → discard → archive (index emptied) with audit events;
+  poisoned or empty answers cannot be published; Qdrant failure is reported, not raised;
+  admin only; Claude conversion (fake) → draft, not live; knowledge Markdown imported without
+  Claude as a new version; bad uploads (type, empty, encoding, scanned PDF); Claude failure → 502.
+  Backend 254 tests.
+- Frontend: list + upload (form fields, cost, warnings), upload error message, editor saves the
+  edit as a draft then previews and publishes, guard rejection stops publishing. Frontend 75 tests.
+
+### Follow-ups (not blocking)
+- Export published documents back to `knowledge/*.md` (git history of the business rules).
+- OCR for scanned PDFs, if the owner needs it.
+- Run the RAG retrieval eval after big document changes (`app.ai.rag.evaluate`).
+
 ## Not planned now
 - WhatsApp channel: dropped by the owner (2026-12-07) until needed.
 

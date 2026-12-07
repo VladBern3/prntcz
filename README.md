@@ -105,16 +105,21 @@ can *propose* a design change; the customer applies it with the "Použít / Appl
 chat. Prices come from a **demo price list** (`PRICE_LIST`, quotes valid `QUOTE_TTL_DAYS=30`),
 so every quote is marked indicative. The same quotes are available at `POST /api/v1/quotes`.
 
-**Knowledge base (RAG, see ADR 0004).** Answers are grounded in `knowledge/*.md` (generated from
-the owner's PDFs in `CompanyDocumentsRAG/`), embedded locally with `google/embeddinggemma-300m`
-and stored in Qdrant. Docker syncs it in the background on every backend start; the first start downloads ~1.2 GB
-of model weights into the `models` volume. Manually:
+**Knowledge base (RAG, see ADR 0004 and 0011).** Answers are grounded in the published
+knowledge documents, embedded locally with `google/embeddinggemma-300m` and stored in Qdrant.
+Since M13 the documents live in Postgres and the owner edits them in the admin ("Znalosti",
+`/admin/knowledge`): edit questions and answers, or upload a PDF that Claude converts into a
+draft (a few cents), preview the changes, publish. Publishing re-embeds only the changed answers
+(local model, free). On the first start the table is seeded from `knowledge/*.md` (generated
+from the owner's PDFs in `CompanyDocumentsRAG/`). Docker syncs the index in the background on
+every backend start; the first start downloads ~1.2 GB of model weights into the `models`
+volume. Manually:
 
 ```powershell
-backend/.venv/Scripts/python scripts/pdf_to_knowledge.py   # PDFs -> knowledge/*.md (review the diff)
 cd backend
-uv run python -m app.ai.rag.ingest --dry-run   # show what would change
-uv run python -m app.ai.rag.ingest             # sync Qdrant (idempotent)
+uv run python -m app.ai.rag.ingest                  # sync Qdrant with the published documents
+uv run python -m app.ai.rag.ingest --import-files   # first add new knowledge/*.md to the database
+uv run python -m app.ai.rag.ingest --dir ../knowledge --dry-run   # check the files only
 uv run python -m app.ai.rag.evaluate --model google/embeddinggemma-300m -v   # retrieval hit@k
 ```
 

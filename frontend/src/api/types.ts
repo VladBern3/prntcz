@@ -236,3 +236,62 @@ export interface ChatDetail {
   messages: { id: number; role: 'user' | 'assistant'; content: string; created_at: string; trace: TurnTrace | null }[]
   orders: { id: string; number: number; status: OrderStatus; total_minor: number; currency: string; created_at: string }[]
 }
+
+// --- Knowledge base (M13) ---
+
+export type KnowledgeStatus = 'draft' | 'published' | 'archived'
+
+export interface KnowledgeItem { question: string; answer: string }
+export interface KnowledgeSection { title: string; intro: string; items: KnowledgeItem[] }
+export interface KnowledgeMeta {
+  title: string
+  language: 'cs' | 'en'
+  category: string
+  visibility: 'public' | 'internal'
+  source: string
+}
+export interface KnowledgeContent { meta: KnowledgeMeta; sections: KnowledgeSection[]; notes: string }
+
+export interface KnowledgeSummary {
+  id: string
+  title: string
+  status: KnowledgeStatus
+  version: string
+  has_draft: boolean
+  questions: number
+  updated_at: string
+  published_at: string | null
+}
+
+export interface KnowledgeDetail {
+  summary: KnowledgeSummary
+  content: KnowledgeContent
+  is_draft: boolean
+  updated: string | null
+  revisions: { id: number; version: string; note: string; created_by: string | null; created_at: string }[]
+}
+
+export interface KnowledgePreview {
+  changes: { chunk_id: string; question: string; change: 'added' | 'changed' | 'removed' | 'unchanged' }[]
+  rejected: Record<string, string[]>
+  errors: string[]
+  to_embed: number
+}
+
+export interface IndexReport {
+  indexed: boolean
+  added: number
+  updated: number
+  deleted: number
+  unchanged: number
+  error: string | null
+}
+
+export interface ImportResult {
+  id: string
+  method: 'markdown' | 'claude'
+  questions: number
+  cost_usd: number | null
+  model: string | null
+  warnings: string[]
+}

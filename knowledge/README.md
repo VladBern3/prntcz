@@ -10,12 +10,15 @@ Markdown documents ingested into Qdrant collection `prnt_knowledge_v1` (M3, see
 | PRNT-003.md | Pricing, ordering and delivery | `CompanyDocumentsRAG/PRNT_Pricing_Ordering_and_Delivery.pdf` |
 | PRNT-004.md | FAQ and customer policies | `CompanyDocumentsRAG/PRNT_FAQ_and_Customer_Policies.pdf` |
 
-The PDFs come from the owner and are approved for this public repository. Regenerate after a PDF
-changes, review the diff, then sync:
+The PDFs come from the owner and are approved for this public repository.
+
+**Since M13 these files are only the initial seed** (ADR 0011): on the first start they are
+imported into the database, and the owner edits the documents in the admin (`/admin/knowledge`),
+including uploading a new PDF. Editing a file here does not change a document that is already in
+the database. New files (new ids) can be added with:
 
 ```powershell
-backend/.venv/Scripts/python scripts/pdf_to_knowledge.py
-cd backend; uv run python -m app.ai.rag.ingest
+cd backend; uv run python -m app.ai.rag.ingest --import-files
 ```
 
 Rules:

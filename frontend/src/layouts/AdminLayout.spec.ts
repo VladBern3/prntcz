@@ -22,6 +22,7 @@ async function mountAt(path: string) {
         children: [
           { path: '', name: 'admin', component: stub },
           { path: 'chats', name: 'admin-chats', component: stub },
+          { path: 'knowledge', name: 'admin-knowledge', component: stub },
           { path: 'login', name: 'admin-login', component: stub, meta: { public: true } },
         ],
       },

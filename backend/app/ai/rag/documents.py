@@ -51,21 +51,31 @@ class DocumentError(ValueError):
     pass
 
 
-def parse_front_matter(text: str, name: str) -> tuple[dict[str, str], str]:
-    m = _FRONT.match(text.replace("\r\n", "\n"))
+def split_front_matter(text: str) -> tuple[dict[str, str], str] | None:
+    """(meta, body) without validation, or None when there is no front matter."""
+    text = text.replace("\r\n", "\n")
+    m = _FRONT.match(text)
     if not m:
-        raise DocumentError(f"{name}: missing front matter")
+        return None
     meta: dict[str, str] = {}
     for line in m.group(1).splitlines():
         if ":" in line:
             k, v = line.split(":", 1)
             meta[k.strip()] = v.strip().strip('"')
+    return meta, text[m.end() :]
+
+
+def parse_front_matter(text: str, name: str) -> tuple[dict[str, str], str]:
+    split = split_front_matter(text)
+    if split is None:
+        raise DocumentError(f"{name}: missing front matter")
+    meta, body = split
     missing = [k for k in REQUIRED if not meta.get(k)]
     if missing:
         raise DocumentError(f"{name}: missing {', '.join(missing)}")
     if not _ID.match(meta["id"]):
         raise DocumentError(f"{name}: bad id {meta['id']!r}")
-    return meta, text[m.end() :]
+    return meta, body
 
 
 def slugify(text: str) -> str:

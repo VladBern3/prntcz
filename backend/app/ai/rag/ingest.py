@@ -1,7 +1,10 @@
-"""Sync the knowledge directory into Qdrant (idempotent).
+"""Sync the published knowledge documents into Qdrant (idempotent).
 
-    uv run python -m app.ai.rag.ingest            # from backend/
-    uv run python -m app.ai.rag.ingest --dry-run
+    uv run python -m app.ai.rag.ingest  # documents in the database
+    uv run python -m app.ai.rag.ingest --import-files  # add new knowledge/*.md first
+    uv run python -m app.ai.rag.ingest --dir ../knowledge --dry-run  # files only
+
+Since M13 the documents live in Postgres and are edited in the admin; knowledge/*.md is the seed.
 
 New and changed chunks are embedded and upserted, removed ones are deleted, unchanged ones are
 skipped (content hash). Changing EMBED_MODEL rebuilds the collection. Chunks that contain
@@ -18,7 +21,6 @@ from app.ai.guards import scan_document
 from app.ai.rag.documents import Chunk, load_directory
 from app.ai.rag.embeddings import Embedder, get_embedder
 from app.ai.rag.store import KnowledgeStore, get_store
-from app.core.config import get_settings
 
 
 @dataclass
@@ -77,10 +79,16 @@ def _existing_or_empty(store: KnowledgeStore) -> dict[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--dir", default=get_settings().knowledge_dir)
+    parser.add_argument("--dir", help="sync these files instead of the database (no import)")
+    parser.add_argument("--import-files", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
+    if not args.dir:
+        from app.ai.rag.warmup import sync_from_db
+
+        print(sync_from_db(import_files=args.import_files))
+        return 0
     chunks = load_directory(Path(args.dir))
     if not chunks:
         print(f"no documents in {args.dir}")

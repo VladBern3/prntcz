@@ -14,7 +14,7 @@ from app.ai.guards import canary
 from app.core.config import get_settings
 
 _DIR = Path(__file__).parent
-CURRENT = {"prnter": "v6"}
+CURRENT = {"prnter": "v6", "knowledge_import": "v1"}
 
 
 @dataclass(frozen=True)

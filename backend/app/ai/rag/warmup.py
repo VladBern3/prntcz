@@ -12,11 +12,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from app.ai.rag.documents import load_directory
+from sqlalchemy.orm import Session
+
 from app.ai.rag.embeddings import get_embedder
-from app.ai.rag.ingest import sync
-from app.ai.rag.store import get_store
 from app.core.config import get_settings
+from app.db import get_engine
 
 log = logging.getLogger(__name__)
 
@@ -34,17 +34,27 @@ STATE = KnowledgeState()
 def run(sync_knowledge: bool) -> None:
     STATE.status = "starting"
     try:
-        embedder = get_embedder()  # first start downloads the model (~1.2 GB)
+        get_embedder()  # first start downloads the model (~1.2 GB)
         if sync_knowledge:
-            chunks = load_directory(Path(get_settings().knowledge_dir))
-            if not chunks:  # a missing mount must not wipe the index
-                raise RuntimeError("no knowledge documents found; index left unchanged")
-            report = sync(chunks, get_store(), embedder)
-            log.info("knowledge sync: %s", report)
+            log.info("knowledge sync: %s", sync_from_db())
         STATE.status = "ok"
     except Exception:
         log.exception("knowledge start-up failed; chat runs without knowledge")
         STATE.status = "failed"
+
+
+def sync_from_db(import_files: bool = False) -> str:
+    """Index the published documents (M13: the database is the source of truth). An empty table
+    is seeded from knowledge/*.md first."""
+    from app.services import knowledge  # app.services imports app.ai: keep the import lazy
+
+    with Session(get_engine()) as db:
+        if import_files or knowledge.count_documents(db) == 0:
+            added = knowledge.import_directory(db, Path(get_settings().knowledge_dir))
+            log.info("knowledge: imported %s", added or "nothing new")
+        if not knowledge.published_chunks(db):  # a missing seed must not wipe the index
+            raise RuntimeError("no published knowledge documents; index left unchanged")
+        return str(knowledge.sync_index(db))
 
 
 def start(sync_knowledge: bool) -> threading.Thread:

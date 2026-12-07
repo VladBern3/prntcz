@@ -8,7 +8,19 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.ai import observability
 from app.ai.rag import warmup
-from app.api import assets, auth, catalog, chat, designs, feedback, health, ops, orders, quotes
+from app.api import (
+    assets,
+    auth,
+    catalog,
+    chat,
+    designs,
+    feedback,
+    health,
+    knowledge,
+    ops,
+    orders,
+    quotes,
+)
 from app.core.config import get_settings
 from app.core.csrf import OriginCheckMiddleware
 from app.core.request_id import RequestIdMiddleware
@@ -56,6 +68,7 @@ def create_app() -> FastAPI:
         api_v1.include_router(module.router)
     api_v1.include_router(catalog.admin_router)
     api_v1.include_router(ops.router)
+    api_v1.include_router(knowledge.router)
     api_v1.include_router(orders.admin_router)
     app.include_router(api_v1)
     return app

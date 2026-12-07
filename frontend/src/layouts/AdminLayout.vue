@@ -49,6 +49,13 @@ async function logout() {
           >
             {{ t('chats.nav') }}
           </RouterLink>
+          <RouterLink
+            :to="{ name: 'admin-knowledge' }"
+            class="rounded-xl px-3 py-2 text-sm text-white/80 transition hover:bg-white/10 hover:text-white"
+            :class="route.name === 'admin-knowledge' || route.name === 'admin-knowledge-doc' ? 'bg-white/10 font-semibold text-white' : ''"
+          >
+            {{ t('knowledge.nav') }}
+          </RouterLink>
         </nav>
         <div class="mt-auto space-y-3 text-sm">
           <LangSwitch dark />
