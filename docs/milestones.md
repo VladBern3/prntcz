@@ -68,7 +68,7 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 ### Follow-ups (not blocking)
 - Playwright e2e test for the designer in CI (verified manually in a headless browser for now)
 - Rate limiting (with the chat, M2); expired-session cleanup job
-- Request body cap at the reverse proxy in production (app checks `Content-Length` too)
+- ~~Request body cap at the reverse proxy~~ done: nginx `client_max_body_size 6m` in the Docker frontend
 
 ## M2 — prnter chat + tracing
 ## M3 — RAG (Qdrant)

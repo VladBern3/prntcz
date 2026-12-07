@@ -1,5 +1,5 @@
 {
-  "0": "get_settings",
+  "0": "auth.py",
   "1": "conftest.py",
   "2": "package.json",
   "3": "backend",
@@ -11,7 +11,7 @@
   "9": "models/__init__.py",
   "10": "compilerOptions",
   "11": "services/designs.py",
-  "12": "scripts",
+  "12": "health.py",
   "13": "tsconfig.json",
   "14": "CLAUDE.md",
   "15": ".claude/CLAUDE.md",
@@ -22,7 +22,7 @@
   "20": "tests/__init__.py",
   "21": "prnt-backend",
   "22": "services/identity.py",
-  "23": "services/assets.py",
+  "23": "api/assets.py",
   "24": "services/catalog.py",
   "25": "DesignerView.vue",
   "26": "DesignerCanvas.vue",
@@ -35,8 +35,14 @@
   "33": "ApiStatus.vue",
   "34": "CatalogView.vue",
   "35": "types.ts",
-  "36": "eslint.config.js",
-  "37": "vite.config.ts",
+  "36": "cli.py",
+  "37": "get_settings",
   "38": "LocalStorage",
-  "39": "schemas/__init__.py"
+  "39": "schemas/__init__.py",
+  "40": "db.py",
+  "41": "sqlalchemy",
+  "42": "models/catalog.py",
+  "43": "upload",
+  "44": "test_catalog.py",
+  "45": ".dispatch"
 }

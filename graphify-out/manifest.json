@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "compose.yaml": {
-    "mtime": 1796579540.393549,
-    "seen": 1796580457.5909686,
-    "ast_hash": "15ad11abc309cbc2861c2acf87d1d07e",
+    "mtime": 1796639361.136921,
+    "seen": 1796639426.7750525,
+    "ast_hash": "93251b7e77e60651145be16b3abb3cbe",
     "semantic_hash": ""
   },
   "frontend/.vscode/extensions.json": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796580419.6151893,
-    "seen": 1796580457.5910015,
-    "ast_hash": "c447dd27323cbe7e4b458b604623100d",
+    "mtime": 1796639415.8724189,
+    "seen": 1796639426.7750819,
+    "ast_hash": "de65d0210e2effb30fd469d45539289d",
     "semantic_hash": ""
   },
   "docs/adr/0001-stack.md": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "docs/milestones.md": {
-    "mtime": 1796580413.2378836,
-    "seen": 1796580457.5910044,
-    "ast_hash": "fae2206d2501b08163842c599ca3771d",
+    "mtime": 1796639415.8724189,
+    "seen": 1796639426.7750847,
+    "ast_hash": "17ab9a08895acef601f714368dd07b60",
     "semantic_hash": ""
   },
   "evals/README.md": {

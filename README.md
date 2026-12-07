@@ -26,20 +26,40 @@ Docker Desktop (running), [uv](https://docs.astral.sh/uv/), Node 24+.
 
 ```powershell
 copy .env.example .env
-
-# Option A: everything in Docker (backend without hot reload)
-docker compose up -d --build
-
-# Option B: infra in Docker, app locally with hot reload
-docker compose up -d postgres qdrant
-cd backend;  uv sync; uv run alembic upgrade head; uv run python -m app.cli seed; uv run uvicorn app.main:app --reload
-cd frontend; npm install; npm run dev
 ```
 
-- Frontend: http://localhost:5173
-- API docs: http://127.0.0.1:8000/docs
-- Readiness: http://127.0.0.1:8000/health/ready
-- Qdrant dashboard: http://127.0.0.1:6333/dashboard
+### Option A — everything in Docker (simplest)
+
+```powershell
+docker compose up -d --build
+```
+
+Open **http://localhost:8080** (nginx serves the built frontend and proxies the API).
+After code changes, run the same command again to rebuild.
+
+### Option B — development with hot reload
+
+```powershell
+docker compose up -d postgres qdrant          # infra only (stop the Docker backend/frontend if running)
+cd backend;  uv sync; uv run alembic upgrade head; uv run python -m app.cli seed; uv run uvicorn app.main:app --reload
+cd frontend; npm install; npm run dev        # second terminal
+```
+
+Open **http://localhost:5173** (Vite dev server, proxies `/api` to :8000).
+
+> Don't run both options at once: the Docker backend and `uvicorn --reload` both want port 8000.
+
+### Useful URLs
+
+| What | URL |
+|---|---|
+| Shop (Docker) | http://localhost:8080 |
+| Shop (dev) | http://localhost:5173 |
+| API docs | http://127.0.0.1:8000/docs |
+| Readiness | http://127.0.0.1:8000/health/ready |
+| Qdrant dashboard | http://127.0.0.1:6333/dashboard |
+
+Stop everything: `docker compose down` (add `-v` to also delete the database and uploads).
 
 Admin accounts are created only from the CLI (never via the API or the assistant):
 
