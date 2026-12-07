@@ -290,6 +290,36 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 - Playwright e2e in CI; alerting on the metrics; off-site encrypted backups on real hosting.
 - Payment, legal and operational review before a public launch (plan M7, part 2).
 
+## M9 — Orders + admin order desk
+
+### Plan
+- Checkout from a saved design ("Objednat"): contact, delivery (personal pickup / Zásilkovna
+  point), note; no online payment; guest checkout. Frozen snapshot of design, price and logos.
+- `/admin` (admin role, enforced by the API): order list with status filter and search; order
+  detail with customer, delivery, read-only design preview, production spec (mm, DPI, original
+  file), status workflow and internal note. prnter prompt v6 explains the order button.
+  Details: [ADR 0010](adr/0010-orders-and-admin.md).
+
+### Acceptance tests
+- Guest orders a design: 201, #1001+, same total as the quote (10 993 Kč), snapshot unchanged
+  after the design is edited; stale revision 409; invalid contact/delivery 422; no price fields.
+- Empty design and out-of-stock sizes rejected with field errors; orders private; guest orders
+  move to the new account.
+- Admin: list/filter/search, production spec (60×60 mm at 20/20 mm, DPI), workflow with refused
+  jumps and final states, audit without note text; non-admins get 401/403; logo download only
+  through the order.
+- Orders and their logos survive the guest purge and account erasure.
+- Live `prnter_m4` on v6: 8/8 ($0.13). Backend 230 tests, frontend 38.
+
+### Checklist ✅
+- [x] Model + migration 0006, service, customer and admin API
+- [x] Checkout page, order button, admin list/detail, route guard, read-only canvas
+- [x] Prompt v6, tests, ADR 0010, docs
+
+### Follow-ups (not blocking)
+- My Studio (customer's designs and orders) — next.
+- Transactional emails; Zásilkovna widget; order retention period (accountant).
+
 ## Not planned now
 - WhatsApp channel: dropped by the owner (2026-12-07) until needed.
 

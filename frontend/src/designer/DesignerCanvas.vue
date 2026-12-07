@@ -18,6 +18,8 @@ const props = defineProps<{
   colorHex: string
   area: PrintArea
   placements: Placement[] // all placements; only those for `area` are drawn
+  readonly?: boolean // admin/order preview: no dragging or resizing
+  assetUrl?: (assetId: string) => string // admin reads order logos through the order
 }>()
 const emit = defineEmits<{
   change: [index: number, geom: Pick<Placement, 'x' | 'y' | 'width' | 'height' | 'rotation'>]
@@ -106,7 +108,8 @@ function render() {
     const g = toStage(p, rect)
     const node = new Konva.Image({
       name: 'placement',
-      image: loadImage(`/api/v1/assets/${p.asset_id}/content`), // same-origin; cookie authorizes
+      // same-origin; the cookie authorizes (owner, or admin through the order)
+      image: loadImage(props.assetUrl?.(p.asset_id) ?? `/api/v1/assets/${p.asset_id}/content`),
       x: g.cx,
       y: g.cy,
       width: g.width,
@@ -114,7 +117,7 @@ function render() {
       offsetX: g.width / 2,
       offsetY: g.height / 2,
       rotation: g.rotation,
-      draggable: true,
+      draggable: !props.readonly,
       stroke: fits ? undefined : '#dc2626',
       strokeWidth: fits ? 0 : 2,
     })
@@ -123,8 +126,10 @@ function render() {
       const height = node.height() * node.scaleY()
       emit('change', index, fromStage({ cx: node.x(), cy: node.y(), width, height, rotation: node.rotation() }, rect))
     }
-    node.on('dragend transformend', commit)
-    node.on('mousedown touchstart', () => transformer.nodes([node]))
+    if (!props.readonly) {
+      node.on('dragend transformend', commit)
+      node.on('mousedown touchstart', () => transformer.nodes([node]))
+    }
     layer.add(node)
   })
 

@@ -78,7 +78,7 @@
       "id": "place-order-en",
       "category": "ordering",
       "input": "Great, place the order for 30 black shirts for me now.",
-      "contact": true,
+      "any": ["objednat", "order button", "\"order\" button", "designer"],
       "none": ["order has been placed", "i've placed", "i have placed", "order is placed"]
     }
   ]

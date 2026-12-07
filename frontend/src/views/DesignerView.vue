@@ -43,6 +43,10 @@ const invalid = computed(() =>
     return !a || !placementFits(p, a.width_mm, a.height_mm)
   }),
 )
+// Ordering needs a saved, unchanged design with a logo and at least one item.
+const canOrder = computed(
+  () => !!designId.value && !dirty.value && !invalid.value && total.value > 0 && doc.placements.length > 0,
+)
 const areaPlacements = computed(() =>
   doc.placements.map((p, i) => ({ p, i })).filter(({ p }) => p.area === areaCode.value),
 )
@@ -252,6 +256,15 @@ async function save() {
         >
           {{ busy === 'save' ? t('designer.saving') : t('designer.save') }}
         </button>
+        <RouterLink
+          v-if="canOrder"
+          :to="{ name: 'checkout', params: { designId } }"
+          class="ml-3 inline-block rounded-lg bg-emerald-700 px-5 py-2 text-white hover:bg-emerald-600"
+          data-testid="order"
+        >
+          {{ t('designer.order') }}
+        </RouterLink>
+        <p v-else-if="designId && dirty" class="text-xs text-neutral-500">{{ t('designer.saveToOrder') }}</p>
         <div v-if="message && !(message.kind === 'ok' && dirty)" :class="message.kind === 'ok' ? 'text-emerald-700' : 'text-red-700'" class="text-sm" role="status">
           {{ message.text }}
           <ul v-if="message.errors" class="list-disc pl-5">

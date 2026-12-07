@@ -75,3 +75,96 @@ export interface FieldError {
   field: string
   code: string
 }
+
+export interface QuoteLine {
+  code: 'garment' | 'decoration' | 'discount' | 'setup'
+  label: string
+  quantity: number
+  unit_minor: number
+  total_minor: number
+}
+
+export interface Quote {
+  id: string
+  lines: QuoteLine[]
+  total_quantity: number
+  discount_percent: number
+  total_minor: number
+  currency: string
+  indicative: boolean
+  stock: { size: string; requested: number; available: boolean }[]
+}
+
+export type OrderStatus = 'new' | 'confirmed' | 'in_production' | 'dispatched' | 'completed' | 'cancelled'
+export type DeliveryMethod = 'pickup' | 'zasilkovna'
+
+export interface Pricing {
+  lines: QuoteLine[]
+  total_quantity: number
+  discount_percent: number
+  price_list: string
+  indicative: boolean
+}
+
+export interface Order {
+  id: string
+  number: number
+  status: OrderStatus
+  created_at: string
+  product_slug: string
+  design_id: string | null
+  document: DesignDocument
+  pricing: Pricing
+  total_minor: number
+  currency: string
+  delivery_method: DeliveryMethod
+  pickup_point: string | null
+}
+
+export interface AdminOrderSummary {
+  id: string
+  number: number
+  status: OrderStatus
+  created_at: string
+  customer_name: string
+  email: string
+  phone: string
+  delivery_method: DeliveryMethod
+  total_quantity: number
+  total_minor: number
+  currency: string
+}
+
+export interface ProductionPlacement {
+  index: number
+  area: string
+  area_name: string
+  method: 'print' | 'embroidery'
+  asset_id: string
+  original_filename: string
+  width_px: number
+  height_px: number
+  width_mm: number
+  height_mm: number
+  x_mm: number
+  y_mm: number
+  rotation: number
+  dpi: number
+}
+
+export interface AdminOrderDetail extends AdminOrderSummary {
+  owner: string
+  pickup_point: string | null
+  customer_note: string | null
+  admin_note: string | null
+  status_changed_at: string
+  product_slug: string
+  product_name: string
+  color_code: string
+  color_name: string
+  color_hex: string
+  document: DesignDocument
+  pricing: Pricing
+  production: ProductionPlacement[]
+  allowed_transitions: OrderStatus[]
+}

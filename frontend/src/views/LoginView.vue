@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError } from '../api/http'
 import { useSession } from '../stores/session'
 
 const { t } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const session = useSession()
 const mode = ref<'login' | 'register'>('login')
 const email = ref('')
@@ -21,7 +22,9 @@ async function submit() {
   try {
     if (mode.value === 'login') await session.login(email.value, password.value)
     else await session.register(email.value, password.value)
-    router.push('/')
+    // Only same-site paths: never redirect to another origin.
+    const next = typeof route.query.next === 'string' && /^\/(?![/\\])/.test(route.query.next) ? route.query.next : '/'
+    router.push(next)
   } catch (e) {
     const status = e instanceof ApiError ? e.status : 0
     error.value = status === 401 ? t('auth.invalid') : status === 409 ? t('auth.taken') : t('auth.error')

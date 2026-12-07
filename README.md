@@ -81,8 +81,8 @@ The chat in the bottom-right corner streams answers from Claude (`claude-opus-5-
   `LANGFUSE_SECRET_KEY`. Without them tracing is off. Emails, phones and card numbers are
   masked before export; user ids are pseudonymous hashes.
 
-The system prompt lives in `backend/app/ai/prompts/prnter_v5.md` (versioned; every stored answer
-and trace records `prnter@v5#<hash>`).
+The system prompt lives in `backend/app/ai/prompts/prnter_v6.md` (versioned; every stored answer
+and trace records `prnter@v6#<hash>`).
 
 **Caching (M6, see ADR 0007).** Tools, system prompt and a catalog summary (codes only, no
 prices) form a stable prefix cached by the provider for 5 minutes; agent steps reuse the previous
@@ -158,6 +158,13 @@ uv run pytest   # needs `docker compose up -d postgres qdrant`; uses a separate 
 cd frontend
 npm run lint ; npm run typecheck ; npm test ; npm run build
 ```
+
+## Orders and admin (M9, see ADR 0010)
+
+Customers order a saved design with the "Objednat" button (no online payment; personal pickup or
+a Zásilkovna pickup point). Admins manage orders at http://localhost:8080/admin: list, design
+preview, production sizes in mm with DPI, original logo download and the status workflow. Create
+an admin with `uv run python -m app.cli create-admin you@example.com`, then sign in.
 
 ## Operations (M8, see ADR 0009 and `docs/operations.md`)
 

@@ -6,6 +6,8 @@ an expired guest, inactive conversations, old quotes and contact requests. It ru
 
 `erase` is the customer's "delete my data": a guest removes everything their session owns; a
 signed-in customer removes the account itself. Uploaded files are deleted from storage too.
+Orders and the logo files they need are kept: they are contract and accounting records
+(ADR 0010); they only lose the link to the session or account.
 Audit events are kept, but no longer point to an erased user.
 
 Both are idempotent, and both count what they remove.
@@ -32,6 +34,7 @@ from app.models import (
     Conversation,
     Design,
     Feedback,
+    OrderAsset,
     Quote,
     Role,
     User,
@@ -50,9 +53,16 @@ def _now() -> datetime:
 
 def _delete_owned(db: Session, where, counts: Counter, dry_run: bool) -> list[str]:
     """Delete rows of every owned model matching `where(model)`; return asset storage keys."""
-    keys = list(db.scalars(select(Asset.storage_key).where(where(Asset))))
+
+    def cond_for(model) -> ColumnElement[bool]:
+        cond = where(model)
+        if model is Asset:  # logos of orders are business records (ADR 0010)
+            cond = and_(cond, Asset.id.not_in(select(OrderAsset.asset_id)))
+        return cond
+
+    keys = list(db.scalars(select(Asset.storage_key).where(cond_for(Asset))))
     for model in OWNED:
-        cond: ColumnElement[bool] = where(model)
+        cond = cond_for(model)
         n = db.scalar(select(func.count()).select_from(model).where(cond)) or 0
         if n:
             counts[model.__tablename__] += n
@@ -163,7 +173,13 @@ def erase(db: Session, principal: Principal, storage: Storage | None = None) -> 
         db.execute(
             update(AuditEvent).where(AuditEvent.actor_user_id == uid).values(actor_user_id=None)
         )
-        db.execute(delete(User).where(User.id == uid))
+        # Logos of orders stay (RESTRICT) but must not cascade with the account: detach them.
+        db.execute(
+            update(Asset)
+            .where(Asset.owner_user_id == uid, Asset.id.in_(select(OrderAsset.asset_id)))
+            .values(owner_user_id=None, owner_session_id=None)
+        )
+        db.execute(delete(User).where(User.id == uid))  # orders keep their snapshot (SET NULL)
         counts["users"] += 1
     db.add(AuditEvent(action="data.erased", target=principal.role.value, data=dict(counts)))
     db.commit()

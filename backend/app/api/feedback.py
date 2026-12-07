@@ -1,7 +1,6 @@
 """Feedback form. WhatsApp consent is explicit and timestamped; the M7 WhatsApp tool may
 contact only people who gave it."""
 
-import re
 from datetime import UTC, datetime
 from typing import Annotated, Self
 
@@ -10,11 +9,9 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, mo
 
 from app.api.deps import DB, OptionalPrincipal
 from app.models import Feedback
+from app.schemas.contact import normalize_phone
 
 router = APIRouter(prefix="/feedback", tags=["feedback"])
-
-# E.164: "+" and 8-15 digits. Spaces/dashes are stripped first.
-_E164 = re.compile(r"^\+[1-9]\d{7,14}$")
 
 
 class FeedbackIn(BaseModel):
@@ -29,12 +26,7 @@ class FeedbackIn(BaseModel):
     @field_validator("phone")
     @classmethod
     def normalize_phone(cls, v: str | None) -> str | None:
-        if not v:
-            return None
-        v = re.sub(r"[\s\-()]", "", v)
-        if not _E164.match(v):
-            raise ValueError("phone must be in international format, e.g. +420123456789")
-        return v
+        return normalize_phone(v)
 
     @model_validator(mode="after")
     def consent_needs_phone(self) -> Self:
