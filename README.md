@@ -170,7 +170,16 @@ Customers order a saved design with the "Objednat" button (no online payment; pe
 a Zásilkovna pickup point). Admins manage orders at http://localhost:8080/admin: list, design
 preview, production sizes in mm with DPI, original logo download and the status workflow.
 Customers see their designs and orders (with status) in "Moje studio" (`/studio`). Create
-an admin with `uv run python -m app.cli create-admin you@example.com`, then sign in.
+an admin with `uv run python -m app.cli create-admin you@example.com`, then sign in at
+`/admin/login` (non-admins get a 404 on `/admin`).
+
+The admin has its own layout (sidebar, no shop header and no prnter chat) and is ready for a
+separate host: build the frontend with `VITE_ADMIN_HOST=admin.prnt.cz` and point that host at
+the same nginx/SPA. Then the admin lives at the root of `admin.prnt.cz` (sign-in at `/login`,
+non-admins are sent there) and `/admin` disappears from the shop. Session cookies are
+host-only, so the admin host has its own sign-in. Try it locally: put
+`VITE_ADMIN_HOST=admin.localhost` into `frontend/.env.local`, restart Vite and open
+http://admin.localhost:5173 (Docker: `VITE_ADMIN_HOST=admin.localhost docker compose build frontend`).
 
 ## Operations (M8, see ADR 0009 and `docs/operations.md`)
 

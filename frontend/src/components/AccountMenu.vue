@@ -7,6 +7,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
+import { ADMIN_HOST, adminHref } from '../admin/host'
 import { useSession } from '../stores/session'
 
 const { t } = useI18n()
@@ -82,9 +83,14 @@ async function logout() {
           </div>
           <RouterLink to="/studio" role="menuitem" class="block px-4 py-2.5 hover:bg-card">{{ t('nav.studio') }}</RouterLink>
           <RouterLink to="/privacy" role="menuitem" class="block px-4 py-2.5 hover:bg-card">{{ t('nav.privacy') }}</RouterLink>
-          <RouterLink v-if="session.me?.role === 'admin'" to="/admin" role="menuitem" class="block px-4 py-2.5 font-semibold text-coral hover:bg-card">
-            {{ t('nav.admin') }}
-          </RouterLink>
+          <template v-if="session.me?.role === 'admin'">
+            <a v-if="ADMIN_HOST" :href="adminHref()" role="menuitem" class="block px-4 py-2.5 font-semibold text-coral hover:bg-card">
+              {{ t('nav.admin') }} ↗
+            </a>
+            <RouterLink v-else :to="{ name: 'admin' }" role="menuitem" class="block px-4 py-2.5 font-semibold text-coral hover:bg-card">
+              {{ t('nav.admin') }}
+            </RouterLink>
+          </template>
           <button role="menuitem" class="block w-full border-t border-neutral-100 px-4 py-2.5 text-left hover:bg-card" data-testid="logout" @click="logout">
             {{ t('nav.logout') }}
           </button>

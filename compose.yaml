@@ -90,7 +90,10 @@ services:
   frontend:
     # Built SPA served by nginx; proxies /api and /health to the backend.
     # Open http://localhost:8080  (the Vite dev server with hot reload uses :5173 instead).
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_ADMIN_HOST: ${VITE_ADMIN_HOST:-}
     ports:
       - "127.0.0.1:8080:80"
     depends_on:

@@ -46,7 +46,11 @@ not copied into the audit log.
 **Admin access is enforced by the API.**
 - Every `/api/v1/admin/orders*` route needs `AdminPrincipal`. The router guard on `/admin` is
   UX only: non-admins (guests included) get the same 404 page as for an unknown URL, with the
-  URL kept, so the admin area does not reveal itself. Admins sign in via `/login` first.
+  URL kept, so the admin area does not reveal itself. Admins sign in at `/admin/login`.
+- Planned separate host `admin.prnt.cz` (`VITE_ADMIN_HOST`, build time): the same SPA serves
+  only the admin tree at that host's root; the shop host then has no `/admin` routes at all.
+  On the admin host non-admins are sent to its sign-in page. Cookies stay host-only, so shop
+  and admin sessions are separate.
 - Admins read logo files **only through an order that uses them**
   (`/admin/orders/{id}/assets/{asset_id}`), not through the customers' asset endpoint.
 

@@ -15,7 +15,10 @@ async function mountAs(me: { role: string; email: string | null }) {
   useSession().me = me as never
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['/', '/login', '/studio', '/privacy', '/admin'].map((path) => ({ path, component: stub })),
+    routes: [
+      ...['/', '/login', '/studio', '/privacy'].map((path) => ({ path, component: stub })),
+      { path: '/admin', name: 'admin', component: stub },
+    ],
   })
   const w = mount(AccountMenu, { global: { plugins: [i18n, pinia, router] }, attachTo: document.body })
   await flushPromises()

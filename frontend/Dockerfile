@@ -5,6 +5,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-fund --no-audit
 COPY . .
+# Separate admin host (e.g. admin.prnt.cz); empty = admin under /admin on the shop host.
+ARG VITE_ADMIN_HOST=
+ENV VITE_ADMIN_HOST=$VITE_ADMIN_HOST
 RUN npm run build
 
 FROM nginx:1.29-alpine

@@ -6,8 +6,11 @@
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
+import { isAdminHost } from '../admin/host'
+
 const { t } = useI18n()
 const route = useRoute()
+const onAdminHost = isAdminHost() // the admin host has no shop pages to point to
 </script>
 
 <template>
@@ -19,8 +22,10 @@ const route = useRoute()
     <p class="mt-3 max-w-md text-neutral-600">{{ t('notFound.text') }}</p>
     <p class="mt-2 max-w-full truncate font-mono text-xs text-neutral-400">{{ route.fullPath }}</p>
     <div class="mt-8 flex flex-wrap justify-center gap-3">
-      <RouterLink to="/" class="btn-primary">{{ t('notFound.home') }} <span aria-hidden="true">›</span></RouterLink>
-      <RouterLink to="/feedback" class="btn-secondary">{{ t('notFound.contact') }}</RouterLink>
+      <RouterLink to="/" class="btn-primary">
+        {{ onAdminHost ? t('notFound.toAdmin') : t('notFound.home') }} <span aria-hidden="true">›</span>
+      </RouterLink>
+      <RouterLink v-if="!onAdminHost" to="/feedback" class="btn-secondary">{{ t('notFound.contact') }}</RouterLink>
     </div>
   </main>
 </template>

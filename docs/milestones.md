@@ -380,7 +380,16 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
   decoration `oklch(18% .012 60 / .05)` on the homepage. The wash is set on `<html>` so it
   also paints the reserved scrollbar gutter.
 
+### Admin area (owner request)
+- Own layout (`layouts/AdminLayout.vue`: dark sidebar, no shop header/footer, no prnter chat)
+  and its own sign-in (`/admin/login`, admin accounts only).
+- Host-ready: `VITE_ADMIN_HOST=admin.prnt.cz` serves the admin at that host's root and removes
+  `/admin` from the shop (router builds the route tree per host; `admin/host.ts`).
+- Frontend 67 tests.
+
 ### Follow-ups (not blocking)
+- On real hosting: nginx `server_name admin.prnt.cz` (same build, same `/api` proxy), TLS; the API
+  could additionally refuse `/api/v1/admin/*` unless the request came via the admin host.
 - Optional Juice screens for the designer, checkout and admin if the owner wants a fresh take.
 
 ## Not planned now

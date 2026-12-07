@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "compose.yaml": {
-    "mtime": 1796661605.0961907,
-    "seen": 1796663579.6530159,
-    "ast_hash": "8861cc8991b39a13ef37630f00b5db3b",
+    "mtime": 1796675365.0119016,
+    "seen": 1796675519.0574937,
+    "ast_hash": "b980e9c5ad6caa1fd388220ea79ffda8",
     "semantic_hash": ""
   },
   "frontend/.vscode/extensions.json": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.vue": {
-    "mtime": 1796674975.1877556,
-    "seen": 1796675008.2253742,
-    "ast_hash": "2240b57352fff4b38699fdcf04f13ee5",
+    "mtime": 1796675252.4418,
+    "seen": 1796675519.0575037,
+    "ast_hash": "699267ad555df446d192f3f1e23690e9",
     "semantic_hash": ""
   },
   "frontend/src/api/health.ts": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "frontend/src/i18n.ts": {
-    "mtime": 1796664704.941702,
-    "seen": 1796664736.5052936,
-    "ast_hash": "216d2283fac7891b4f9e2d1555593116",
+    "mtime": 1796675485.221228,
+    "seen": 1796675519.0575337,
+    "ast_hash": "eac1014448a8679dc38435d8d0474aca",
     "semantic_hash": ""
   },
   "frontend/src/main.ts": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "frontend/src/router.ts": {
-    "mtime": 1796664693.7573094,
-    "seen": 1796664736.505298,
-    "ast_hash": "8debfa476ecf010235ca711f0545b163",
+    "mtime": 1796675298.2216072,
+    "seen": 1796675519.057539,
+    "ast_hash": "1b68e3d057b5550022634040049f8b23",
     "semantic_hash": ""
   },
   "frontend/src/style.css": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796663554.2129464,
-    "seen": 1796663579.6530776,
-    "ast_hash": "5d1316e691678e6af3b5698656f58599",
+    "mtime": 1796675517.0007806,
+    "seen": 1796675519.0575705,
+    "ast_hash": "2316f0dc48ecdf8c4893103beda44daf",
     "semantic_hash": ""
   },
   "docs/adr/0001-stack.md": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "docs/milestones.md": {
-    "mtime": 1796675005.63504,
-    "seen": 1796675008.2254515,
-    "ast_hash": "0d4b119cd69aa3292a25a7f750065aa0",
+    "mtime": 1796675517.0023222,
+    "seen": 1796675519.0575883,
+    "ast_hash": "414730120a21285476e08b286e5dc052",
     "semantic_hash": ""
   },
   "evals/README.md": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0010-orders-and-admin.md": {
-    "mtime": 1796664747.0301135,
-    "seen": 1796675008.2254505,
-    "ast_hash": "ffcb596bca0091e86ff48a47b19b2d12",
+    "mtime": 1796675517.0023222,
+    "seen": 1796675519.0575874,
+    "ast_hash": "29832d5be9ade8e924663218d48bd6f1",
     "semantic_hash": ""
   },
   "frontend/src/components/StatusBadge.vue": {
@@ -1302,15 +1302,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/AccountMenu.spec.ts": {
-    "mtime": 1796663977.3889465,
-    "seen": 1796664013.3074088,
-    "ast_hash": "e52eec393d9e6f792fa287c53e6a199c",
+    "mtime": 1796675327.1322267,
+    "seen": 1796675519.0575192,
+    "ast_hash": "6cfa095c60e686fa4e3435e2a3383c62",
     "semantic_hash": ""
   },
   "frontend/src/components/AccountMenu.vue": {
-    "mtime": 1796663866.6283183,
-    "seen": 1796664013.3074102,
-    "ast_hash": "62bb4c8155f4e6f27dc6edcfe90d145c",
+    "mtime": 1796675311.2682228,
+    "seen": 1796675519.0575202,
+    "ast_hash": "3dff871ff28060c783962c3ae0fc2b97",
     "semantic_hash": ""
   },
   "frontend/src/chat/resize.spec.ts": {
@@ -1326,15 +1326,69 @@
     "semantic_hash": ""
   },
   "frontend/src/router.spec.ts": {
-    "mtime": 1796664716.83338,
-    "seen": 1796664736.5052965,
-    "ast_hash": "10a97bc60b311cd1e5d1e4b318427919",
+    "mtime": 1796675327.1738408,
+    "seen": 1796675519.0575383,
+    "ast_hash": "325ae1292692d25e7d790faff9637171",
     "semantic_hash": ""
   },
   "frontend/src/views/NotFoundView.vue": {
-    "mtime": 1796664704.3168747,
-    "seen": 1796664736.5053096,
-    "ast_hash": "9eef3bd05bb185a52a93e2835903770c",
+    "mtime": 1796675485.2192183,
+    "seen": 1796675519.0575507,
+    "ast_hash": "e6449e7ff12cb84573e858aaeb83d96d",
+    "semantic_hash": ""
+  },
+  "frontend/src/admin/host.spec.ts": {
+    "mtime": 1796675327.1922646,
+    "seen": 1796675519.0575051,
+    "ast_hash": "64ea4296320d383bff6fb1a1d4d96ada",
+    "semantic_hash": ""
+  },
+  "frontend/src/admin/host.ts": {
+    "mtime": 1796675234.5111156,
+    "seen": 1796675519.0575063,
+    "ast_hash": "2088572994fb8eb78355efc923790550",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/LangSwitch.vue": {
+    "mtime": 1796675252.403924,
+    "seen": 1796675519.0575233,
+    "ast_hash": "50932938f6b11b866067d6db28cac490",
+    "semantic_hash": ""
+  },
+  "frontend/src/layouts/AdminLayout.spec.ts": {
+    "mtime": 1796675485.2474017,
+    "seen": 1796675519.0575347,
+    "ast_hash": "efa5213c676608e275319d8deb396b97",
+    "semantic_hash": ""
+  },
+  "frontend/src/layouts/AdminLayout.vue": {
+    "mtime": 1796675268.7420533,
+    "seen": 1796675519.0575354,
+    "ast_hash": "daa4ea4bd45744c1bf1da8ac2a4f95e4",
+    "semantic_hash": ""
+  },
+  "frontend/src/layouts/ShopLayout.vue": {
+    "mtime": 1796675252.4231448,
+    "seen": 1796675519.0575364,
+    "ast_hash": "a073e116247a1155d8118b6d96d16812",
+    "semantic_hash": ""
+  },
+  "frontend/src/views/admin/AdminLoginView.spec.ts": {
+    "mtime": 1796675341.6745722,
+    "seen": 1796675519.057555,
+    "ast_hash": "c26136454114b19a67e678403906648f",
+    "semantic_hash": ""
+  },
+  "frontend/src/views/admin/AdminLoginView.vue": {
+    "mtime": 1796675277.9476287,
+    "seen": 1796675519.057556,
+    "ast_hash": "5a9fb5ef93260c583e30758205064522",
+    "semantic_hash": ""
+  },
+  "design/juice$1.png": {
+    "mtime": 1796675435.8672054,
+    "seen": 1796675519.057601,
+    "ast_hash": "8f0a657add5a28d749605e751378944f",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
