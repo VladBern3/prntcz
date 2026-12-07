@@ -56,7 +56,7 @@ async function submit() {
       </label>
       <p class="text-xs text-neutral-500">{{ t('auth.keepDesigns') }}</p>
       <p v-if="error" class="text-sm text-red-700" role="alert">{{ error }}</p>
-      <button type="submit" :disabled="busy" class="w-full rounded-lg bg-neutral-900 px-5 py-2 text-white hover:bg-neutral-700 disabled:opacity-40">
+      <button type="submit" :disabled="busy" class="btn-primary w-full">
         {{ mode === 'login' ? t('auth.submitLogin') : t('auth.submitRegister') }}
       </button>
     </form>

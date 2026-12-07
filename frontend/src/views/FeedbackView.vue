@@ -50,7 +50,7 @@ async function submit() {
       <p v-if="state === 'error'" class="text-sm text-red-700" role="alert">{{ t('feedback.error') }}</p>
       <button
         type="submit"
-        class="rounded-lg bg-neutral-900 px-5 py-2 text-white hover:bg-neutral-700 disabled:opacity-40"
+        class="btn-primary"
         :disabled="state === 'sending' || consentNeedsPhone"
       >
         {{ t('feedback.send') }}

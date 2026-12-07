@@ -4,10 +4,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.authz import Principal
-from app.models import AuditEvent, Product, Variant
+from app.models import AuditEvent, DiscountTier, Product, Variant
 from app.schemas.catalog import (
     AdminProductPatch,
     AdminVariantPatch,
+    DiscountTierOut,
     PrintAreaOut,
     ProductOut,
     VariantOut,
@@ -37,6 +38,7 @@ def _to_out(p: Product) -> ProductOut:
         description_cs=p.description_cs,
         description_en=p.description_en,
         base_price_minor=p.base_price_minor,
+        embroidery_setup_minor=p.embroidery_setup_minor,
         currency=p.currency,
         variants=variants,
         print_areas=[PrintAreaOut.model_validate(a) for a in p.print_areas],
@@ -52,6 +54,11 @@ def _query():
 def list_products(db: Session) -> list[ProductOut]:
     rows = db.scalars(_query().where(Product.active.is_(True)).order_by(Product.id))
     return [_to_out(p) for p in rows]
+
+
+def discount_tiers(db: Session) -> list[DiscountTierOut]:
+    rows = db.scalars(select(DiscountTier).order_by(DiscountTier.min_quantity))
+    return [DiscountTierOut.model_validate(t) for t in rows]
 
 
 def get_product(db: Session, slug: str) -> Product | None:

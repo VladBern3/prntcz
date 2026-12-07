@@ -5,6 +5,11 @@ import CatalogView from './views/CatalogView.vue'
 
 export const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior(to, _from, saved) {
+    if (saved) return saved
+    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    return { top: 0 }
+  },
   routes: [
     { path: '/', name: 'catalog', component: CatalogView },
     { path: '/designer/:slug', name: 'designer', component: () => import('./views/DesignerView.vue') },

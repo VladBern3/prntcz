@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRNT.CZ — Vytvoř vlastní triko online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,900&family=Arimo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-band: #f0eef0;
+      --bg-card: #f8f7f8;
+      --bg-pill: #f0eff0;
+      --bg-track: #f5f4f4;
+
+      --line-pill: #d7d5d7;
+      --line-input: #dddddd;
+      --line-dashed: #aaaaaa;
+
+      --ink-body: #080808;
+      --ink-strong: #111111;
+      --ink-black: #000000;
+      --ink-muted: #555555;
+      --ink-note: #777777;
+      --ink-more: #888888;
+      --ink-follow: #999999;
+      --ink-wordmark: #171717;
+
+      --accent-coral: #ff573d;
+      --accent-ring: #f26a52;
+      --accent-close: #e4432e;
+      --accent-social: #d9432d;
+
+      --swatch-white: #ffffff;
+      --swatch-black: #000000;
+      --swatch-navy: #164870;
+      --swatch-red: #df4b43;
+
+      --shadow-btn: 0 4px 15px rgba(17, 17, 17, 0.13);
+      --shadow-btn-hover: 0 8px 22px rgba(17, 17, 17, 0.2);
+      --shadow-card: 0 5px 20px rgba(17, 17, 17, 0.13);
+      --shadow-editor: 0 10px 20px rgba(17, 17, 17, 0.13);
+
+      --col-width: 1082px;
+      --font-sans: 'Arimo', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-wordmark: 'Archivo', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-page);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--ink-body);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--col-width);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ---------- HEADER ---------- */
+    .site-header {
+      width: 100%;
+      padding-top: 16px;
+    }
+
+    .header-inner {
+      height: 53px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .wordmark-link {
+      display: inline-flex;
+      align-items: flex-end;
+      width: 145px;
+      flex-shrink: 0;
+    }
+
+    .wordmark-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .nav-pill {
+      background: var(--bg-pill);
+      width: 596px;
+      max-width: 100%;
+      border-radius: 25px;
+      padding: 0 17px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 25px;
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 14px;
+      line-height: 21px;
+      font-weight: 400;
+      color: var(--ink-body);
+      padding: 11px 0;
+      white-space: nowrap;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 9px;
+      width: 100%;
+      height: 1px;
+      background: var(--ink-body);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 180ms ease;
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-body);
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: background 150ms ease;
+    }
+
+    .lang-switch:hover {
+      background: var(--bg-pill);
+    }
+
+    .lang-switch strong {
+      font-weight: 700;
+    }
+
+    .header-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-body);
+      white-space: nowrap;
+    }
+
+    .header-link svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .cart-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-coral);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* ---------- CORAL PILL BUTTON ---------- */
+    .btn-coral {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent-coral);
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 21px;
+      font-weight: 400;
+      padding: 15px 28px;
+      min-height: 50px;
+      border-radius: 30px;
+      box-shadow: var(--shadow-btn);
+      transition: box-shadow 160ms ease, transform 120ms ease, background 150ms ease;
+    }
+
+    .btn-coral .arrow {
+      display: inline-block;
+      transition: transform 160ms ease;
+    }
+
+    .btn-coral:hover {
+      box-shadow: var(--shadow-btn-hover);
+    }
+
+    .btn-coral:hover .arrow {
+      transform: translateX(3px);
+    }
+
+    .btn-coral:active {
+      transform: scale(0.98);
+    }
+
+    .btn-coral.full-width {
+      width: 100%;
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      padding-top: 47px;
+      text-align: center;
+    }
+
+    .hero-headline-wrap {
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .hero-headline {
+      font-size: 58px;
+      line-height: 64px;
+      font-weight: 700;
+      letter-spacing: -1.2px;
+      color: var(--ink-body);
+      animation: heroUncover 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-lead {
+      margin-top: 22px;
+      font-size: 18px;
+      line-height: 27px;
+      font-weight: 400;
+      color: var(--ink-body);
+      animation: heroFadeUp 400ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+    }
+
+    .hero-cta-wrap {
+      margin-top: 22px;
+      animation: heroFadeUp 400ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+    }
+
+    .hero-cutout-wrap {
+      margin: 60px auto 0;
+      width: 600px;
+      max-width: 100%;
+      height: 510px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: heroShirtSettle 900ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+    }
+
+    .hero-cutout {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    @keyframes heroUncover {
+      from {
+        transform: translateY(105%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes heroFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes heroShirtSettle {
+      from {
+        opacity: 0;
+        transform: scale(1.03) translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* ---------- SECTION HEADINGS ---------- */
+    .section-heading {
+      font-size: 40px;
+      line-height: 42px;
+      font-weight: 600;
+      letter-spacing: -1.2px;
+      color: var(--ink-body);
+    }
+
+    .section-heading .muted-line {
+      display: block;
+      color: var(--ink-muted);
+    }
+
+    /* ---------- HOW IT WORKS ---------- */
+    .how-it-works {
+      margin-top: 78px;
+    }
+
+    .steps-grid {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 60px;
+    }
+
+    .step-item {
+      transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .js-ready .step-item.reveal-pending {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .icon-tile {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-strong);
+    }
+
+    .icon-tile svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .step-title {
+      margin-top: 16px;
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--ink-body);
+    }
+
+    .step-text {
+      margin-top: 10px;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    /* ---------- PRODUCT BAND ---------- */
+    .product-band {
+      margin-top: 70px;
+      width: 100%;
+      background: var(--bg-band);
+      padding: 65px 40px;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border-radius: 15px;
+      padding: 35px;
+      box-shadow: var(--shadow-card);
+      transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .js-ready .product-card.reveal-pending {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .product-top {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .product-title {
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 600;
+      letter-spacing: -1.2px;
+      color: var(--ink-body);
+    }
+
+    .product-price {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-note);
+    }
+
+    .product-specs {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      font-size: 11px;
+      line-height: 16px;
+      color: var(--ink-muted);
+    }
+
+    .product-preview {
+      width: 310px;
+      height: 310px;
+      background: #ffffff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .product-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .swatch-row {
+      margin-top: 30px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .swatch-active-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .swatch-active-ring {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-coral);
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swatch-dot-active {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--swatch-white);
+      border: 1px solid #e2e0e2;
+    }
+
+    .swatch-name {
+      font-size: 12px;
+      line-height: 20px;
+      color: var(--ink-body);
+      min-width: 115px;
+    }
+
+    .swatch-track {
+      background: var(--bg-track);
+      border-radius: 20px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+
+    .swatch-btn:hover,
+    .swatch-btn.is-selected {
+      border-color: var(--accent-coral);
+    }
+
+    .swatch-fill {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .size-label {
+      margin-top: 22px;
+      font-size: 12px;
+      line-height: 20px;
+      color: var(--ink-body);
+    }
+
+    .size-track {
+      margin-top: 8px;
+      background: var(--bg-track);
+      border-radius: 30px;
+      padding: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .size-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-body);
+      border: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease, transform 200ms ease;
+    }
+
+    .size-btn:hover:not(.is-selected) {
+      border-color: var(--accent-coral);
+    }
+
+    .size-btn.is-selected {
+      background: var(--accent-coral);
+      color: #ffffff;
+      border-color: var(--accent-ring);
+      font-weight: 600;
+    }
+
+    .size-btn.pop-in {
+      animation: sizePop 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes sizePop {
+      from {
+        transform: scale(0.8);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+
+    .product-cta {
+      margin-top: 28px;
+    }
+
+    .print-areas-grid {
+      margin-top: 45px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .area-card {
+      background: var(--bg-card);
+      border-radius: 15px;
+      padding: 35px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .area-title {
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--ink-body);
+    }
+
+    .area-size {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-note);
+    }
+
+    .area-crop {
+      margin-top: 25px;
+      height: 355px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .area-crop img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      clip-path: inset(0 0 0 0);
+    }
+
+    .js-ready .area-card.reveal-pending .area-crop img {
+      clip-path: inset(0 0 100% 0);
+    }
+
+    .area-methods {
+      margin-top: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .method-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      line-height: 21px;
+    }
+
+    .method-name {
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+
+    .method-price {
+      color: var(--ink-note);
+    }
+
+    .band-footnote {
+      margin-top: 28px;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--ink-note);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* ---------- DESIGNER SECTION ---------- */
+    .designer-section {
+      margin-top: 75px;
+    }
+
+    .designer-lede {
+      font-size: 28px;
+      line-height: 34px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: var(--ink-body);
+    }
+
+    .designer-heading-wrap {
+      margin-top: 45px;
+    }
+
+    .designer-split {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: 554px 1fr;
+      gap: 70px;
+      align-items: start;
+    }
+
+    .editor-frame {
+      position: relative;
+      width: 554px;
+      max-width: 100%;
+      height: 650px;
+      background: #ffffff;
+      border: 2px solid var(--ink-strong);
+      border-radius: 13px;
+      box-shadow: var(--shadow-editor);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 500ms ease, box-shadow 500ms ease;
+    }
+
+    .js-ready .editor-frame.reveal-pending {
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .editor-close {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 30px;
+      height: 30px;
+      background: var(--accent-close);
+      color: #ffffff;
+      border-radius: 4px;
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .editor-toolbar {
+      height: 52px;
+      padding: 0 14px;
+      border-bottom: 1px solid #eceaec;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .editor-tools-left,
+    .editor-tools-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tool-grid-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--ink-strong);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tool-tab {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: color 150ms ease, background 150ms ease;
+    }
+
+    .tool-tab.is-active {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+
+    .tool-tab:hover {
+      background: var(--bg-pill);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line-pill);
+      border-radius: 30px;
+      padding: 3px 10px;
+      font-size: 11px;
+      line-height: 16px;
+      color: var(--ink-strong);
+    }
+
+    .zoom-btn {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 3px;
+    }
+
+    .tool-saved {
+      border: 1px solid var(--line-pill);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-strong);
+    }
+
+    .editor-canvas {
+      flex: 1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .editor-shirt {
+      height: 320px;
+      width: auto;
+      object-fit: contain;
+      transition: transform 200ms ease;
+    }
+
+    .editor-bottom-bar {
+      height: 53px;
+      background: var(--ink-black);
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 0 0 11px 11px;
+      transition: background 150ms ease;
+    }
+
+    .editor-bottom-bar:hover {
+      background: #222222;
+    }
+
+    .designer-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .designer-step {
+      max-width: 310px;
+    }
+
+    .designer-step.is-active .step-title {
+      color: var(--accent-coral);
+    }
+
+    /* ---------- BENEFITS ---------- */
+    .benefits-section {
+      margin-top: 95px;
+    }
+
+    .benefits-grid {
+      margin-top: 45px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 60px;
+    }
+
+    .benefit-text {
+      margin-top: 10px;
+      font-size: 18px;
+      line-height: 27px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    /* ---------- FAQ ---------- */
+    .faq-section {
+      margin-top: 115px;
+    }
+
+    .faq-list {
+      margin-top: 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border-radius: 15px;
+      transition: background 150ms ease;
+    }
+
+    .faq-item:hover {
+      background: var(--bg-band);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      min-height: 68px;
+      padding: 22px 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      font-size: 14px;
+      line-height: 21px;
+      font-weight: 400;
+      color: var(--ink-strong);
+    }
+
+    .faq-plus {
+      font-size: 20px;
+      line-height: 1;
+      color: var(--ink-note);
+      flex-shrink: 0;
+      transition: transform 200ms ease;
+    }
+
+    .faq-item.is-open .faq-plus {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 25px 22px;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-muted);
+    }
+
+    .faq-item.is-open .faq-answer {
+      display: block;
+    }
+
+    .faq-more-wrap {
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .faq-more {
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-more);
+      text-decoration: underline;
+    }
+
+    /* ---------- NEWSLETTER ---------- */
+    .newsletter-section {
+      margin-top: 150px;
+      margin-bottom: 120px;
+      text-align: center;
+    }
+
+    .newsletter-sub {
+      margin-top: 15px;
+      font-size: 18px;
+      line-height: 27px;
+      color: var(--ink-body);
+    }
+
+    .newsletter-form {
+      margin: 30px auto 0;
+      width: 600px;
+      max-width: 100%;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .newsletter-input {
+      flex: 1;
+      background: var(--bg-pill);
+      border: 1px solid var(--line-input);
+      border-radius: 25px;
+      padding: 16px 24px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-body);
+      outline: none;
+    }
+
+    .newsletter-input:focus {
+      border-color: var(--ink-strong);
+    }
+
+    .newsletter-submit {
+      padding: 16px 30px;
+    }
+
+    .newsletter-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      min-height: 20px;
+    }
+
+    /* ---------- GIANT FOOTER WORDMARK ---------- */
+    .footer-wordmark-section {
+      margin-bottom: 120px;
+      overflow: hidden;
+    }
+
+    .footer-wordmark-wrap {
+      width: 100%;
+      will-change: clip-path;
+    }
+
+    .footer-wordmark-svg {
+      width: 100%;
+      height: 305px;
+      display: block;
+    }
+
+    /* ---------- FOOTER ---------- */
+    .site-footer {
+      padding-bottom: 60px;
+    }
+
+    .footer-grid {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .footer-panel {
+      background: var(--bg-card);
+      border-radius: 15px;
+      padding: 32px;
+      min-height: 180px;
+    }
+
+    .footer-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 700;
+      color: var(--ink-body);
+    }
+
+    .footer-panel-title svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .footer-panel-body {
+      margin-top: 22px;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-note);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-follow-label {
+      color: var(--ink-follow);
+      margin-bottom: 6px;
+    }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .social-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-social);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .social-badge svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .footer-email {
+      text-decoration: underline;
+      color: var(--ink-note);
+    }
+
+    .footer-bottom-panel {
+      margin-top: 35px;
+      background: var(--bg-card);
+      border-radius: 15px;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 14px;
+      line-height: 21px;
+      color: var(--ink-note);
+    }
+
+    .footer-bottom-panel a {
+      text-decoration: underline;
+    }
+
+    /* ---------- CHAT BUBBLE & PRNTER WIDGET ---------- */
+    .chat-bubble {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: var(--accent-coral);
+      box-shadow: var(--shadow-btn);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .chat-bubble svg {
+      width: 30px;
+      height: 30px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .chat-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ink-black);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chat-panel {
+      position: fixed;
+      right: 16px;
+      bottom: 92px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: #ffffff;
+      border: 2px solid var(--ink-strong);
+      border-radius: 15px;
+      box-shadow: var(--shadow-editor);
+      z-index: 101;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-panel.is-open {
+      display: flex;
+    }
+
+    .chat-header {
+      background: var(--ink-strong);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .chat-messages {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 240px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 19px;
+    }
+
+    .chat-msg {
+      background: var(--bg-card);
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--ink-body);
+    }
+
+    .chat-msg.is-user {
+      background: var(--accent-coral);
+      color: #ffffff;
+      align-self: flex-end;
+    }
+
+    .chat-quick {
+      padding: 0 14px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chat-quick-btn {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: var(--bg-pill);
+      color: var(--ink-strong);
+    }
+
+    .chat-quick-btn:hover {
+      background: var(--bg-band);
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 1120px) {
+      .container {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      .nav-pill {
+        width: auto;
+        flex: 1;
+        max-width: 520px;
+        gap: 18px;
+      }
+
+      .designer-split {
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+      }
+
+      .editor-frame {
+        width: 100%;
+      }
+
+      .footer-wordmark-svg {
+        height: auto;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .header-inner {
+        flex-wrap: wrap;
+        height: auto;
+        row-gap: 10px;
+      }
+
+      .wordmark-link {
+        width: 100px;
+      }
+
+      .nav-pill {
+        display: none;
+      }
+
+      .header-actions {
+        gap: 14px;
+      }
+
+      .header-link,
+      .lang-switch {
+        font-size: 12px;
+      }
+
+      .hero-headline {
+        font-size: 40px;
+        line-height: 44px;
+      }
+
+      .hero-cutout-wrap {
+        height: auto;
+        max-height: 430px;
+      }
+
+      .section-heading {
+        font-size: 30px;
+        line-height: 34px;
+      }
+
+      .designer-lede {
+        font-size: 23px;
+        line-height: 29px;
+      }
+
+      .steps-grid,
+      .benefits-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .product-band {
+        padding: 45px 20px;
+      }
+
+      .product-top {
+        grid-template-columns: 1fr;
+      }
+
+      .product-preview {
+        width: 100%;
+        height: 250px;
+      }
+
+      .print-areas-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .area-crop {
+        height: 280px;
+      }
+
+      .designer-split {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      .editor-frame {
+        height: 480px;
+      }
+
+      .editor-shirt {
+        height: 240px;
+      }
+
+      .faq-trigger {
+        padding: 18px;
+      }
+
+      .newsletter-form {
+        flex-direction: column;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-bottom-panel {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 120ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .js-ready .step-item.reveal-pending,
+      .js-ready .product-card.reveal-pending,
+      .js-ready .area-card.reveal-pending .area-crop img,
+      .js-ready .editor-frame.reveal-pending {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+        border-color: var(--ink-strong) !important;
+        box-shadow: var(--shadow-editor) !important;
+      }
+    }
+
+    /* ---------- ORANGE PASS (feedback: more orange, top gradient) ---------- */
+    :root {
+      --bg-band: #ffede5;
+      --bg-card: #fff6f2;
+      --accent-soft: #ffe1d6;
+    }
+    body {
+      background: linear-gradient(180deg, #ff6a3d 0px, #ff9a6b 220px, #ffd9c7 520px, #ffffff 820px) no-repeat;
+    }
+    .nav-pill { background: rgba(255, 255, 255, 0.72); }
+    .section-heading .muted-line { color: var(--accent-coral); }
+    .icon-tile { background: var(--accent-soft); color: var(--accent-coral); }
+    .designer-step.is-active .icon-tile { background: var(--accent-coral); color: #fff; }
+    .product-price { color: var(--accent-coral); }
+    .faq-plus { color: var(--accent-coral); }
+    .editor-bottom-bar { background: var(--accent-coral); }
+    .editor-bottom-bar:hover { background: var(--accent-close); }
+    .footer-bottom-panel { background: var(--accent-coral); color: #fff; }
+    .footer-wordmark-svg text { fill: var(--accent-coral); }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="wordmark-link" aria-label="PRNT.CZ domů">
+        <svg class="wordmark-svg" viewBox="0 0 180 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PRNT.CZ">
+          <text x="0" y="38" fill="#080808" font-family="'Archivo', sans-serif" font-weight="900" font-style="italic" font-size="44" letter-spacing="-2">PRNT</text>
+          <text x="136" y="45" fill="#080808" font-family="'Archivo', sans-serif" font-weight="900" font-style="italic" font-size="14" transform="rotate(-8 136 45)">CZ</text>
+        </svg>
+      </a>
+
+      <nav class="nav-pill" aria-label="Hlavní navigace">
+        <a href="#katalog" class="nav-link">Katalog</a>
+        <a href="#studio" class="nav-link">Moje studio</a>
+        <a href="#kontakt" class="nav-link">Kontakt</a>
+        <a href="#faq" class="nav-link">Moje data</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="lang-switch" id="langSwitch" aria-label="Přepnout jazyk CS / EN">
+          <strong id="langActive">CS</strong><span>/</span><span id="langInactive">EN</span>
+        </button>
+
+        <a href="#studio" class="header-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/>
+          </svg>
+          <span>Přihlásit</span>
+        </a>
+
+        <a href="#katalog" class="header-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8h12l-1 12H7L6 8z"/>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+          </svg>
+          <span>Košík</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-headline-wrap">
+          <h1 class="hero-headline">Vytvoř vlastní triko</h1>
+        </div>
+        <p class="hero-lead">
+          Nahraj nebo vlož svůj logotype a vytvoř profesionální design na trička.<br>
+          Vše online, bez nutnosti instalovat další software.
+        </p>
+        <div class="hero-cta-wrap">
+          <a href="#katalog" class="btn-coral">
+            <span>Vytvořit ve formuláři</span>
+            <span class="arrow" aria-hidden="true">›</span>
+          </a>
+        </div>
+        <div class="hero-cutout-wrap">
+          <img
+            src="01-home-assets/0.webp?v=2"
+            data-img="0"
+            alt="Bílé klasické tričko s černým potiskem PRNT MY LOGO na hrudi, studiový výřez"
+            class="hero-cutout"
+            width="600"
+            height="510"
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works">
+      <div class="container">
+        <h2 class="section-heading">
+          Jak to funguje?
+          <span class="muted-line">Vytvoření vlastního designu je jednoduché.</span>
+        </h2>
+
+        <div class="steps-grid">
+          <article class="step-item" data-reveal-step="0">
+            <div class="icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4"/>
+                <polyline points="7 9 12 4 17 9"/>
+                <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+              </svg>
+            </div>
+            <h3 class="step-title">1. Nahraj logotype</h3>
+            <p class="step-text">Nahraj nebo vlož svůj logotype do online editoru.</p>
+          </article>
+
+          <article class="step-item" data-reveal-step="1">
+            <div class="icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 4l7 16 2.5-6.5L21 11 5 4z"/>
+                <line x1="15" y1="15" x2="20" y2="20"/>
+              </svg>
+            </div>
+            <h3 class="step-title">2. Vytvoř design</h3>
+            <p class="step-text">Vytvoř profesionální design na tričko online.</p>
+          </article>
+
+          <article class="step-item" data-reveal-step="2">
+            <div class="icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 4h8l4 4-3 3-2-2v11H9V9l-2 2-3-3 4-4z"/>
+              </svg>
+            </div>
+            <h3 class="step-title">3. Odeslaš objednávku</h3>
+            <p class="step-text">
+              Po odeslání objednávky ji nejprve prověříme.<br>
+              Poté obdržíš potvrzení a provedeš platbu.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCT BAND -->
+    <section class="product-band" id="katalog">
+      <div class="container">
+        <article class="product-card" data-reveal-card>
+          <div class="product-top">
+            <div>
+              <h2 class="product-title">Klasické tričko</h2>
+              <p class="product-price">Od 299 Kč s DPH</p>
+              <div class="product-specs">
+                <span>Bavlna 100%</span>
+                <span>180–200 g/m²</span>
+                <span>Unisex</span>
+              </div>
+
+              <div class="swatch-row">
+                <div class="swatch-active-wrap">
+                  <span class="swatch-active-ring">
+                    <span class="swatch-dot-active" id="activeSwatchDot"></span>
+                  </span>
+                  <span class="swatch-name" id="activeSwatchName">Bílá</span>
+                </div>
+
+                <div class="swatch-track" role="radiogroup" aria-label="Barva trička">
+                  <button type="button" class="swatch-btn is-selected" data-color="#ffffff" data-name="Bílá" aria-label="Bílá">
+                    <span class="swatch-fill" style="background:#ffffff; border:1px solid #d7d5d7;"></span>
+                  </button>
+                  <button type="button" class="swatch-btn" data-color="#000000" data-name="Černá" aria-label="Černá">
+                    <span class="swatch-fill" style="background:#000000;"></span>
+                  </button>
+                  <button type="button" class="swatch-btn" data-color="#164870" data-name="Námořnická modrá" aria-label="Námořnická modrá">
+                    <span class="swatch-fill" style="background:#164870;"></span>
+                  </button>
+                  <button type="button" class="swatch-btn" data-color="#df4b43" data-name="Červená" aria-label="Červená">
+                    <span class="swatch-fill" style="background:#df4b43;"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="size-label">Velikost</div>
+              <div class="size-track" role="radiogroup" aria-label="Velikost trička">
+                <button type="button" class="size-btn" data-size="S">S</button>
+                <button type="button" class="size-btn is-selected" data-size="M" id="sizeM">M</button>
+                <button type="button" class="size-btn" data-size="L">L</button>
+                <button type="button" class="size-btn" data-size="XL">XL</button>
+                <button type="button" class="size-btn" data-size="XXL">XXL</button>
+              </div>
+
+              <div class="product-cta">
+                <a href="#studio" class="btn-coral full-width">
+                  <span>Navrhnout</span>
+                  <span class="arrow" aria-hidden="true">›</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="product-preview">
+              <img
+                src="01-home-assets/1.webp?v=2"
+                data-img="1"
+                alt="Klasické tričko bílé s potiskem PRNT MY LOGO"
+                width="310"
+                height="310"
+              >
+            </div>
+          </div>
+        </article>
+
+        <div class="print-areas-grid">
+          <article class="area-card" data-reveal-area="0">
+            <h3 class="area-title">Přední strana</h3>
+            <p class="area-size">300×400 mm · Levá hruď 100×100 mm</p>
+            <div class="area-crop">
+              <img
+                src="01-home-assets/2.webp?v=2"
+                data-img="2"
+                alt="Přední strana bílého trička s vyznačenou oblastí tisku"
+                width="480"
+                height="355"
+              >
+            </div>
+            <div class="area-methods">
+              <div class="method-row">
+                <span class="method-name">Tisk (přední / levá hruď)</span>
+                <span class="method-price">120 Kč / 60 Kč</span>
+              </div>
+              <div class="method-row">
+                <span class="method-name">Vyšívání (přední / levá hruď)</span>
+                <span class="method-price">180 Kč / 90 Kč</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="area-card" data-reveal-area="1">
+            <h3 class="area-title">Zadní strana</h3>
+            <p class="area-size">300×400 mm</p>
+            <div class="area-crop">
+              <img
+                src="01-home-assets/3.webp?v=2"
+                data-img="3"
+                alt="Zadní strana bílého trička s vyznačenou oblastí tisku"
+                width="480"
+                height="355"
+              >
+            </div>
+            <div class="area-methods">
+              <div class="method-row">
+                <span class="method-name">Tisk</span>
+                <span class="method-price">120 Kč</span>
+              </div>
+              <div class="method-row">
+                <span class="method-name">Vyšívání</span>
+                <span class="method-price">180 Kč</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="band-footnote">
+          <span>Příprava výšivky: 490 Kč jednorázově za každou vyšívanou oblast. Ceny vč. DPH, doprava zvlášť (Osobní odběr / Zásilkovna).</span>
+          <span>Množstevní slevy: 10+ ks 5 % · 25+ ks 10 % · 50+ ks 15 % · 100+ ks 20 %</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DESIGNER -->
+    <section class="designer-section" id="studio">
+      <div class="container">
+        <p class="designer-lede">
+          Stáhni si na sebe<br>
+          Vytvoř profesionální design na trička online.
+        </p>
+
+        <div class="designer-heading-wrap">
+          <h2 class="section-heading">
+            Jak funguje prnt.cz?
+            <span class="muted-line">Vytvoření profesionálního designu na trička online.</span>
+          </h2>
+        </div>
+
+        <div class="designer-split">
+          <div class="editor-frame" id="editorFrame">
+            <button type="button" class="editor-close" aria-label="Zavřít náhled editoru">×</button>
+
+            <div class="editor-toolbar">
+              <div class="editor-tools-left">
+                <span class="tool-grid-btn" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <circle cx="8" cy="7" r="1.5"/><circle cx="16" cy="7" r="1.5"/>
+                    <circle cx="8" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/>
+                    <circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/>
+                  </svg>
+                </span>
+                <button type="button" class="tool-tab is-active" data-tab="Návrh">Návrh</button>
+                <button type="button" class="tool-tab" data-tab="Vrstvy">Vrstvy</button>
+                <button type="button" class="tool-tab" data-tab="Šablony">Šablony</button>
+              </div>
+
+              <div class="editor-tools-right">
+                <div class="zoom-group">
+                  <button type="button" class="zoom-btn" id="zoomOut" aria-label="Oddálit">−</button>
+                  <span id="zoomVal">100 %</span>
+                  <button type="button" class="zoom-btn" id="zoomIn" aria-label="Přiblížit">+</button>
+                </div>
+                <span class="tool-saved">Staženo</span>
+              </div>
+            </div>
+
+            <div class="editor-canvas">
+              <img
+                src="01-home-assets/4.webp?v=2"
+                data-img="4"
+                alt="Černé klasické tričko v online editoru s náhledem loga na levé hrudi"
+                class="editor-shirt"
+                id="editorShirt"
+                width="300"
+                height="340"
+              >
+            </div>
+
+            <a href="#katalog" class="editor-bottom-bar">
+              <span>Pokračovat</span>
+              <span aria-hidden="true">›</span>
+            </a>
+          </div>
+
+          <div class="designer-steps">
+            <article class="designer-step is-active">
+              <div class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4"/>
+                  <polyline points="7 9 12 4 17 9"/>
+                  <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+                </svg>
+              </div>
+              <h3 class="step-title">1. Nahraj logotype</h3>
+              <p class="step-text">Nahraj vlastní logotype nebo zkopíruj a vlož logotype ze svého počítače do online editoru.</p>
+            </article>
+
+            <article class="designer-step">
+              <div class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 4l7 16 2.5-6.5L21 11 5 4z"/>
+                </svg>
+              </div>
+              <h3 class="step-title">2. Umísti logotype</h3>
+              <p class="step-text">Posun logotype na požadované místo a přizpůsob velikost.</p>
+            </article>
+
+            <article class="designer-step">
+              <div class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 4h8l4 4-3 3-2-2v11H9V9l-2 2-3-3 4-4z"/>
+                </svg>
+              </div>
+              <h3 class="step-title">3. Vyber barvu a velikost</h3>
+              <p class="step-text">Vyber barvu a velikost trička. Vytvoř další barevné verze a přizpůsob množství.</p>
+            </article>
+
+            <article class="designer-step">
+              <div class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="13" height="10" rx="1"/>
+                  <path d="M15 10h4l3 3v4h-7v-7z"/>
+                  <circle cx="6.5" cy="18.5" r="1.5"/>
+                  <circle cx="18.5" cy="18.5" r="1.5"/>
+                </svg>
+              </div>
+              <h3 class="step-title">4. Odeslaš objednávku</h3>
+              <p class="step-text">Odesláni objednávku. Cena se automaticky přepočítá a je zobrazena ve formuláři.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENEFITS -->
+    <section class="benefits-section">
+      <div class="container">
+        <h2 class="section-heading">
+          Proč designovat u nás?
+          <span class="muted-line">Designuj online. Pošleš objednávku.</span>
+        </h2>
+
+        <div class="benefits-grid">
+          <article>
+            <div class="icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="9" r="6"/>
+                <polyline points="9.5 9 11.2 10.7 14.5 7.4"/>
+                <path d="M8.5 14.5L7 21l5-2.5L17 21l-1.5-6.5"/>
+              </svg>
+            </div>
+            <h3 class="step-title">Odborníci na tisk</h3>
+            <p class="benefit-text">Jsme profesionálové na tisk a personalizaci produktů.</p>
+          </article>
+
+          <article>
+            <div class="icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="13" height="10" rx="1"/>
+                <path d="M15 10h4l3 3v4h-7v-7z"/>
+                <circle cx="6.5" cy="18.5" r="1.5"/>
+                <circle cx="18.5" cy="18.5" r="1.5"/>
+              </svg>
+            </div>
+            <h3 class="step-title">Doručení do 3–5 dnů</h3>
+            <p class="benefit-text">Osobní odběr nebo Doručení do 3–5 dnů po potvrzení objednávky.</p>
+          </article>
+
+          <article>
+            <div class="icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="4"/>
+                <line x1="5.6" y1="5.6" x2="9.2" y2="9.2"/>
+                <line x1="14.8" y1="14.8" x2="18.4" y2="18.4"/>
+                <line x1="18.4" y1="5.6" x2="14.8" y2="9.2"/>
+                <line x1="9.2" y1="14.8" x2="5.6" y2="18.4"/>
+              </svg>
+            </div>
+            <h3 class="step-title">Rychlá podpora</h3>
+            <p class="benefit-text">Rychlá podpora a poradíme s designováním.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <h2 class="section-heading">
+          Časté dotazy
+          <span class="muted-line">Nenašel jsi odpověď? Ozvi se nám.</span>
+        </h2>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Kde a jak mohu designovat?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">Přímo v našem online editoru na PRNT.CZ — stačí vybrat tričko, kliknout na „Navrhnout“ a nahrát své logo.</div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Jak funguje proces designování?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">Vybereš barvu, umístíš logo na přední stranu, záda nebo levou hruď, zvolíš tisk nebo výšivku a počty kusů podle velikostí. Po odeslání objednávku zkontrolujeme a potvrdíme.</div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Může být logo vyšívané nebo potisknuté?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">Ano, na každou oblast nabízíme potisk i výšivku. Tisk na hruď stojí 60 Kč (přední/zadní 120 Kč), výšivka na hruď 90 Kč (přední/zadní 180 Kč) + 490 Kč jednorázová příprava výšivky za oblast.</div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Jaké formáty souborů jsou podporovány pro logo?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">Podporujeme vektorové soubory SVG, PDF, AI i rastrové PNG s průhledným pozadím ve vysokém rozlišení.</div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Mohu po odeslání objednávky design upravit?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">Ano, každou objednávku nejprve ručně prověřujeme a teprve po vzájemném potvrzení jde do výroby.</div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Kdo může designovat?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">Kdokoliv — firmy, sportovní týmy, akce i jednotlivci od jednoho kusu. Od 10 kusů navíc získáš množstevní slevu 5 až 20 %.</div>
+          </div>
+        </div>
+
+        <div class="faq-more-wrap">
+          <a href="#kontakt" class="faq-more">Zobrazit více</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="newsletter-section">
+      <div class="container">
+        <h2 class="section-heading">Odebírejte novinky</h2>
+        <p class="newsletter-sub">Získejte nejnovější informace, tipy a triky k designu.</p>
+
+        <form class="newsletter-form" id="newsletterForm" novalidate>
+          <input
+            type="email"
+            class="newsletter-input"
+            id="newsletterEmail"
+            placeholder="Emailová adresa"
+            aria-label="Emailová adresa"
+            required
+          >
+          <button type="submit" class="btn-coral newsletter-submit">Odeslat</button>
+        </form>
+        <p class="newsletter-msg" id="newsletterMsg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- GIANT FOOTER WORDMARK -->
+    <section class="footer-wordmark-section" aria-hidden="true">
+      <div class="container">
+        <div class="footer-wordmark-wrap" id="footerWordmark">
+          <svg class="footer-wordmark-svg" viewBox="0 0 1082 305" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="0" y="265" fill="#171717" font-family="'Archivo', sans-serif" font-weight="900" font-style="italic" font-size="330" letter-spacing="-14">PRNT</text>
+            <text x="895" y="295" fill="#171717" font-family="'Archivo', sans-serif" font-weight="900" font-style="italic" font-size="88" transform="rotate(-8 895 295)">CZ</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" id="kontakt">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-panel">
+          <h3 class="footer-panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/>
+              <circle cx="12" cy="11" r="2.2"/>
+            </svg>
+            <span>Kontakt</span>
+          </h3>
+          <div class="footer-panel-body">
+            <span>Prodotisk s.r.o.</span>
+            <span>Radnická 102/6</span>
+            <span>537 01 Pardubice</span>
+          </div>
+        </div>
+
+        <div class="footer-panel">
+          <h3 class="footer-panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1.1-4.8A8 8 0 1 1 21 12z"/>
+            </svg>
+            <span>Sociální sítě</span>
+          </h3>
+          <div class="footer-panel-body">
+            <span class="footer-follow-label">Sleduj nás</span>
+            <div class="social-row">
+              <a href="#kontakt" class="social-badge" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="5"/>
+                  <circle cx="12" cy="12" r="4"/>
+                  <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor"/>
+                </svg>
+              </a>
+              <a href="#kontakt" class="social-badge" aria-label="Facebook">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 3h-3a4 4 0 0 0-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h2V3z"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-panel">
+          <h3 class="footer-panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <polyline points="3 7 12 13 21 7"/>
+            </svg>
+            <span>Kontaktujte nás</span>
+          </h3>
+          <div class="footer-panel-body">
+            <a href="/cdn-cgi/l/email-protection#b3daddd5dcf3c3c1ddc79dd0c9" class="footer-email"><span class="__cf_email__" data-cfemail="452c2b232a0535372b316b263f">[email&#160;protected]</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom-panel">
+        <span>© 2024 Prodotisk s.r.o.</span>
+        <span>prnt.cz</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AI ASSISTANT "prnter" CHAT BUBBLE & PANEL -->
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="AI asistent prnter">
+    <div class="chat-header">
+      <span>prnter — AI asistent</span>
+      <button type="button" id="chatClose" aria-label="Zavřít chat" style="color:#fff;font-size:18px;">×</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg">Ahoj! Jsem <strong>prnter</strong>. Poradím s tričky, tiskem, výšivkou, dopravou i přesnou kalkulací ceny.</div>
+    </div>
+    <div class="chat-quick">
+      <button type="button" class="chat-quick-btn" data-q="quote">Spočítat 25 ks s potiskem</button>
+      <button type="button" class="chat-quick-btn" data-q="embroidery">Cena výšivky</button>
+      <button type="button" class="chat-quick-btn" data-q="delivery">Doprava a platba</button>
+    </div>
+  </div>
+
+  <button type="button" class="chat-bubble" id="chatToggle" aria-label="Otevřít AI asistenta prnter">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.1.9 4 2.4 5.5L3 21l4.4-1.4c1.4.5 3 .8 4.6.8 5.5 0 10-3.8 10-8.9S17.5 3 12 3zm-4 9.5a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm4 0a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm4 0a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/>
+    </svg>
+    <span class="chat-badge">5</span>
+  </button>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+    (function () {
+      try {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reducedMotion) {
+          document.documentElement.classList.add('js-ready');
+        }
+
+        // Language switch CS / EN
+        const langSwitch = document.getElementById('langSwitch');
+        const langActive = document.getElementById('langActive');
+        const langInactive = document.getElementById('langInactive');
+        if (langSwitch) {
+          langSwitch.addEventListener('click', function () {
+            const isCS = langActive.textContent === 'CS';
+            langActive.textContent = isCS ? 'EN' : 'CS';
+            langInactive.textContent = isCS ? 'CS' : 'EN';
+            document.documentElement.lang = isCS ? 'en' : 'cs';
+          });
+        }
+
+        // Swatches
+        const swatchBtns = document.querySelectorAll('.swatch-btn');
+        const activeSwatchDot = document.getElementById('activeSwatchDot');
+        const activeSwatchName = document.getElementById('activeSwatchName');
+        swatchBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            swatchBtns.forEach(function (b) { b.classList.remove('is-selected'); });
+            btn.classList.add('is-selected');
+            const color = btn.getAttribute('data-color');
+            const name = btn.getAttribute('data-name');
+            if (activeSwatchDot) activeSwatchDot.style.background = color;
+            if (activeSwatchName) activeSwatchName.textContent = name;
+          });
+        });
+
+        // Sizes
+        const sizeBtns = document.querySelectorAll('.size-btn');
+        sizeBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            sizeBtns.forEach(function (b) { b.classList.remove('is-selected'); });
+            btn.classList.add('is-selected');
+          });
+        });
+
+        // Editor tabs & zoom
+        const toolTabs = document.querySelectorAll('.tool-tab');
+        toolTabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            toolTabs.forEach(function (t) { t.classList.remove('is-active'); });
+            tab.classList.add('is-active');
+          });
+        });
+
+        let zoom = 100;
+        const zoomVal = document.getElementById('zoomVal');
+        const editorShirt = document.getElementById('editorShirt');
+        const updateZoom = function (delta) {
+          zoom = Math.max(70, Math.min(130, zoom + delta));
+          if (zoomVal) zoomVal.textContent = zoom + ' %';
+          if (editorShirt) editorShirt.style.transform = 'scale(' + (zoom / 100) + ')';
+        };
+        const zoomIn = document.getElementById('zoomIn');
+        const zoomOut = document.getElementById('zoomOut');
+        if (zoomIn) zoomIn.addEventListener('click', function () { updateZoom(10); });
+        if (zoomOut) zoomOut.addEventListener('click', function () { updateZoom(-10); });
+
+        // FAQ accordion
+        const faqItems = document.querySelectorAll('.faq-item');
+        faqItems.forEach(function (item) {
+          const trigger = item.querySelector('.faq-trigger');
+          if (!trigger) return;
+          trigger.addEventListener('click', function () {
+            const isOpen = item.classList.toggle('is-open');
+            trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          });
+        });
+
+        // Newsletter form
+        const newsletterForm = document.getElementById('newsletterForm');
+        const newsletterEmail = document.getElementById('newsletterEmail');
+        const newsletterMsg = document.getElementById('newsletterMsg');
+        if (newsletterForm) {
+          newsletterForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const val = newsletterEmail ? newsletterEmail.value.trim() : '';
+            if (!val || val.indexOf('@') === -1) {
+              newsletterMsg.textContent = 'Zadejte prosím platnou e-mailovou adresu.';
+              return;
+            }
+            newsletterMsg.textContent = 'Děkujeme! Novinky budeme posílat na ' + val + '.';
+            newsletterEmail.value = '';
+          });
+        }
+
+        // AI assistant "prnter"
+        const chatToggle = document.getElementById('chatToggle');
+        const chatPanel = document.getElementById('chatPanel');
+        const chatClose = document.getElementById('chatClose');
+        const chatMessages = document.getElementById('chatMessages');
+        const quickReplies = {
+          quote: {
+            q: 'Spočítat 25 ks s potiskem',
+            a: '25× Klasické tričko (299 Kč) + 25× potisk přední strany (120 Kč) = 10 475 Kč. Se slevou 10 % pro 25+ ks celkem 9 428 Kč vč. DPH (doprava zvlášť).'
+          },
+          embroidery: {
+            q: 'Cena výšivky',
+            a: 'Výšivka na levou hruď je 90 Kč/ks, na přední nebo zadní stranu 180 Kč/ks. K tomu jednorázová příprava výšivky 490 Kč za každou vyšívanou oblast.'
+          },
+          delivery: {
+            q: 'Doprava a platba',
+            a: 'Objednávku nejdříve zkontrolujeme a potvrdíme. Doručujeme přes Zásilkovnu nebo osobním odběrem v Pardubicích (3–5 dnů po potvrzení).'
+          }
+        };
+
+        if (chatToggle && chatPanel) {
+          chatToggle.addEventListener('click', function () {
+            chatPanel.classList.toggle('is-open');
+          });
+        }
+        if (chatClose && chatPanel) {
+          chatClose.addEventListener('click', function () {
+            chatPanel.classList.remove('is-open');
+          });
+        }
+        document.querySelectorAll('.chat-quick-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const key = btn.getAttribute('data-q');
+            const item = quickReplies[key];
+            if (!item || !chatMessages) return;
+            const userEl = document.createElement('div');
+            userEl.className = 'chat-msg is-user';
+            userEl.textContent = item.q;
+            const botEl = document.createElement('div');
+            botEl.className = 'chat-msg';
+            botEl.textContent = item.a;
+            chatMessages.appendChild(userEl);
+            chatMessages.appendChild(botEl);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+          });
+        });
+
+        // Scroll reveals
+        if (!reducedMotion && 'IntersectionObserver' in window) {
+          const steps = document.querySelectorAll('[data-reveal-step]');
+          const productCard = document.querySelector('[data-reveal-card]');
+          const areaCards = document.querySelectorAll('[data-reveal-area]');
+          const editorFrame = document.getElementById('editorFrame');
+          const sizeM = document.getElementById('sizeM');
+
+          steps.forEach(function (el) { el.classList.add('reveal-pending'); });
+          if (productCard) productCard.classList.add('reveal-pending');
+          areaCards.forEach(function (el) { el.classList.add('reveal-pending'); });
+          if (editorFrame) editorFrame.classList.add('reveal-pending');
+
+          const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              const target = entry.target;
+
+              if (target.hasAttribute('data-reveal-step')) {
+                const idx = parseInt(target.getAttribute('data-reveal-step'), 10) || 0;
+                setTimeout(function () {
+                  target.classList.remove('reveal-pending');
+                }, idx * 90);
+              } else if (target.hasAttribute('data-reveal-area')) {
+                const idx = parseInt(target.getAttribute('data-reveal-area'), 10) || 0;
+                setTimeout(function () {
+                  target.classList.remove('reveal-pending');
+                }, idx * 120);
+              } else if (target === editorFrame) {
+                target.classList.remove('reveal-pending');
+                if (sizeM) {
+                  setTimeout(function () {
+                    sizeM.classList.add('pop-in');
+                  }, 500);
+                }
+              } else {
+                target.classList.remove('reveal-pending');
+              }
+
+              observer.unobserve(target);
+            });
+          }, { threshold: 0.15 });
+
+          steps.forEach(function (el) { observer.observe(el); });
+          if (productCard) observer.observe(productCard);
+          areaCards.forEach(function (el) { observer.observe(el); });
+          if (editorFrame) observer.observe(editorFrame);
+
+          // Footer wordmark scroll-tied uncover from bottom up over last 300px
+          const footerWordmark = document.getElementById('footerWordmark');
+          if (footerWordmark) {
+            const updateWordmark = function () {
+              const rect = footerWordmark.getBoundingClientRect();
+              const vh = window.innerHeight;
+              const progress = Math.max(0, Math.min(1, (vh - rect.top) / 300));
+              const insetTop = (1 - progress) * 100;
+              footerWordmark.style.clipPath = 'inset(' + insetTop.toFixed(1) + '% 0 0 0)';
+            };
+            updateWordmark();
+            window.addEventListener('scroll', updateWordmark, { passive: true });
+          }
+        }
+      } catch (err) {
+        // Ensure content is always visible if anything fails
+        document.documentElement.classList.remove('js-ready');
+      }
+    })();
+  </script>
+</body>
+</html>

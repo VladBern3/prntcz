@@ -102,7 +102,7 @@ async function undo() {
       </button>
       <button
         v-else-if="state !== 'undone' && state !== 'outdated'"
-        class="rounded bg-neutral-900 px-2 py-1 text-white disabled:opacity-40"
+        class="rounded bg-coral px-2 py-1 text-white hover:bg-coral-dark disabled:opacity-40"
         :disabled="state === 'busy'"
         data-testid="proposal-apply"
         @click="apply"

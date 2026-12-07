@@ -24,6 +24,12 @@ export interface PrintArea {
   width_mm: number
   height_mm: number
   methods: ('print' | 'embroidery')[]
+  prices_minor: Partial<Record<'print' | 'embroidery', number>>
+}
+
+export interface DiscountTier {
+  min_quantity: number
+  percent_bp: number
 }
 
 export interface Product {
@@ -34,6 +40,7 @@ export interface Product {
   description_cs: string
   description_en: string
   base_price_minor: number
+  embroidery_setup_minor: number
   currency: string
   variants: Variant[]
   print_areas: PrintArea[]

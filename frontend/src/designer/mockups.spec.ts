@@ -10,6 +10,7 @@ const area = (code: string, w: number, h: number): PrintArea => ({
   width_mm: w,
   height_mm: h,
   methods: ['print'],
+  prices_minor: {},
 })
 
 describe('mockups', () => {

@@ -163,12 +163,12 @@ function onKey(e: KeyboardEvent) {
       :aria-label="t('chat.title')"
       data-testid="chat-panel"
     >
-      <header class="flex items-center gap-2 bg-neutral-900 px-4 py-3 text-white">
+      <header class="flex items-center gap-2 bg-coral px-4 py-3 text-white">
         <div class="flex-1">
           <div class="font-bold">{{ t('chat.title') }}</div>
-          <div class="text-xs text-neutral-300">{{ t('chat.subtitle') }}</div>
+          <div class="text-xs text-white/80">{{ t('chat.subtitle') }}</div>
         </div>
-        <button class="text-xs text-neutral-300 hover:text-white" :disabled="busy" @click="resetConversation">
+        <button class="text-xs text-white/80 hover:text-white" :disabled="busy" @click="resetConversation">
           {{ t('chat.newChat') }}
         </button>
         <button class="px-1 text-lg leading-none" :aria-label="t('chat.close')" @click="toggle">×</button>
@@ -180,7 +180,7 @@ function onKey(e: KeyboardEvent) {
           v-for="(m, i) in messages"
           :key="i"
           class="rounded-xl px-3 py-2 break-words"
-          :class="m.role === 'user' ? 'ml-8 bg-neutral-900 text-white' : 'mr-8 bg-neutral-100'"
+          :class="m.role === 'user' ? 'ml-8 bg-coral text-white' : 'mr-8 bg-neutral-100'"
           :data-role="m.role"
         >
           <span class="whitespace-pre-wrap">{{ m.content }}</span>
@@ -224,7 +224,7 @@ function onKey(e: KeyboardEvent) {
           <button
             v-else
             type="submit"
-            class="rounded-lg bg-neutral-900 px-3 py-2 text-sm text-white disabled:opacity-40"
+            class="rounded-lg bg-coral px-3 py-2 text-sm text-white hover:bg-coral-dark disabled:opacity-40"
             :disabled="!input.trim()"
           >
             {{ t('chat.send') }}
@@ -235,7 +235,7 @@ function onKey(e: KeyboardEvent) {
     </section>
 
     <button
-      class="flex h-14 items-center gap-2 rounded-full bg-neutral-900 px-5 font-bold text-white shadow-lg hover:bg-neutral-700"
+      class="flex h-14 items-center gap-2 rounded-full bg-coral px-5 font-bold text-white shadow-lg hover:bg-coral-dark"
       :aria-label="open ? t('chat.close') : t('chat.open')"
       :aria-expanded="open"
       data-testid="chat-toggle"

@@ -91,7 +91,7 @@ function move(status: OrderStatus) {
           :disabled="busy"
           :class="[
             'rounded-lg px-4 py-2 text-sm disabled:opacity-40',
-            s === 'cancelled' ? 'border border-red-300 text-red-700 hover:bg-red-50' : 'bg-neutral-900 text-white hover:bg-neutral-700',
+            s === 'cancelled' ? 'border border-red-300 text-red-700 hover:bg-red-50' : 'bg-coral text-white hover:bg-coral-dark',
           ]"
           @click="move(s)"
         >

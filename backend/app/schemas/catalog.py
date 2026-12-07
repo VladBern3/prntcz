@@ -25,6 +25,14 @@ class PrintAreaOut(BaseModel):
     width_mm: int
     height_mm: int
     methods: list[str]
+    prices_minor: dict[str, int]  # per piece and method, incl. VAT (the public price list)
+
+
+class DiscountTierOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    min_quantity: int
+    percent_bp: int  # 500 = 5 %
 
 
 class ProductOut(BaseModel):
@@ -37,6 +45,7 @@ class ProductOut(BaseModel):
     description_cs: str
     description_en: str
     base_price_minor: int
+    embroidery_setup_minor: int
     currency: str
     variants: list[VariantOut]
     print_areas: list[PrintAreaOut]

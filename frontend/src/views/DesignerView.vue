@@ -196,7 +196,7 @@ async function save() {
           <button
             v-for="a in product.print_areas"
             :key="a.code"
-            :class="['rounded-lg border px-3 py-1.5 text-sm', a.code === areaCode ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300']"
+            :class="['rounded-lg border px-3 py-1.5 text-sm', a.code === areaCode ? 'border-coral bg-coral text-white' : 'border-neutral-300']"
             @click="areaCode = a.code"
           >
             {{ loc(a, 'name') }} ({{ a.width_mm }}×{{ a.height_mm }} mm)
@@ -249,7 +249,7 @@ async function save() {
 
       <div class="space-y-2">
         <button
-          class="rounded-lg bg-neutral-900 px-5 py-2 text-white hover:bg-neutral-700 disabled:opacity-40"
+          class="btn-secondary"
           :disabled="busy !== null || invalid"
           data-testid="save"
           @click="save"
@@ -259,7 +259,7 @@ async function save() {
         <RouterLink
           v-if="canOrder"
           :to="{ name: 'checkout', params: { designId } }"
-          class="ml-3 inline-block rounded-lg bg-emerald-700 px-5 py-2 text-white hover:bg-emerald-600"
+          class="btn-primary ml-3"
           data-testid="order"
         >
           {{ t('designer.order') }}

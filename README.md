@@ -15,6 +15,7 @@ backend/    FastAPI (app/), Alembic (migrations/), pytest (tests/)
 knowledge/  approved documents for RAG (M3)
 evals/      AI evaluation fixtures (M2+)
 docs/       ADRs and milestone checklist
+design/     Juice design sources (HTML mockups, homepage image script)
 compose.yaml  Postgres + Qdrant (+ backend container)
 ```
 
@@ -64,6 +65,9 @@ Stop everything: `docker compose down` (add `-v` to also delete the database and
 
 Product mockup photos: put `<color>-<side>.png` into `shirtsImages/`, then regenerate the web
 versions with `backend/.venv/Scripts/python scripts/build_mockups.py` (see ADR 0002).
+
+Homepage images (`frontend/public/home/`) are our real mockups with a sample logo; rebuild them
+with `cd design/juice; uv run --project ../../backend python make_assets.py`.
 
 Admin accounts are created only from the CLI (never via the API or the assistant):
 

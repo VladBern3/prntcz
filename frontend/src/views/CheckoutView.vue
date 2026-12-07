@@ -175,7 +175,7 @@ function fieldError(e: FieldError): string {
             <li v-for="e in fieldErrors" :key="e.field + e.code">{{ fieldError(e) }}</li>
           </ul>
         </div>
-        <button type="submit" :disabled="busy" class="rounded-lg bg-neutral-900 px-6 py-2 text-white hover:bg-neutral-700 disabled:opacity-40">
+        <button type="submit" :disabled="busy" class="btn-primary">
           {{ busy ? t('checkout.sending') : t('checkout.submit') }}
         </button>
       </form>

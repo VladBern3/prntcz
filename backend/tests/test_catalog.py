@@ -11,6 +11,16 @@ def test_list_products_is_public(new_client):
     assert p["base_price_minor"] == 29900 and p["currency"] == "CZK"
     assert len(p["variants"]) == 4 * 5
     assert {a["code"] for a in p["print_areas"]} == {"front", "back", "left_chest"}
+    front = next(a for a in p["print_areas"] if a["code"] == "front")
+    assert front["prices_minor"] == {"print": 12000, "embroidery": 18000}
+    assert p["embroidery_setup_minor"] == 49000
+
+
+def test_discount_tiers_are_public(new_client):
+    r = new_client().get("/api/v1/discount-tiers")
+    assert r.status_code == 200
+    tiers = [(t["min_quantity"], t["percent_bp"]) for t in r.json()]
+    assert tiers == [(10, 500), (25, 1000), (50, 1500), (100, 2000)]
 
 
 def test_exact_stock_is_not_exposed(new_client):

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app.api.deps import DB, AdminPrincipal
-from app.schemas.catalog import AdminProductPatch, AdminVariantPatch, ProductOut
+from app.schemas.catalog import AdminProductPatch, AdminVariantPatch, DiscountTierOut, ProductOut
 from app.services import catalog
 
 router = APIRouter(tags=["catalog"])
@@ -19,6 +19,11 @@ def get_product(slug: str, db: DB) -> ProductOut:
     if p is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     return p
+
+
+@router.get("/discount-tiers", response_model=list[DiscountTierOut])
+def list_discount_tiers(db: DB) -> list[DiscountTierOut]:
+    return catalog.discount_tiers(db)
 
 
 # Admin operations live outside the public assistant: the chat agent never gets these tools.

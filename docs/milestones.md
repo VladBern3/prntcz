@@ -342,6 +342,33 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 ### Follow-ups (not blocking)
 - Design names and a small rendered thumbnail; duplicate a design; order emails.
 
+## M11 — Visual design (Juice homepage)
+
+### Plan
+- Homepage designed with the Juice MCP (`design/juice/01-home.html`), owner feedback applied:
+  orange-to-white wash at the top, more orange accents, the AI-looking sample logo replaced by
+  our real t-shirt mockups with a flat sample logo (`make_assets.py`).
+- Ported to Vue/Tailwind: theme tokens (coral, Arimo + Archivo, self-hosted via @fontsource, no
+  Google Fonts request), new header and footer, homepage sections (hero, how it works, catalog,
+  print areas, editor teaser, benefits, FAQ). Primary buttons and the prnter chat in coral.
+- Copy states only real facts: no online payment, pickup or Zásilkovna, PNG/JPG/WebP up to 5 MB.
+  Invented parts of the mockup dropped: cart, newsletter, social links, company address,
+  delivery time.
+- Prices on the homepage come from the API: `PrintAreaOut.prices_minor`,
+  `ProductOut.embroidery_setup_minor` and the public `GET /discount-tiers`.
+
+### Acceptance tests
+- Catalog API exposes area prices, setup fee and discount tiers.
+- Homepage spec: product, prices, areas, setup fee and discounts from the API; designer links;
+  one FAQ answer open at a time; catalog failure message.
+- Backend 232 tests, frontend 44; lint and typecheck clean.
+
+### Checklist ✅
+- [x] Juice homepage + feedback, Vue port, API price fields, tests, docs
+
+### Follow-ups (not blocking)
+- Juice screens for the designer, checkout, My Studio and the admin order detail.
+
 ## Not planned now
 - WhatsApp channel: dropped by the owner (2026-12-07) until needed.
 

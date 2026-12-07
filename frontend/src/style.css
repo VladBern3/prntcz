@@ -1,1 +1,51 @@
 @import 'tailwindcss';
+@import '@fontsource/arimo/400.css';
+@import '@fontsource/arimo/600.css';
+@import '@fontsource/arimo/700.css';
+@import '@fontsource/archivo/900-italic.css';
+
+/* Design tokens from the Juice homepage (design/juice/01-home.html). */
+@theme {
+  --font-sans: 'Arimo', ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: 'Archivo', ui-sans-serif, sans-serif;
+
+  --color-coral: #ff573d;
+  --color-coral-dark: #e4432e;
+  --color-coral-soft: #ffe1d6;
+  --color-band: #ffede5;
+  --color-card: #fff6f2;
+  --color-ink: #080808;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  input:not([type='radio']):not([type='checkbox']),
+  select,
+  textarea {
+    @apply bg-white;
+  }
+}
+
+@layer components {
+  /* orange-to-white wash at the top: long on the homepage, short on working pages */
+  .wash-hero {
+    background: linear-gradient(180deg, #ff6a3d 0px, #ff9a6b 220px, #ffd9c7 520px, #ffffff 820px) no-repeat;
+  }
+  .wash-page {
+    background: linear-gradient(180deg, #ff6a3d 0px, #ffb08f 90px, #fff1ea 200px, #ffffff 320px) no-repeat;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-coral px-6 py-2.5 font-semibold text-white shadow-[0_4px_15px_rgba(17,17,17,0.13)] transition hover:bg-coral-dark hover:shadow-[0_8px_22px_rgba(17,17,17,0.2)] disabled:opacity-40 disabled:shadow-none;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-2 text-neutral-900 transition hover:border-coral hover:text-coral disabled:opacity-40;
+  }
+  .section-heading {
+    @apply text-3xl font-semibold tracking-tight sm:text-4xl;
+  }
+  .section-heading .accent {
+    @apply block text-coral;
+  }
+}

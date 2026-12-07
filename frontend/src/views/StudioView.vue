@@ -146,12 +146,12 @@ async function remove(d: Design) {
           <div class="flex flex-wrap gap-2 text-sm">
             <RouterLink
               :to="{ name: 'designer', params: { slug: d.product_slug }, query: { design: d.id } }"
-              class="rounded border border-neutral-300 px-3 py-1 hover:bg-neutral-50"
+              class="rounded-full border border-neutral-300 bg-white px-4 py-1 hover:border-coral hover:text-coral"
             >{{ t('studio.edit') }}</RouterLink>
             <RouterLink
               v-if="canOrder(d)"
               :to="{ name: 'checkout', params: { designId: d.id } }"
-              class="rounded bg-emerald-700 px-3 py-1 text-white hover:bg-emerald-600"
+              class="rounded-full bg-coral px-4 py-1 text-white hover:bg-coral-dark"
             >{{ t('designer.order') }}</RouterLink>
             <button class="ml-auto text-red-700 hover:underline" @click="remove(d)">{{ t('studio.delete') }}</button>
           </div>

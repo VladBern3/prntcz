@@ -12,6 +12,8 @@
     "typecheck": "vue-tsc -b"
   },
   "dependencies": {
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/arimo": "^5.3.1",
     "konva": "^10.13.0",
     "pinia": "^4.1.0",
     "vue": "^3.5.46",
