@@ -47,6 +47,18 @@ services:
       QDRANT_API_KEY: ${QDRANT_API_KEY:-}
       # Allowed browser origins (CORS + CSRF Origin check): Docker frontend and Vite dev server.
       CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080","http://localhost:5173","http://127.0.0.1:5173"]'
+      # Trust X-Forwarded-For from the nginx frontend so per-IP chat limits see real clients.
+      # The backend port is bound to 127.0.0.1 only.
+      FORWARDED_ALLOW_IPS: "*"
+      SUPPORT_PHONE: ${SUPPORT_PHONE:-+420 000 000 000}
+      # prnter (M2). The container cannot see an `ant auth login` profile: set the key in .env.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LLM_MODEL: ${LLM_MODEL:-claude-opus-5-5}
+      LLM_EFFORT: ${LLM_EFFORT:-low}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
     # Local only: seed the synthetic catalog on start (idempotent).
     command: sh -c "alembic upgrade head && python -m app.cli seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
     volumes:
@@ -67,8 +79,6 @@ services:
       - "127.0.0.1:8080:80"
     depends_on:
       - backend
-
-  # M2: Langfuse (self-hosted tracing) is added here when the agent appears.
 
 volumes:
   pg_data:

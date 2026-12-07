@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { Locale } from './i18n'
+import ChatWidget from './chat/ChatWidget.vue'
 import { useSession } from './stores/session'
 
 const { t, locale } = useI18n()
@@ -38,6 +39,6 @@ onMounted(() => {
       </button>
     </nav>
     <RouterView />
-    <!-- M2: <ChatWidget /> (prnter, bottom-right) -->
+    <ChatWidget />
   </div>
 </template>

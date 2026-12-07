@@ -70,6 +70,24 @@ Admin accounts are created only from the CLI (never via the API or the assistant
 cd backend; uv run python -m app.cli create-admin you@example.com
 ```
 
+## AI assistant (prnter)
+
+The chat in the bottom-right corner streams answers from Claude (`claude-opus-5-5`, effort `low`).
+
+- **Dev (Option B):** sign in once with `ant auth login` (or set `ANTHROPIC_API_KEY` in `.env`).
+- **Docker (Option A):** the container can't see the `ant` profile — set `ANTHROPIC_API_KEY` in `.env`.
+- **No key at all:** set `LLM_PROVIDER=fake` in `.env` for an offline echo bot (UI work only).
+- **Tracing:** create a free Langfuse Cloud project and set `LANGFUSE_PUBLIC_KEY` /
+  `LANGFUSE_SECRET_KEY`. Without them tracing is off. Emails, phones and card numbers are
+  masked before export; user ids are pseudonymous hashes.
+
+The system prompt lives in `backend/app/ai/prompts/prnter_v1.md` (versioned; every stored answer
+and trace records `prnter@v1#<hash>`). Live evals (real API calls, ~$0.07 per run):
+
+```powershell
+cd backend; uv run python -m app.ai.evals     # cases: evals/cases/prnter_m2.json
+```
+
 ## Tests
 
 ```powershell

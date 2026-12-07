@@ -1,6 +1,7 @@
 """Database engine, session factory and declarative base."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
@@ -32,3 +33,12 @@ def get_session() -> Iterator[Session]:
     """FastAPI dependency yielding a request-scoped session."""
     with _session_factory()() as session:
         yield session
+
+
+def get_session_factory() -> Callable[[], AbstractContextManager[Session]]:
+    """FastAPI dependency for work that outlives the request handler (e.g. streaming responses).
+
+    A request-scoped session cannot be used from a response generator; this returns a factory
+    for fresh sessions instead. Tests override it to reuse their transactional session.
+    """
+    return _session_factory()

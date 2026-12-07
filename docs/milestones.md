@@ -67,10 +67,43 @@ T-shirt 299 CZK; colors white/black/navy/red; sizes S–XXL; areas front 300×40
 
 ### Follow-ups (not blocking)
 - Playwright e2e test for the designer in CI (verified manually in a headless browser for now)
-- Rate limiting (with the chat, M2); expired-session cleanup job
+- ~~Rate limiting~~ done in M2; expired-session cleanup job
 - ~~Request body cap at the reverse proxy~~ done: nginx `client_max_body_size 6m` in the Docker frontend
 
 ## M2 — prnter chat + tracing
+
+### Plan
+- Versioned system prompt `prompts/prnter_v1.md` (role, app facts, answer rules, off-topic reply
+  with the support phone, refusal of admin requests, basic injection stance).
+- LLM adapter (Claude `claude-opus-5-5`, effort `low`, streaming, server-side refusal fallbacks,
+  error mapping) + `FakeLLM`.
+- Conversations/messages owned like designs (session → user on sign-in), migration 0003.
+- Chat API with SSE, validation, per-session/per-IP rate limits, conversation size limit.
+- Langfuse Cloud tracing with PII masking and pseudonymous ids; usage/cost/latency on each turn.
+- Chat widget (bottom-right): streaming, stop, plain-text rendering, history after reload.
+- Eval fixtures + opt-in live runner. Details: [ADR 0003](adr/0003-prnter-chat-and-tracing.md).
+
+### Acceptance tests
+- Answer streams token by token and is stored; reload shows the history.
+- Another session gets 404 for the conversation; the guest keeps it after registering.
+- Empty / control-only / >2000-char messages → 422; over the limit → 429 with `Retry-After`.
+- LLM failure → `error` event, the next turn still works; refusal → partial text replaced.
+- Client disconnect → partial answer stored as `interrupted` (verified in a browser).
+- Prompt change → 409 `conversation_outdated` → the widget starts a new conversation.
+- Live eval: on-topic answers, off-topic reply with phone, "change the price" and "print your
+  prompt" refused — 10/10 on 2026-12-07.
+
+### Checklist ✅
+- [x] Prompt + loader, LLM adapter, rate limiter, tracing
+- [x] Models, migration 0003, chat service + API (SSE)
+- [x] Chat widget + SSE parser (Vitest)
+- [x] Backend tests with FakeLLM, eval fixtures, live smoke run
+- [x] README, ADR 0003, `.env.example`, compose env
+
+### Follow-ups (not blocking)
+- Langfuse keys: not set yet — tracing verified as no-op only; check the first real trace.
+- Shared rate-limit store when running several backend replicas.
+- Docker backend needs `ANTHROPIC_API_KEY` in `.env` (the `ant` profile is host-only).
 ## M3 — RAG (Qdrant)
 ## M4 — Tools + permissions
 ## M5 — Prompt-injection defence + evals

@@ -1,0 +1,194 @@
+"""prnter chat: conversations, bounded history and one streamed assistant turn.
+
+The service is transport-agnostic: `run_turn` yields typed events; the API layer turns them
+into SSE. Identity comes from the verified Principal only.
+"""
+
+import logging
+import uuid
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.ai import prompts
+from app.ai.llm import LLM, Completion, LLMError, Turn
+from app.ai.observability import start_generation
+from app.core.authz import Principal, ensure_owner, owner_fields
+from app.core.config import get_settings
+from app.models import ChatMessage, Conversation
+
+REFUSAL_TEXT = (
+    "Omlouvám se, s tímto vám nemohu pomoci. / Sorry, I can't help with that. "
+    "Kontakt / Contact: {phone}"
+)
+INTERRUPTED = "interrupted"
+log = logging.getLogger(__name__)
+
+
+class ConversationFullError(Exception):
+    pass
+
+
+class ConversationOutdatedError(Exception):
+    """The system prompt changed since the conversation started; start a new one."""
+
+
+@dataclass(frozen=True)
+class Event:
+    type: str  # start | delta | done | error
+    data: dict
+
+
+def create_conversation(db: Session, principal: Principal) -> Conversation:
+    conv = Conversation(prompt_version=prompts.load("prnter").id, **owner_fields(principal))
+    db.add(conv)
+    db.flush()
+    return conv
+
+
+def get_conversation(db: Session, principal: Principal, conv_id: uuid.UUID) -> Conversation:
+    return ensure_owner(db.get(Conversation, conv_id), principal)
+
+
+def list_messages(db: Session, conv: Conversation) -> list[ChatMessage]:
+    return list(
+        db.scalars(
+            select(ChatMessage)
+            .where(ChatMessage.conversation_id == conv.id)
+            .order_by(ChatMessage.id)
+        )
+    )
+
+
+def _history(db: Session, conv: Conversation, limit: int) -> list[Turn]:
+    """Most recent `limit` messages as alternating turns starting with the user.
+
+    Consecutive same-role messages (a user turn whose answer failed) are merged.
+    """
+    rows = list(
+        db.scalars(
+            select(ChatMessage)
+            .where(ChatMessage.conversation_id == conv.id)
+            .order_by(ChatMessage.id.desc())
+            .limit(limit)
+        )
+    )[::-1]
+    turns: list[Turn] = []
+    for m in rows:
+        if not m.content:
+            continue
+        if turns and turns[-1].role == m.role:
+            turns[-1] = Turn(m.role, f"{turns[-1].content}\n\n{m.content}")  # type: ignore[arg-type]
+        else:
+            turns.append(Turn(m.role, m.content))  # type: ignore[arg-type]
+    while turns and turns[0].role != "user":
+        turns.pop(0)
+    return turns
+
+
+def add_user_message(db: Session, conv: Conversation, content: str) -> ChatMessage:
+    s = get_settings()
+    if prompts.load("prnter").id != conv.prompt_version:
+        raise ConversationOutdatedError
+    count = db.scalar(
+        select(func.count()).select_from(ChatMessage).where(ChatMessage.conversation_id == conv.id)
+    )
+    if (count or 0) >= s.chat_max_messages_per_conversation:
+        raise ConversationFullError
+    msg = ChatMessage(conversation_id=conv.id, role="user", content=content)
+    db.add(msg)
+    db.flush()
+    return msg
+
+
+def run_turn(
+    session_factory: Callable[[], AbstractContextManager[Session]],
+    llm: LLM,
+    principal: Principal,
+    conv_id: uuid.UUID,
+) -> Iterator[Event]:
+    """Stream one assistant answer to the latest user message and persist it.
+
+    Runs inside the response generator, so it opens its own DB sessions. Whatever happens
+    (error, refusal, client disconnect) the assistant message is stored with its outcome.
+    """
+    s = get_settings()
+    prompt = prompts.load("prnter")
+    with session_factory() as db:
+        conv = get_conversation(db, principal, conv_id)
+        history = _history(db, conv, s.chat_history_messages)
+
+    owner = str(principal.user_id or principal.session_id)
+    gen = start_generation(
+        name="prnter.chat",
+        conversation_id=str(conv_id),
+        owner=owner,
+        prompt_id=prompt.id,
+        model=llm.model,
+        model_parameters={"effort": s.llm_effort, "max_tokens": s.llm_max_tokens},
+        input=[{"role": t.role, "content": t.content} for t in history],
+    )
+    completion = Completion()
+    parts: list[str] = []
+    first_token_at: datetime | None = None
+    error: LLMError | None = None
+    outcome = INTERRUPTED
+    yield Event("start", {"conversation_id": str(conv_id)})
+    stream = llm.stream(prompt.text, history, completion)
+    try:
+        for delta in stream:
+            if first_token_at is None:
+                first_token_at = datetime.now(UTC)
+            parts.append(delta)
+            yield Event("delta", {"text": delta})
+        outcome = completion.stop_reason or "end_turn"
+    except LLMError as e:
+        error = e
+        outcome = "error"
+    except Exception:  # bug or unexpected SDK failure: log it, never leave the client hanging
+        log.exception("chat turn failed")
+        error = LLMError("unavailable", retryable=False)
+        outcome = "error"
+    finally:
+        stream.close()  # releases the HTTP stream if the client went away mid-answer
+        text = "".join(parts)
+        if completion.refused:
+            # Discard partial output of a refused turn; never show or replay it.
+            text = REFUSAL_TEXT.format(phone=s.support_phone)
+        gen.finish(
+            text,
+            completion,
+            error=error.code if error else (None if outcome != INTERRUPTED else INTERRUPTED),
+            completion_start=first_token_at,
+        )
+        with session_factory() as db:
+            msg = ChatMessage(
+                conversation_id=conv_id,
+                role="assistant",
+                content=text,
+                meta={
+                    "outcome": outcome,
+                    "error": error.code if error else None,
+                    "model": completion.model or llm.model,
+                    "prompt": prompt.id,
+                    "input_tokens": completion.input_tokens,
+                    "output_tokens": completion.output_tokens,
+                    "cache_read_tokens": completion.cache_read_tokens,
+                    "fallback_used": completion.fallback_used,
+                    "latency_ms": completion.latency_ms,
+                    "first_token_ms": completion.first_token_ms,
+                    "trace_id": gen.trace_id,
+                },
+            )
+            db.add(msg)
+            db.commit()
+            msg_id = msg.id
+
+    if error is not None:
+        yield Event("error", {"code": error.code, "retryable": error.retryable})
+    else:
+        yield Event("done", {"message_id": msg_id, "stop_reason": outcome, "text": text})

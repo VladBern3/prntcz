@@ -21,7 +21,7 @@ caching, tracing) on an assistant called **prnter**. The shop itself is secondar
 | Vector store | Qdrant v1.20 | RAG knowledge base only — never prices, stock or orders. |
 | LLM | Claude via official `anthropic` SDK, **own agent loop on the Messages API** (M2+) | Owner wants to implement permissions, RAG, cache and tracing explicitly; a hosted agent loop would hide them. |
 | Embeddings | Local multilingual model via `fastembed` (M3) | Free, offline, supports Czech. Anthropic has no embedding endpoint. |
-| Tracing | Langfuse self-hosted (added to compose in M2) | LLM-specific UI: prompts, tool calls, tokens, cost, retrieved chunks. Deferred from M0 because it adds several containers and nothing to trace yet. |
+| Tracing | Langfuse **Cloud** free tier (changed in M2 from self-hosted: too heavy locally; see ADR 0003) | LLM-specific UI: prompts, tool calls, tokens, cost, retrieved chunks. PII masked before export. |
 | WhatsApp | Mock adapter + explicit opt-in consent first (M7) | WhatsApp Business API and GDPR require prior consent for business-initiated messages; real Meta Cloud API needs business verification. |
 | Catalog | T-shirt only; schema supports more products | Cap and hoodie later via seed data, no schema change. |
 

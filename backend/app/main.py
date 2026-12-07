@@ -1,12 +1,22 @@
 """FastAPI application entry point."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import assets, auth, catalog, designs, feedback, health
+from app.ai import observability
+from app.api import assets, auth, catalog, chat, designs, feedback, health
 from app.core.config import get_settings
 from app.core.csrf import OriginCheckMiddleware
 from app.core.request_id import RequestIdMiddleware
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    observability.shutdown()  # flush pending traces
 
 
 def create_app() -> FastAPI:
@@ -17,6 +27,7 @@ def create_app() -> FastAPI:
         # Hide interactive docs in production; OpenAPI stays available to the team via CI artifacts.
         docs_url=None if settings.env == "production" else "/docs",
         redoc_url=None,
+        lifespan=lifespan,
     )
 
     # Middleware added later wraps earlier ones: RequestId -> CORS -> Origin check -> routes.
@@ -34,10 +45,9 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
 
     api_v1 = APIRouter(prefix="/api/v1")
-    for module in (auth, catalog, assets, designs, feedback):
+    for module in (auth, catalog, assets, designs, feedback, chat):
         api_v1.include_router(module.router)
     api_v1.include_router(catalog.admin_router)
-    # M2: chat router.
     app.include_router(api_v1)
     return app
 
