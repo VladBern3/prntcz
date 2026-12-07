@@ -44,7 +44,8 @@ is refused (409). Every change is audited (`order.updated`), and the internal no
 not copied into the audit log.
 
 **Admin access is enforced by the API.**
-- Every `/api/v1/admin/orders*` route needs `AdminPrincipal`. The router guard on `/admin` is
+  UX only: non-admins (guests included) get the same 404 page as for an unknown URL, with the
+  URL kept, so the admin area does not reveal itself. Admins sign in via `/login` first.
   UX only (it redirects to login with a same-site `next`).
 - Admins read logo files **only through an order that uses them**
   (`/admin/orders/{id}/assets/{asset_id}`), not through the customers' asset endpoint.

@@ -61,6 +61,12 @@ export const messages = {
       },
       contact: 'Napsat nám',
     },
+    notFound: {
+      title: 'Tahle stránka neexistuje',
+      text: 'Možná se změnila adresa, nebo v odkazu je překlep. Zkus začít na hlavní stránce.',
+      home: 'Na hlavní stránku',
+      contact: 'Napsat nám',
+    },
     catalog: { from: 'od', customize: 'Navrhnout', loading: 'Načítám katalog…', error: 'Katalog se nepodařilo načíst.' },
     designer: {
       appliedFromChat: 'Změna z chatu použita (revize {revision}).',
@@ -344,6 +350,12 @@ export const messages = {
         change: { q: 'Can I still change the design?', a: 'Saved designs are in My Studio and you can edit them any time. After ordering, put the change in the note or contact us: we check every order before production.' },
         quantity: { q: 'What is the minimum order?', a: 'One piece. Larger quantities get a quantity discount automatically.' },
       },
+      contact: 'Write to us',
+    },
+    notFound: {
+      title: 'This page does not exist',
+      text: 'The address may have changed or the link has a typo. Try the homepage.',
+      home: 'Go to the homepage',
       contact: 'Write to us',
     },
     catalog: { from: 'from', customize: 'Customize', loading: 'Loading catalog…', error: 'Could not load the catalog.' },

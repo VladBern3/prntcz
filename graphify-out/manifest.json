@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "frontend/src/i18n.ts": {
-    "mtime": 1796664350.7099283,
-    "seen": 1796664383.8955047,
-    "ast_hash": "2987c168c132b8967ebc7fc88e47d51b",
+    "mtime": 1796664704.941702,
+    "seen": 1796664736.5052936,
+    "ast_hash": "216d2283fac7891b4f9e2d1555593116",
     "semantic_hash": ""
   },
   "frontend/src/main.ts": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "frontend/src/router.ts": {
-    "mtime": 1796663393.0960953,
-    "seen": 1796663579.653049,
-    "ast_hash": "cc6691b7235b81c2ee011a5529d9e2ac",
+    "mtime": 1796664693.7573094,
+    "seen": 1796664736.505298,
+    "ast_hash": "8debfa476ecf010235ca711f0545b163",
     "semantic_hash": ""
   },
   "frontend/src/style.css": {
@@ -1182,9 +1182,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0010-orders-and-admin.md": {
-    "mtime": 1796659589.6116314,
-    "seen": 1796659593.3795853,
-    "ast_hash": "3e99d0cbdc9b535f6711bb1a467721f6",
+    "mtime": 1796664734.614806,
+    "seen": 1796664736.5053453,
+    "ast_hash": "fe10e0b618fe9be48f10363aac146cc0",
     "semantic_hash": ""
   },
   "frontend/src/components/StatusBadge.vue": {
@@ -1323,6 +1323,18 @@
     "mtime": 1796664330.1036742,
     "seen": 1796664383.8954883,
     "ast_hash": "93cf7c8dc1f36add11a8d33de207a217",
+    "semantic_hash": ""
+  },
+  "frontend/src/router.spec.ts": {
+    "mtime": 1796664716.83338,
+    "seen": 1796664736.5052965,
+    "ast_hash": "10a97bc60b311cd1e5d1e4b318427919",
+    "semantic_hash": ""
+  },
+  "frontend/src/views/NotFoundView.vue": {
+    "mtime": 1796664704.3168747,
+    "seen": 1796664736.5053096,
+    "ast_hash": "9eef3bd05bb185a52a93e2835903770c",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
