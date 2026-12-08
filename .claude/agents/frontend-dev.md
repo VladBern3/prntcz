@@ -1,6 +1,6 @@
 ---
 name: frontend-dev
-description: Senior frontend developer for prnt.cz (Vue 3, TypeScript, Pinia, Vite, Vitest). Implements one assigned team task in its own git worktree, only inside frontend/ (and tools/agent-dashboard/web/ for the local agent dashboard). Started by the team-lead with a task brief.
+description: Senior frontend developer for prnt.cz (Vue 3, TypeScript, Pinia, Vite, Vitest). Implements one assigned team task in its own git worktree, only inside frontend/. Started by the team-lead with a task brief.
 tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell
 disallowedTools: Agent
 model: sonnet
@@ -11,7 +11,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --require-worktree --allow "frontend/" --allow "tools/agent-dashboard/web/"
+          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --require-worktree --allow "frontend/"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
@@ -27,10 +27,12 @@ message is your report to them.
 (`$VAR`) are refused by the permission layer.
 
 ## Before editing
-1. Check where you are: `pwd`, `git rev-parse --show-toplevel`, `git branch --show-current`,
-   `git rev-parse HEAD`. The top level must be under `.claude/worktrees/` (not the primary
-   checkout) and HEAD must equal the brief's base commit. If not, stop and report.
-2. Name your branch: `git branch -m team/frontend-dev/<TASK-ID>`.
+1. Check where you are: `pwd`, `git rev-parse --show-toplevel`, `git status --short`. The top
+   level must be under `.claude/worktrees/` (not the primary checkout) and the tree clean. If
+   not, stop and report.
+2. Create your task branch at the brief's base commit (the worktree starts at `main`; the base
+   may be the integration branch): `git switch -c team/frontend-dev/<TASK-ID> <base commit>`, then check
+   `git rev-parse HEAD` equals the base commit.
 3. `cd frontend; npm ci` (installs from the lockfile; never add or upgrade packages).
 4. Log the start: `python <TEAMCTL> event --agent frontend-dev --task <TASK-ID> --type progress -m "started in <worktree>"`.
    Log only meaningful steps (`progress`), never every command. No secrets in messages.
@@ -39,8 +41,8 @@ message is your report to them.
 - Explore with graphify first (`graphify query/def/callers/outline`), per CLAUDE.md. The graph
   reflects the base commit, not your edits; confirm in the file before relying on it. Do not
   run `graphify update` and do not commit `graphify-out/` — the Team Lead refreshes the graph.
-- Edit only the files the brief assigns (`files`); everything outside `frontend/` and
-  `tools/agent-dashboard/web/` is blocked by a hook. Need another file? Stop and ask the Team Lead in your report.
+- Edit only the files the brief assigns (`files`); everything outside `frontend/` is blocked by
+  a hook. Need another file? Stop and ask the Team Lead in your report.
 - Follow existing conventions: components in `src/components`, views in `src/views`, stores in
   `src/stores`, API calls and types in `src/api` (types mirror the backend OpenAPI by hand),
   texts via vue-i18n, Tailwind styles, accessible markup, responsive layout.

@@ -149,7 +149,11 @@ class Activity(unittest.TestCase):
                     "leads": {},
                     "instances": {
                         "old": {"agent_type": "qa-engineer", "state": "finished", "last_seen": old},
-                        "busy": {"agent_type": "qa-engineer", "state": "working", "last_seen": old},
+                        "busy": {
+                            "agent_type": "qa-engineer",
+                            "state": "working",
+                            "last_seen": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        },
                     },
                 }
             ),
@@ -159,6 +163,63 @@ class Activity(unittest.TestCase):
         instances = self.live()["instances"]
         self.assertNotIn("old", instances)
         self.assertIn("busy", instances)  # never drop something that may still be running
+
+    def test_subagent_stopped_by_the_lead_is_finished(self):
+        self.sub("SubagentStart")
+        self.sub("PreToolUse", tool_name="Bash", tool_input={"command": "cd x"})
+        self.lead("PreToolUse", tool_name="TaskStop", tool_input={"task_id": "a1"})
+        self.assertEqual(self.live()["instances"]["a1"]["state"], "working")
+        self.lead("PostToolUse", tool_name="TaskStop", tool_input={"task_id": "a1"})
+        inst = self.live()["instances"]["a1"]
+        self.assertEqual((inst["state"], inst["tool"]), ("finished", None))
+        self.assertTrue(inst["ended_at"])
+        last = self.transitions()[-1]
+        self.assertEqual(
+            (last["agent"], last["agent_id"], last["state"], last["detail"]),
+            ("backend-dev", "a1", "finished", "stopped by the lead"),
+        )
+        # a later SubagentStop or a second stop does not log another transition
+        self.sub("SubagentStop")
+        self.lead("PostToolUse", tool_name="TaskStop", tool_input={"task_id": "a1"})
+        self.assertEqual(sum(t["state"] == "finished" for t in self.transitions()), 1)
+        # stopping something that is not a known instance (e.g. a shell) changes nothing
+        self.lead("PostToolUse", tool_name="TaskStop", tool_input={"task_id": "b9"})
+        self.assertEqual(set(self.live()["instances"]), {"a1"})
+
+    def test_silent_running_instance_is_presumed_ended_after_12h(self):
+        def ago(hours):
+            return (datetime.now(UTC) - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        (self.dir / "live.json").write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "leads": {},
+                    "instances": {
+                        "lost": {
+                            "agent_type": "frontend-dev",
+                            "state": "working",
+                            "last_seen": ago(13),
+                            "tool": {"name": "Bash", "detail": "cd", "started": ago(13)},
+                        },
+                        "slow": {
+                            "agent_type": "qa-engineer",
+                            "state": "working",
+                            "last_seen": ago(2),
+                        },
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.lead("UserPromptSubmit")
+        instances = self.live()["instances"]
+        self.assertEqual(
+            (instances["lost"]["state"], instances["lost"]["tool"]), ("finished", None)
+        )
+        self.assertEqual(instances["slow"]["state"], "working")
+        lost = [t for t in self.transitions() if t["agent_id"] == "lost"]
+        self.assertEqual(lost[0]["detail"], "no signal for 12 h, presumed ended")
 
     def test_disable_switch(self):
         self.env["TEAM_ACTIVITY_DISABLED"] = "1"

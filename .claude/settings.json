@@ -123,7 +123,7 @@
       "Bash(git rev-parse*)",
       "Bash(git branch --show-current)",
       "Bash(git branch --list*)",
-      "Bash(git branch -m team/*)",
+      "Bash(git switch -c team/*)",
       "Bash(git checkout -b team/*)",
       "Bash(git worktree list*)",
       "Bash(npm ci)",

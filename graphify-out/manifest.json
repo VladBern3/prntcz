@@ -1,8 +1,8 @@
 {
   ".claude/settings.json": {
-    "mtime": 1796689472.474583,
-    "seen": 1796689557.4613092,
-    "ast_hash": "b96cfb86614e6b51442ea1ae91ec660e",
+    "mtime": 1796733813.02172,
+    "seen": 1796733830.268669,
+    "ast_hash": "c437f6494f0b520edc4007d915efbbcd",
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
@@ -1572,33 +1572,33 @@
     "semantic_hash": ""
   },
   ".claude/agents/backend-dev.md": {
-    "mtime": 1796689472.4650872,
-    "seen": 1796689557.4615088,
-    "ast_hash": "72bb5b3099c9c7c0fa94966a1ab32f52",
+    "mtime": 1796733813.0143445,
+    "seen": 1796733830.2688751,
+    "ast_hash": "52d1e15e3c8554c4142badc82556959d",
     "semantic_hash": ""
   },
   ".claude/agents/frontend-dev.md": {
-    "mtime": 1796689472.4650872,
-    "seen": 1796689557.4615097,
-    "ast_hash": "9b58eb5c22788a78736c3d4c1ce6f055",
+    "mtime": 1796733813.016345,
+    "seen": 1796733830.2688758,
+    "ast_hash": "fd10231c58f81c468b8a82661f0faf97",
     "semantic_hash": ""
   },
   ".claude/agents/qa-engineer.md": {
-    "mtime": 1796689472.4650872,
-    "seen": 1796689557.4615107,
-    "ast_hash": "6a742ac78f2cbbd22d70099d9f0f346b",
+    "mtime": 1796733813.0187168,
+    "seen": 1796733830.2688768,
+    "ast_hash": "fc31ddb82b0adae0da205a40b633a324",
     "semantic_hash": ""
   },
   ".claude/agents/team-lead.md": {
-    "mtime": 1796689472.4650872,
-    "seen": 1796689557.4615114,
-    "ast_hash": "87bd10a8b0bed1bc68d768c0b8ef8274",
+    "mtime": 1796733813.0197225,
+    "seen": 1796733830.2688775,
+    "ast_hash": "c848a3cb3cf648f8dd0c706ebcd1d517",
     "semantic_hash": ""
   },
   ".claude/team/README.md": {
-    "mtime": 1796689537.8785498,
-    "seen": 1796689557.461512,
-    "ast_hash": "6e228f891ec2dca148738e87f1497822",
+    "mtime": 1796733813.02072,
+    "seen": 1796733830.2688787,
+    "ast_hash": "679d8ab40a9024a3b82b41d4eec10bc6",
     "semantic_hash": ""
   },
   "docs/adr/0012-roles-and-permissions.md": {
@@ -1608,15 +1608,15 @@
     "semantic_hash": ""
   },
   ".claude/team/activity.py": {
-    "mtime": 1796689506.1351194,
-    "seen": 1796689557.4613132,
-    "ast_hash": "5172d51e166ffdac63640f9dc44f0e92",
+    "mtime": 1796732806.674805,
+    "seen": 1796733830.2686732,
+    "ast_hash": "a0f09259a4813676eef0871d1aeeb3e3",
     "semantic_hash": ""
   },
   ".claude/team/tests/test_activity.py": {
-    "mtime": 1796689506.1351194,
-    "seen": 1796689557.4613175,
-    "ast_hash": "1e4f3a06cd94e2b0d5ad3c1c3f721bf6",
+    "mtime": 1796732806.674805,
+    "seen": 1796733830.2686784,
+    "ast_hash": "d7fba8f1e34ad3d2be27330828365335",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {

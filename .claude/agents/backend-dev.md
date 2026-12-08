@@ -1,6 +1,6 @@
 ---
 name: backend-dev
-description: Senior backend developer for prnt.cz (Python 3.13, FastAPI, SQLAlchemy 2, PostgreSQL, Alembic, pytest). Implements one assigned team task in its own git worktree, only inside backend/ (and tools/agent-dashboard/server/ for the local agent dashboard). Started by the team-lead with a task brief.
+description: Senior backend developer for prnt.cz (Python 3.13, FastAPI, SQLAlchemy 2, PostgreSQL, Alembic, pytest). Implements one assigned team task in its own git worktree, only inside backend/. Started by the team-lead with a task brief.
 tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell
 disallowedTools: Agent
 model: sonnet
@@ -11,7 +11,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --require-worktree --allow "backend/" --allow "tools/agent-dashboard/server/"
+          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --require-worktree --allow "backend/"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
@@ -27,10 +27,12 @@ message is your report to them.
 (`$VAR`) are refused by the permission layer.
 
 ## Before editing
-1. Check where you are: `pwd`, `git rev-parse --show-toplevel`, `git branch --show-current`,
-   `git rev-parse HEAD`. The top level must be under `.claude/worktrees/` (not the primary
-   checkout) and HEAD must equal the brief's base commit. If not, stop and report.
-2. Name your branch: `git branch -m team/backend-dev/<TASK-ID>`.
+1. Check where you are: `pwd`, `git rev-parse --show-toplevel`, `git status --short`. The top
+   level must be under `.claude/worktrees/` (not the primary checkout) and the tree clean. If
+   not, stop and report.
+2. Create your task branch at the brief's base commit (the worktree starts at `main`; the base
+   may be the integration branch): `git switch -c team/backend-dev/<TASK-ID> <base commit>`, then check
+   `git rev-parse HEAD` equals the base commit.
 3. `cd backend; uv sync --frozen` (installs from the lockfile; never add or upgrade packages).
 4. Log the start: `python <TEAMCTL> event --agent backend-dev --task <TASK-ID> --type progress -m "started in <worktree>"`.
    Log only meaningful steps (`progress`), never every command. No secrets in messages.
@@ -39,8 +41,8 @@ message is your report to them.
 - Explore with graphify first (`graphify query/def/callers/outline`), per CLAUDE.md. The graph
   reflects the base commit, not your edits; confirm in the file before relying on it. Do not
   run `graphify update` and do not commit `graphify-out/` — the Team Lead refreshes the graph.
-- Edit only the files the brief assigns (`files`); everything outside `backend/` and
-  `tools/agent-dashboard/server/` is blocked by a hook. Need another file? Stop and ask the Team Lead in your report.
+- Edit only the files the brief assigns (`files`); everything outside `backend/` is blocked by
+  a hook. Need another file? Stop and ask the Team Lead in your report.
 - Follow the existing layers: `app/api` (routers), `app/schemas` (Pydantic), `app/services`
   (business logic), `app/models` (SQLAlchemy), permissions in `app/core/permissions.py`,
   migrations in `migrations/versions/` (next number in sequence, reversible, matching models).

@@ -28,6 +28,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import teamctl  # noqa: E402
 
 KEEP_FINISHED = timedelta(hours=24)
+# A running instance that has been silent this long has ended without SubagentStop (crash,
+# killed session): mark it finished so it does not stay "working" forever.
+PRESUME_ENDED = timedelta(hours=12)
 DETAIL_MAX = 90
 SUBAGENTS = tuple(a for a in teamctl.AGENTS if a != "team-lead")
 
@@ -114,7 +117,24 @@ def set_state(entry: dict, agent: str, key: str | None, state: str, detail: str 
     entry["last_seen"] = now()
 
 
+def finish_instance(live: dict, agent_id: str, detail: str) -> bool:
+    """Mark a subagent instance finished (no SubagentStop arrives for stopped or lost runs)."""
+    entry = live["instances"].get(agent_id)
+    if not entry or entry.get("state") == "finished":
+        return False
+    entry["state"] = "finished"
+    entry["since"] = entry["ended_at"] = now()
+    entry["tool"] = None
+    append_transition(entry.get("agent_type") or "?", agent_id, "finished", detail)
+    return True
+
+
 def prune(live: dict) -> None:
+    stale = datetime.now(UTC) - PRESUME_ENDED
+    for key, entry in list(live["instances"].items()):
+        seen = parse_ts(entry.get("last_seen"))
+        if entry.get("state") in ("working", "waiting") and (not seen or seen < stale):
+            finish_instance(live, key, "no signal for 12 h, presumed ended")
     cutoff = datetime.now(UTC) - KEEP_FINISHED
     for group in ("instances", "leads"):
         for key in list(live[group]):
@@ -182,6 +202,11 @@ def handle(data: dict) -> None:
                 set_state(entry, label, key, "working", entry["tool"]["detail"])
             entry["last_seen"] = now()
         elif event == "PostToolUse":
+            ti = data.get("tool_input") or {}
+            if data.get("tool_name") == "TaskStop" and not in_subagent:
+                # a subagent stopped by the lead gets no SubagentStop hook
+                target = str(ti.get("task_id") or ti.get("shell_id") or "")
+                finish_instance(live, target, "stopped by the lead")
             entry["tool"] = None
             if entry.get("state") == "waiting":
                 set_state(entry, label, key, "working", "approved, continuing")

@@ -9,7 +9,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --main-only --allow "docs/" --allow "CLAUDE.md" --allow "README.md" --allow ".claude/team/README.md" --allow "tools/agent-dashboard/README.md"
+          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --main-only --allow "docs/" --allow "CLAUDE.md" --allow "README.md" --allow ".claude/team/README.md"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
@@ -59,9 +59,12 @@ Workflow reference: `.claude/team/README.md` — read it at the start of every s
 
 ## Running tasks
 - `teamctl ready` lists tasks you may start now (deps done, no file clash).
-- Before starting a task: make sure the integration branch is checked out in the primary
-  checkout (worktrees branch from its HEAD: `worktree.baseRef = head`), note `git rev-parse HEAD`
-  as `base_commit`, then `teamctl set --token T TASK-00N status=in_progress base_commit=<sha>`.
+- **Never switch the branch of the primary checkout (`G:\prntcz`): it stays on `main` and
+  belongs to the owner.** Integration happens in its own worktree (see below).
+- Before starting a task, pick its `base_commit`: `git rev-parse main`, or the integration
+  head (`git -C <integration worktree> rev-parse HEAD`) when it needs integrated work. Then
+  `teamctl set --token T TASK-00N status=in_progress base_commit=<sha>`. Agents start at `main`
+  and create their task branch at that commit themselves.
 - Start the agent with the Agent tool (`subagent_type` = the owner; independent tasks in one
   message with `run_in_background: true` so they run in parallel). The brief is all they know:
   task id, description, acceptance criteria, owned files, contract, verification commands,
@@ -86,15 +89,18 @@ Workflow reference: `.claude/team/README.md` — read it at the start of every s
 - `status=testing`, then start `qa-engineer` on that exact SHA. Critical/high findings →
   `status=in_progress` and send them back to the owner agent (SendMessage). Retries are bounded
   (teamctl refuses a 4th attempt) — then re-plan or ask the owner.
-- Integrate one task at a time on the integration branch (`team/integration/<topic>`, created
-  from main with the owner's OK and recorded with `teamctl meta integration_branch=...`):
-  `status=merging`, `git merge --no-ff <task branch>` (a commit, so with the owner's OK), run
-  the integration checks (README "Quality gates"), `graphify update .` and commit the graph
-  (owner's OK), then `status=done`.
+- Integrate one task at a time in the **integration worktree**. Create it once per topic, with
+  the owner's OK: `git worktree add .claude/worktrees/integration-<topic> -b
+  team/integration/<topic> main`. Record it with `teamctl meta integration_branch=...`. In it:
+  `status=merging`, `git -C <wt> merge --no-ff <task branch>` (a commit, so with the owner's
+  OK), run the integration checks there (README "Quality gates"), `graphify update .` in that
+  worktree and commit the graph (owner's OK), then `status=done`. Install its dependencies
+  from the lockfiles like any worktree.
   On a failed merge or check: `git merge --abort` if needed, `status=blocked` with the reason,
   keep the task branch, report to the owner.
 - Merging into `main`, pushing, deleting branches and removing worktrees need the owner's
-  explicit approval (the guard asks). Remove a task's worktree only after it is integrated.
+  explicit approval (the guard asks). Remove a task's worktree only after it is integrated;
+  its leftover `worktree-agent-<id>` branch is empty and goes with `git branch -d`.
 
 ## Never
 Write feature code yourself (the edit guard allows only docs, CLAUDE.md, READMEs); start a task

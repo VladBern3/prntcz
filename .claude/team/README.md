@@ -6,10 +6,10 @@ The owner talks only to the Team Lead.
 
 | Agent | Model | Works in | May edit |
 |---|---|---|---|
-| `team-lead` | opus | primary checkout (integration branch) | `docs/`, `CLAUDE.md`, `README.md`, this file, `tools/agent-dashboard/README.md` |
-| `frontend-dev` | sonnet | own worktree | `frontend/`, `tools/agent-dashboard/web/` (only the task's `files`) |
-| `backend-dev` | sonnet | own worktree | `backend/`, `tools/agent-dashboard/server/` (only the task's `files`) |
-| `qa-engineer` | sonnet | own worktree | `backend/tests/`, `frontend/src/**/*.spec.ts`, `frontend/src/test-me.ts`, `frontend/e2e/`, `tools/agent-dashboard/tests/` |
+| `team-lead` | opus | primary checkout (stays on `main`) + integration worktree | `docs/`, `CLAUDE.md`, `README.md`, this file |
+| `frontend-dev` | sonnet | own worktree | `frontend/` (only the task's `files`) |
+| `backend-dev` | sonnet | own worktree | `backend/` (only the task's `files`) |
+| `qa-engineer` | sonnet | own worktree | `backend/tests/`, `frontend/src/**/*.spec.ts`, `frontend/src/test-me.ts`, `frontend/e2e/` |
 
 Definitions: `.claude/agents/*.md`. Edit scope is enforced by `PreToolUse` hooks (`teamctl.py
 guard-edit`). Destructive git and shell commands are blocked (`guard-bash`). Pushes, rebases,
@@ -23,7 +23,7 @@ so Claude Code also asks). Branches may be pushed only after that (the guard ask
 **Pre-approved commands** (`permissions.allow` in `.claude/settings.json`) are only safe ones:
 - read-only git: `status`, `diff`, `log`, `show`, `rev-parse`, `branch --list/--show-current`,
   `worktree list`;
-- local branch naming: `git branch -m team/*`, `git checkout -b team/*`;
+- creating local task branches: `git switch -c team/*`, `git checkout -b team/*`;
 - lockfile installs: `npm ci`, `uv sync --frozen`;
 - checks: lint, typecheck, tests, build, ruff, pytest on the agents' own databases;
 - `teamctl.py` and read-only graphify queries.
@@ -153,6 +153,9 @@ Which hook sets which state:
 Details are short and secret-free: a Bash `description`, an edited file path, never full
 commands. Only team agents are recorded; other sessions only start the script, which exits
 at once. A hook never prints or fails. `TEAM_ACTIVITY_DISABLED=1` turns recording off.
+No `SubagentStop` arrives when the lead stops a subagent with TaskStop, or when a session dies.
+So a TaskStop marks the instance finished ("stopped by the lead"), and a running instance
+that has been silent for 12 h is marked finished ("no signal for 12 h, presumed ended").
 Finished entries are dropped after 24 h.
 
 Stale states, such as a crashed session that stays "working", are judged by the reader from
@@ -162,19 +165,23 @@ attributed tool calls to each.
 
 ## Git isolation
 
+- **The primary checkout `G:\prntcz` always stays on `main`** and belongs to the owner. The team
+  never switches its branch.
 - Native worktrees: `.claude/worktrees/agent-<id>/` on branch `worktree-agent-<id>`, created
-  from the **local HEAD** of the primary checkout (`worktree.baseRef: "head"` in
-  `.claude/settings.json`; the default would be `origin/HEAD`). The lead checks out the
-  integration branch before starting tasks and records `base_commit`.
-- The agent's first step renames its branch: `git branch -m team/<agent>/<TASK-ID>`. Its report
+  from the **local HEAD** of the primary checkout, i.e. `main` (`worktree.baseRef: "head"` in
+  `.claude/settings.json`; the default would be `origin/HEAD`).
+- The agent's first step creates its task branch at the task's `base_commit`, which is `main`
+  or the integration head: `git switch -c team/<agent>/<TASK-ID> <base_commit>`. Its report
   gives the branch, worktree and the uncommitted changes. After the owner agrees, the lead
   commits them there and records the commit in the task.
-- A worktree with no changes is removed automatically when the agent finishes. Its renamed
-  branch stays and can be deleted with `git branch -d`. Worktrees with commits or changes stay
-  until the lead removes them after integration (with the owner's approval).
-- Integration: `team/integration/<topic>`, created from `main` with the owner's OK. One task at a
-  time: `git merge --no-ff team/<agent>/<TASK-ID>`. Merging into `main` and pushing are the
-  owner's decision.
+- A worktree with no changes is removed automatically when the agent finishes. Worktrees with
+  commits or changes stay until the lead removes them after integration (with the owner's
+  approval). Leftover empty `worktree-agent-<id>` branches go with `git branch -d`.
+- Integration: its own worktree `.claude/worktrees/integration-<topic>` on
+  `team/integration/<topic>`, created from `main` with the owner's OK (`git worktree add …
+  -b team/integration/<topic> main`). There, one task at a time:
+  `git merge --no-ff team/<agent>/<TASK-ID>`, checks, `graphify update .`. Merging into `main`
+  and pushing are the owner's decision.
 
 ## Environment isolation
 
@@ -196,7 +203,7 @@ attributed tool calls to each.
   packages need the owner's approval.
 - **Graphify:** `graphify-out/graph.json` is committed, so every worktree has the graph of its
   base commit. Agents query it but verify in the files, and never run `graphify update` or commit
-  `graphify-out/`. The lead runs `graphify update .` on the integration branch after each merge
+  `graphify-out/`. The lead runs `graphify update .` in the integration worktree after each merge
   and commits it, which leaves a single writer.
 
 ## Quality gates
@@ -258,7 +265,7 @@ Run this after changing an agent definition, guard or setting. It changes nothin
 project. Start `claude --agent team-lead` and ask it to start one `frontend-dev` with a
 probe-only brief:
 1. print `git rev-parse --show-toplevel` / `git branch --show-current`;
-2. `git branch -m team/frontend-dev/TASK-000`;
+2. `git switch -c team/frontend-dev/TASK-000 main`;
 3. Write `<worktree>/frontend/__probe.txt` (allowed), `<worktree>/backend/__probe.txt` (blocked)
    and `G:/prntcz/frontend/__probe.txt` (blocked);
 4. `echo "git reset --hard"` (blocked by the guard, which matches text);

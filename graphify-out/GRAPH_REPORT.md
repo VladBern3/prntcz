@@ -1,17 +1,17 @@
 # Graph Report - prntcz  (2026-12-08)
 
 ## Corpus Check
-- 241 files · ~120,876 words
+- 241 files · ~121,375 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: (none) 9, .example 2, .ini 1)
 
 ## Summary
-- 2744 nodes · 6387 edges · 143 communities (119 shown, 24 thin omitted)
+- 2749 nodes · 6403 edges · 140 communities (117 shown, 23 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 245 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `222062bc`
+- Built from commit: `87fbdf3f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -36,7 +36,7 @@
 - knowledge/README.md
 - uuid
 - prnt-backend
-- services/orders.py
+- Principal
 - test_chat.py
 - services/catalog.py
 - DesignerView.vue
@@ -47,18 +47,17 @@
 - api/chat.py
 - ProposalCard.vue
 - AdminKnowledgeView.vue
-- test_health.py
+- health.py
 - ChatWidget.vue
-- test_rag.py
+- ingest.py
 - AdminKnowledgeDocView.vue
 - server.py
-- guards.py
-- deps.py
+- config.py
+- vitest
 - observability.py
 - Base
 - environment
 - sqlalchemy
-- test_catalog.py
 - backend
 - auth.py
 - StudioView.vue
@@ -72,44 +71,45 @@
 - prnter_v1.md
 - test_orders.py
 - Cancellation, returns and complaints
-- vue
+- vue-i18n
 - Artwork preparation and approval
 - Catalogue and customers
 - services/pricing.py
 - Activity
-- Principal
+- get_settings
 - mockups.ts
 - AdminChatView.vue
-- test_guards.py
+- list_orders
 - knowledge_convert.py
 - prnter_v3.md
 - prnter_v2.md
-- judge.py
+- test_eval_fixtures.py
 - volumes
-- api/quotes.py
-- vitest
+- vue-router
+- vue
 - api/knowledge.py
 - geometry.ts
 - prnter_v4.md
 - _FakeStream
 - prnter_v5.md
-- test_disconnect_mid_answer_stores_partial
+- test_retention.py
 - adminer
 - schemas/designs.py
 - ApiStatus.vue
 - StudioView.vue
-- FakeLLM
+- upload
 - M3 — RAG (Qdrant)
 - post
-- get_settings
+- warmup.py
 - AdminUsersView.vue
-- OriginCheckMiddleware
 - main.py
+- deps.py
+- test_health.py
 - services/admin_chats.py
 - Operations runbook
-- chat
+- sse.ts
 - M6 — Caching
-- pdf_to_knowledge.py
+- make_assets.py
 - M8 — Production hardening, part 1
 - prnter_v6.md
 - M9 — Orders + admin order desk
@@ -121,35 +121,31 @@
 - backup.sh
 - ADR 0011 — Knowledge base edited in the admin
 - evals.py
-- M10 — My Studio
+- Milestone checklist
 - M11 — Visual design (Juice homepage)
 - M2 — prnter chat + tracing
-- RequestIdMiddleware
 - M7 — MCP server
 - calculate_quote
 - knowledge_import_v1.md
 - ADR 0007 — Caching: provider prompt cache, catalog in the prefix, query vectors
-- scan_input
-- ok
+- create_app
+- ProposalCard.spec.ts
+- resize.ts
 - teamctl.py
-- test_admin_chats.py
-- M14 — Roles and permissions
+- Settings
+- QueryCache
 - ADR 0009 — Production hardening, part 1: start-up, retention, erasure, backups, AI metrics
 - ADR 0010 — Orders and the admin order desk
-- chat
+- LocalStorage
 - team-lead.md
 - backend-dev.md
-- ADR 0005 — prnter tools, agent loop and permissions
+- RateLimiter
 - M4 — Tools + permissions
-- M12 — Admin: prnter chat review
+- ADR 0001 — Stack and milestone order
 - frontend-dev.md
 - ADR 0012 — Roles and permissions
-- M5 — Prompt-injection defence + evals
+- setSize
 - qa-engineer.md
-- M13 — Knowledge base in the admin
-- Milestone checklist
-- _system_blocks
-- OutputCheck
 
 ## God Nodes (most connected - your core abstractions)
 1. `get_settings()` - 102 edges
@@ -178,27 +174,27 @@
 ## Import Cycles
 - None detected.
 
-## Communities (143 total, 24 thin omitted)
+## Communities (140 total, 23 thin omitted)
 
 ### Community 0 - "test_mcp.py"
-Cohesion: 0.07
-Nodes (28): NoInput, main(), build_server(), _DomainTool, IdentityError, _json(), principal_for(), call() (+20 more)
+Cohesion: 0.06
+Nodes (27): main(), build_server(), _DomainTool, IdentityError, _json(), principal_for(), call(), owner() (+19 more)
 
 ### Community 1 - "conftest.py"
-Cohesion: 0.13
-Nodes (9): get_engine(), get_session(), _session_factory(), admin(), guest(), migrated_db(), new_client(), upload() (+1 more)
+Cohesion: 0.22
+Nodes (5): admin(), guest(), new_client(), upload(), _upload()
 
 ### Community 2 - "package.json"
 Cohesion: 0.05
-Nodes (51): dependencies, @fontsource/archivo@^5.3.1, @fontsource/arimo@^5.3.1, konva@^10.13.0, pinia@^4.1.0, vue@^3.5.46, vue-i18n@^11.4.26, vue-router@^5.6.1 (+43 more)
+Nodes (49): dependencies, @fontsource/archivo@^5.3.1, @fontsource/arimo@^5.3.1, konva@^10.13.0, pinia@^4.1.0, vue@^3.5.46, vue-i18n@^11.4.26, vue-router@^5.6.1 (+41 more)
 
 ### Community 3 - "backend"
 Cohesion: 0.05
 Nodes (41): defaults, env, runs-on, services, steps, run, DATABASE_URL, POSTGRES_DB (+33 more)
 
 ### Community 4 - "services/chat.py"
-Cohesion: 0.11
-Nodes (13): canary(), load(), Prompt, _sse(), add_user_message(), ConversationFullError, ConversationOutdatedError, create_conversation() (+5 more)
+Cohesion: 0.17
+Nodes (12): ChatMessage, Conversation, add_user_message(), ConversationFullError, ConversationOutdatedError, create_conversation(), get_conversation(), _history() (+4 more)
 
 ### Community 5 - "7. Implementation milestones"
 Cohesion: 0.07
@@ -217,8 +213,8 @@ Cohesion: 0.12
 Nodes (16): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, noEmit, noFallthroughCasesInSwitch (+8 more)
 
 ### Community 9 - "models/__init__.py"
-Cohesion: 0.11
-Nodes (17): Base, Conversation, Asset, Design, DesignRevision, Feedback, OwnedMixin, AuthSession (+9 more)
+Cohesion: 0.09
+Nodes (20): Base, PrintArea, Product, Variant, Asset, Design, DesignRevision, Feedback (+12 more)
 
 ### Community 10 - "compilerOptions"
 Cohesion: 0.17
@@ -226,27 +222,27 @@ Nodes (11): compilerOptions, allowArbitraryExtensions, erasableSyntaxOnly, noFal
 
 ### Community 11 - "types.ts"
 Cohesion: 0.05
-Nodes (39): AdminOrderDetail, AdminOrderSummary, ChatFlag, ChatList, ChatSort, ChatSummary, DeliveryMethod, FieldError (+31 more)
+Nodes (42): AdminOrderDetail, AdminOrderSummary, ChatFlag, ChatList, ChatSort, ChatSummary, DeliveryMethod, DesignDocument (+34 more)
 
 ### Community 12 - "services/knowledge.py"
-Cohesion: 0.13
-Nodes (30): KnowledgeDocument, ChunkChange, IndexReport, KnowledgeSummary, _actor_email(), archive(), _audit(), bump() (+22 more)
+Cohesion: 0.12
+Nodes (31): DocumentError, KnowledgeDocument, IndexReport, _actor_email(), archive(), _audit(), bump(), _chunks() (+23 more)
 
 ### Community 16 - "evals/README.md"
 Cohesion: 0.50
 Nodes (3): AI evaluations, Baselines, Running
 
 ### Community 19 - "uuid"
-Cohesion: 0.10
-Nodes (9): main(), hash_password(), test_unknown_conversation_404(), login(), _login(), test_cli_set_role(), test_customers_and_guests_have_no_admin_access(), test_permission_matrix_is_monotonic() (+1 more)
+Cohesion: 0.08
+Nodes (14): main(), has(), is_staff(), Permission, permissions(), hash_password(), get_session(), _session_factory() (+6 more)
 
-### Community 22 - "services/orders.py"
-Cohesion: 0.06
-Nodes (28): get_order(), list_orders(), my_order(), my_orders(), order_asset(), place_order(), update_order(), not_found() (+20 more)
+### Community 22 - "Principal"
+Cohesion: 0.12
+Nodes (16): ensure_owner(), is_owner(), not_found(), Principal, OrderOut, admin_asset(), admin_get(), admin_list() (+8 more)
 
 ### Community 23 - "test_chat.py"
-Cohesion: 0.16
-Nodes (19): _Boom, events(), new_conv(), send(), test_assistant_meta_recorded(), test_catalog_block_is_deterministic_and_has_no_prices(), test_conversation_full(), test_conversation_survives_sign_up() (+11 more)
+Cohesion: 0.11
+Nodes (27): _system_blocks(), _Boom, events(), llm(), same_session(), new_conv(), _reset_limiter(), send() (+19 more)
 
 ### Community 24 - "services/catalog.py"
 Cohesion: 0.16
@@ -261,60 +257,60 @@ Cohesion: 0.18
 Nodes (14): container, drawGarment(), emit, fallbackRect(), images, loadImage(), props, render() (+6 more)
 
 ### Community 27 - "test_agent.py"
-Cohesion: 0.20
-Nodes (17): FakeStep, ask(), _Empty, events(), make_design(), principal_of(), test_design_change_is_proposed_not_applied(), test_design_tools_without_open_design() (+9 more)
+Cohesion: 0.13
+Nodes (25): FakeLLM, FakeStep, ask(), chat(), _Empty, events(), make_design(), principal_of() (+17 more)
 
 ### Community 29 - "test_designs.py"
 Cohesion: 0.14
 Nodes (21): placement_fits(), create(), doc(), _p(), test_create_get_update_flow(), test_embroidery_allowed_on_every_tshirt_area(), test_extra_fields_rejected(), test_foreign_asset_is_rejected() (+13 more)
 
 ### Community 30 - "vue-i18n"
-Cohesion: 0.06
-Nodes (39): ADMIN_HOST, adminBase(), adminHref(), isAdminHost(), shopHref(), Permission, email, initial (+31 more)
+Cohesion: 0.11
+Nodes (21): ADMIN_HOST, adminBase(), adminHref(), isAdminHost(), shopHref(), bare, NAV, onAdminHost (+13 more)
 
 ### Community 31 - "api/chat.py"
 Cohesion: 0.09
-Nodes (17): LLM, ConversationOut, create_session(), _default_llm(), get_llm(), get_messages(), get_retriever(), get_toolset() (+9 more)
+Nodes (15): _close_when_idle(), ConversationOut, create_session(), _default_llm(), get_llm(), get_messages(), get_toolset(), MessageIn (+7 more)
 
 ### Community 32 - "ProposalCard.vue"
-Cohesion: 0.09
-Nodes (21): Design, DesignDocument, apply(), label(), named(), openDesign, props, qty() (+13 more)
+Cohesion: 0.21
+Nodes (12): apply(), label(), named(), openDesign, props, qty(), State, state (+4 more)
 
 ### Community 33 - "AdminKnowledgeView.vue"
-Cohesion: 0.06
-Nodes (28): ImportResult, IndexReport, KnowledgeDetail, KnowledgeSummary, DETAIL, json(), PREVIEW, stub (+20 more)
+Cohesion: 0.08
+Nodes (22): ImportResult, IndexReport, KnowledgeSummary, busy, category, docs, errorText(), file (+14 more)
 
-### Community 34 - "test_health.py"
-Cohesion: 0.09
-Nodes (19): check_database(), check_knowledge(), check_qdrant(), get_checks(), liveness(), readiness(), create_app(), app() (+11 more)
+### Community 34 - "health.py"
+Cohesion: 0.16
+Nodes (9): check_database(), check_knowledge(), check_qdrant(), get_checks(), liveness(), readiness(), get_engine(), migrated_db() (+1 more)
 
 ### Community 35 - "ChatWidget.vue"
-Cohesion: 0.08
-Nodes (37): busy, conversationId, error, errorKey(), input, KNOWN_ERRORS, log, messages (+29 more)
+Cohesion: 0.11
+Nodes (22): busy, conversationId, error, errorKey(), input, KNOWN_ERRORS, log, messages (+14 more)
 
-### Community 36 - "test_rag.py"
+### Community 36 - "ingest.py"
 Cohesion: 0.07
-Nodes (28): scan_document(), load_directory(), HashEmbedder, _existing_or_empty(), main(), sync(), SyncReport, _esc() (+20 more)
+Nodes (20): scan_document(), Chunk, load_directory(), Embedder, FastEmbedder, get_embedder(), _cos(), evaluate() (+12 more)
 
 ### Community 37 - "AdminKnowledgeDocView.vue"
 Cohesion: 0.09
-Nodes (28): KnowledgeContent, KnowledgePreview, KnowledgeSection, archive(), busy, CHANGE_CLASS, content, dirty (+20 more)
+Nodes (27): KnowledgePreview, KnowledgeSection, archive(), busy, CHANGE_CLASS, content, dirty, discard() (+19 more)
 
 ### Community 38 - "server.py"
-Cohesion: 0.08
-Nodes (13): change_role(), list_users(), User, RoleChange, UserList, UserOut, _can_manage(), change_role() (+5 more)
+Cohesion: 0.09
+Nodes (15): change_role(), list_users(), assignable(), AuthSession, User, RoleChange, UserList, UserOut (+7 more)
 
-### Community 40 - "guards.py"
-Cohesion: 0.22
-Nodes (6): _amount(), _amounts_in(), _grounded_amounts(), leaks_prompt(), _norm(), _words()
+### Community 40 - "config.py"
+Cohesion: 0.07
+Nodes (23): _amount(), _amounts_in(), canary(), check_output(), _decoded_b64(), _grounded_amounts(), leaks_prompt(), _norm() (+15 more)
 
-### Community 41 - "deps.py"
-Cohesion: 0.15
-Nodes (7): current_principal(), optional_principal(), require(), assignable(), has(), Permission, permissions()
+### Community 41 - "vitest"
+Cohesion: 0.06
+Nodes (16): vitest@^5.1.2, @vue/test-utils@^2.6.0, DETAIL, json(), PREVIEW, stub, SUMMARY, json() (+8 more)
 
 ### Community 42 - "observability.py"
-Cohesion: 0.06
-Nodes (23): Completion, customer_text(), estimate_cost_usd(), _last_user_text(), _client(), Generation, mask(), pseudonym() (+15 more)
+Cohesion: 0.11
+Nodes (14): _client(), Generation, mask(), pseudonym(), redact(), shutdown(), start_generation(), test_mask_is_recursive() (+6 more)
 
 ### Community 43 - "Base"
 Cohesion: 0.16
@@ -328,10 +324,6 @@ Nodes (21): environment, ANTHROPIC_API_KEY, CORS_ORIGINS, DATABASE_URL, ENV, FOR
 Cohesion: 0.11
 Nodes (7): downgrade(), upgrade(), upgrade(), upgrade(), downgrade(), upgrade(), upgrade()
 
-### Community 46 - "test_catalog.py"
-Cohesion: 0.14
-Nodes (5): PrintArea, Product, Variant, seed_catalog(), seed_discount_tiers()
-
 ### Community 47 - "backend"
 Cohesion: 0.20
 Nodes (10): build, command, depends_on, ports, volumes, postgres, qdrant, condition (+2 more)
@@ -341,24 +333,24 @@ Cohesion: 0.10
 Nodes (26): Credentials, ensure_guest_session(), erase_my_data(), EraseRequest, EraseResult, login(), logout(), Me (+18 more)
 
 ### Community 49 - "StudioView.vue"
-Cohesion: 0.12
-Nodes (17): Order, areaName(), canOrder(), colorOf(), designs, error, isGuest, loading (+9 more)
+Cohesion: 0.08
+Nodes (23): Order, areaName(), canOrder(), colorOf(), designs, error, isGuest, loading (+15 more)
 
 ### Community 50 - "postgres"
 Cohesion: 0.25
 Nodes (8): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, environment, image, ports, volumes, postgres
 
 ### Community 51 - "test_knowledge.py"
-Cohesion: 0.09
-Nodes (15): ClaudeConverter, ConvertedDoc, FakeConverter, get_converter(), _Item, _Section, LLMError, _map_error() (+7 more)
+Cohesion: 0.12
+Nodes (11): FakeConverter, _Item, _Section, content(), converter(), test_bad_uploads_are_rejected(), test_edit_preview_publish_restore_archive(), test_free_text_cannot_become_a_heading() (+3 more)
 
 ### Community 52 - "M1 — Catalog, identity, designer, feedback"
 Cohesion: 0.33
 Nodes (6): Acceptance tests, Assumptions (synthetic until the owner decides), Checklist ✅, Follow-ups (not blocking), M1 — Catalog, identity, designer, feedback, Plan
 
 ### Community 53 - "retention.py"
-Cohesion: 0.08
-Nodes (19): is_staff(), _delete_owned(), erase(), EraseRefused, _now(), purge(), _remove_files(), get_storage() (+11 more)
+Cohesion: 0.10
+Nodes (13): AssetRejectedError, clean_filename(), create_asset(), sanitize_image(), SanitizedImage, _delete_owned(), erase(), EraseRefused (+5 more)
 
 ### Community 54 - "healthcheck"
 Cohesion: 0.27
@@ -377,16 +369,16 @@ Cohesion: 0.40
 Nodes (4): How to answer, Off-topic questions, Safety, What the app offers today
 
 ### Community 58 - "test_orders.py"
-Cohesion: 0.18
-Nodes (18): FakeStorage, make_design(), order_body(), place(), test_admin_desk_lists_details_and_production_spec(), test_admin_downloads_only_order_logos(), test_admin_endpoints_need_admin(), test_customer_erasure_keeps_the_order_snapshot() (+10 more)
+Cohesion: 0.13
+Nodes (24): chat(), test_chats_are_admin_only(), test_detail_has_traces_and_orders_and_is_audited(), test_list_shows_cost_flags_and_the_customers_orders(), test_old_conversations_are_outside_the_period(), test_unknown_conversation_404(), FakeStorage, make_design() (+16 more)
 
 ### Community 59 - "Cancellation, returns and complaints"
 Cohesion: 0.13
 Nodes (14): Can I cancel my order?, Can I return personalized goods if I change my mind?, Can I use any logo?, Cancellation, returns and complaints, Care and customer support, FAQ and Customer Policies, How do I contact support?, How should I wash decorated clothing? (+6 more)
 
-### Community 60 - "vue"
-Cohesion: 0.05
-Nodes (38): api(), ApiError, Options, session, busy, email, error, password (+30 more)
+### Community 60 - "vue-i18n"
+Cohesion: 0.10
+Nodes (19): locales, { t, locale }, Locale, messages, isHome, route, { t }, year (+11 more)
 
 ### Community 61 - "Artwork preparation and approval"
 Cohesion: 0.14
@@ -397,12 +389,12 @@ Cohesion: 0.15
 Nodes (12): Can customers supply their own garments?, Can I choose a material or size?, Can PRNT.CZ help create or adapt a logo?, Catalogue and customers, Design and production, Products and Services, Source and status notes, What does PRNT.CZ sell? (+4 more)
 
 ### Community 63 - "services/pricing.py"
-Cohesion: 0.16
-Nodes (17): Decoration, QuoteLine, QuoteOut, QuoteRequest, StockLine, StockRequest, FieldError, check_stock() (+9 more)
+Cohesion: 0.11
+Nodes (24): create(), get(), _invalid(), stock(), Decoration, QuoteLine, QuoteOut, QuoteRequest (+16 more)
 
-### Community 65 - "Principal"
-Cohesion: 0.19
-Nodes (14): ensure_owner(), is_owner(), owner_fields(), Principal, create_design(), delete_design(), DesignValidationError, get_design() (+6 more)
+### Community 65 - "get_settings"
+Cohesion: 0.13
+Nodes (22): embedder_loaded(), _esc(), Hit, _ms(), render_context(), Retrieval, retrieve(), get_client() (+14 more)
 
 ### Community 66 - "mockups.ts"
 Cohesion: 0.17
@@ -412,13 +404,13 @@ Nodes (11): PrintArea, Rect, AREA_LAYOUT, areaRectOnPhoto(), areaSide(), Calibra
 Cohesion: 0.10
 Nodes (16): ChatDetail, TurnTrace, DETAIL, json(), stub, SUMMARY, TRACE, chat (+8 more)
 
-### Community 68 - "test_guards.py"
-Cohesion: 0.30
-Nodes (9): check_output(), test_canary_leak_is_blocked(), test_external_links_are_flagged(), test_injection_signals(), test_invented_price_is_flagged(), test_normal_questions_are_not_flagged(), test_prices_from_tools_are_grounded(), test_secrets_are_blocked() (+1 more)
+### Community 68 - "list_orders"
+Cohesion: 0.13
+Nodes (8): get_order(), list_orders(), my_order(), my_orders(), order_asset(), place_order(), update_order(), AdminOrderPatch
 
 ### Community 69 - "knowledge_convert.py"
-Cohesion: 0.12
-Nodes (18): _clip(), Conversion, convert(), Converter, ConvertError, extract_text(), _looks_like_knowledge(), KnowledgeContent (+10 more)
+Cohesion: 0.09
+Nodes (21): ClaudeConverter, _clip(), Conversion, convert(), ConvertedDoc, Converter, ConvertError, extract_text() (+13 more)
 
 ### Community 70 - "prnter_v3.md"
 Cohesion: 0.29
@@ -428,25 +420,25 @@ Nodes (6): Company knowledge, How to answer, Off-topic questions, Safety, Tools,
 Cohesion: 0.33
 Nodes (5): Company knowledge, How to answer, Off-topic questions, Safety, What the app offers today
 
-### Community 72 - "judge.py"
-Cohesion: 0.24
-Nodes (4): judge(), Verdict, test_judge_uses_structured_output(), Decisions
+### Community 72 - "test_eval_fixtures.py"
+Cohesion: 0.12
+Nodes (14): check(), Verdict, test_check_all_and_sources(), test_check_guard_flags(), test_check_rules(), test_check_tools_and_proposals(), test_fixtures_are_well_formed(), test_judge_uses_structured_output() (+6 more)
 
 ### Community 73 - "volumes"
 Cohesion: 0.25
 Nodes (7): name, services, volumes, models, pg_data, qdrant_data, uploads
 
-### Community 74 - "api/quotes.py"
-Cohesion: 0.31
-Nodes (4): create(), get(), _invalid(), stock()
+### Community 74 - "vue-router"
+Cohesion: 0.12
+Nodes (14): json(), mountIt(), ORDER, PRODUCT, busy, email, error, mode (+6 more)
 
-### Community 75 - "vitest"
+### Community 75 - "vue"
 Cohesion: 0.05
-Nodes (47): Me, Role, design(), doc(), proposal, mountAs(), stub, i18n (+39 more)
+Nodes (45): Me, Permission, Role, session, email, initial, open, root (+37 more)
 
 ### Community 76 - "api/knowledge.py"
-Cohesion: 0.11
-Nodes (17): archive(), _conflict(), create_document(), discard_draft(), _doc(), get_document(), import_file(), list_documents() (+9 more)
+Cohesion: 0.09
+Nodes (22): archive(), _conflict(), create_document(), discard_draft(), _doc(), get_document(), import_file(), list_documents() (+14 more)
 
 ### Community 77 - "geometry.ts"
 Cohesion: 0.27
@@ -464,17 +456,17 @@ Nodes (3): _delta(), _FakeStream, stream()
 Cohesion: 0.29
 Nodes (6): Company knowledge, How to answer, Off-topic questions, Safety, Tools, What the app offers today
 
-### Community 81 - "test_disconnect_mid_answer_stores_partial"
-Cohesion: 0.20
-Nodes (5): _close_when_idle(), llm(), same_session(), _reset_limiter(), test_disconnect_mid_answer_stores_partial()
+### Community 81 - "test_retention.py"
+Cohesion: 0.25
+Nodes (9): count(), FakeStorage, make_design(), test_customer_erase_needs_password_and_removes_account(), test_expired_guest_content_is_purged_with_files(), test_guest_can_erase_everything(), test_inactive_conversations_old_quotes_and_feedback(), test_live_guest_and_user_content_stay() (+1 more)
 
 ### Community 82 - "adminer"
 Cohesion: 0.29
 Nodes (7): depends_on, environment, image, ports, profiles, ADMINER_DEFAULT_SERVER, adminer
 
 ### Community 85 - "schemas/designs.py"
-Cohesion: 0.22
-Nodes (11): create(), delete(), get(), _invalid(), list_mine(), update(), DesignCreate, DesignDocument (+3 more)
+Cohesion: 0.12
+Nodes (21): create(), delete(), get(), _invalid(), list_mine(), update(), owner_fields(), DesignCreate (+13 more)
 
 ### Community 86 - "ApiStatus.vue"
 Cohesion: 0.24
@@ -484,29 +476,33 @@ Nodes (8): ComponentState, fetchReadiness(), OverallState, Readiness, badge, con
 Cohesion: 0.04
 Nodes (45): DiscountTier, OrderStatus, Product, COLORS, { t }, formatPrice(), useLocalized(), error (+37 more)
 
-### Community 88 - "FakeLLM"
-Cohesion: 0.36
-Nodes (7): FakeLLM, set_llm(), test_llm_error_event_and_recovery(), test_refusal_replaces_partial_output(), _send(), test_clean_answer_passes(), test_leaking_answer_is_replaced_and_logged()
+### Community 88 - "upload"
+Cohesion: 0.20
+Nodes (3): AssetOut, content(), upload()
 
 ### Community 89 - "M3 — RAG (Qdrant)"
 Cohesion: 0.40
 Nodes (5): Acceptance tests, Checklist ✅, Follow-ups (not blocking), M3 — RAG (Qdrant), Plan
 
 ### Community 90 - "post"
-Cohesion: 0.14
-Nodes (17): AssetRejectedError, clean_filename(), create_asset(), sanitize_image(), SanitizedImage, png_bytes(), post(), test_decompression_bomb_is_rejected() (+9 more)
+Cohesion: 0.30
+Nodes (12): png_bytes(), post(), test_decompression_bomb_is_rejected(), test_filename_is_sanitized(), test_gif_is_rejected(), test_jpeg_is_reencoded_to_png(), test_metadata_and_trailing_payload_are_stripped(), test_renamed_non_image_is_rejected() (+4 more)
 
-### Community 91 - "get_settings"
-Cohesion: 0.06
-Nodes (19): Embedder, embedder_loaded(), FastEmbedder, get_embedder(), QueryCache, _cos(), evaluate(), main() (+11 more)
+### Community 91 - "warmup.py"
+Cohesion: 0.09
+Nodes (10): KnowledgeState, run(), start(), lifespan(), completion_of(), _pct(), summary(), turn_cost_usd() (+2 more)
 
 ### Community 93 - "AdminUsersView.vue"
-Cohesion: 0.12
-Nodes (16): AssignableRole, BADGE, busy, data, filter, loadError, notice, pending (+8 more)
+Cohesion: 0.08
+Nodes (24): api(), ApiError, Options, AssignableRole, BADGE, busy, data, filter (+16 more)
 
-### Community 95 - "main.py"
+### Community 95 - "deps.py"
 Cohesion: 0.07
-Nodes (7): AssetOut, content(), upload(), FeedbackAck, FeedbackIn, submit(), normalize_phone()
+Nodes (12): current_principal(), optional_principal(), require(), FeedbackAck, FeedbackIn, submit(), normalize_phone(), AdminOrderDetail (+4 more)
+
+### Community 96 - "test_health.py"
+Cohesion: 0.27
+Nodes (7): _fail(), _ok(), test_database_outage_is_not_ready(), test_error_details_are_not_leaked(), test_knowledge_start_up_degrades_but_stays_ready(), test_qdrant_outage_degrades_but_stays_ready(), test_ready_when_all_components_ok()
 
 ### Community 97 - "services/admin_chats.py"
 Cohesion: 0.13
@@ -516,9 +512,9 @@ Nodes (16): ChatDetail, ChatList, ChatMessageOut, ChatSummary, ChatTotals, Linke
 Cohesion: 0.25
 Nodes (7): Backups, Data retention and erasure, Deploy and rollback, Incident playbooks, Monitoring, Operations runbook, Release gates
 
-### Community 99 - "chat"
-Cohesion: 0.29
-Nodes (3): chat(), _reset_limiter(), same_session()
+### Community 99 - "sse.ts"
+Cohesion: 0.27
+Nodes (8): Msg, ChatEvent, EVENTS, parseBlock(), Proposal, Source, SSEParser, streamChat()
 
 ### Community 100 - "M6 — Caching"
 Cohesion: 0.40
@@ -538,11 +534,11 @@ Nodes (5): Acceptance tests, Checklist ✅, Follow-ups (not blocking), M9 — Or
 
 ### Community 105 - "parse_document"
 Cohesion: 0.14
-Nodes (13): Chunk, DocumentError, parse_document(), flush(), parse_front_matter(), slugify(), split_front_matter(), _unique() (+5 more)
+Nodes (14): parse_document(), flush(), parse_front_matter(), slugify(), split_front_matter(), _unique(), HashEmbedder, doc() (+6 more)
 
 ### Community 106 - "base.py"
-Cohesion: 0.09
-Nodes (23): _add(), AgentEvent, _limit(), _ms(), _release(), run_agent(), check(), ToolCall (+15 more)
+Cohesion: 0.12
+Nodes (14): _add(), AgentEvent, _limit(), _ms(), _release(), run_agent(), LLM, _error() (+6 more)
 
 ### Community 107 - "Agent team"
 Cohesion: 0.14
@@ -553,20 +549,20 @@ Cohesion: 0.67
 Nodes (3): MSYS_NO_PATHCONV, psql_in(), restore.sh script
 
 ### Community 109 - "milestones.md"
-Cohesion: 0.07
-Nodes (22): ADR 0001 — Stack and milestone order, Consequences, Context, Decisions, Milestone order (AI-first, replaces plan §7 ordering), Readiness policy, ADR 0003 — prnter chat: LLM adapter, streaming and tracing, Consequences (+14 more)
+Cohesion: 0.10
+Nodes (14): ADR 0003 — prnter chat: LLM adapter, streaming and tracing, Consequences, Context, ADR 0004 — RAG over the owner's knowledge base, Consequences, Context, Decisions, ADR 0005 — prnter tools, agent loop and permissions (+6 more)
 
 ### Community 111 - "ADR 0011 — Knowledge base edited in the admin"
 Cohesion: 0.40
 Nodes (4): ADR 0011 — Knowledge base edited in the admin, Consequences, Context, Decisions
 
 ### Community 112 - "evals.py"
-Cohesion: 0.10
-Nodes (27): main(), run_config(), eval_guest(), main(), make_design(), _retrieval(), run_case(), run_suite() (+19 more)
+Cohesion: 0.08
+Nodes (29): main(), run_config(), eval_guest(), main(), make_design(), _retrieval(), run_case(), run_suite() (+21 more)
 
-### Community 113 - "M10 — My Studio"
-Cohesion: 0.40
-Nodes (5): Acceptance tests, Checklist ✅, Follow-ups (not blocking), M10 — My Studio, Plan
+### Community 113 - "Milestone checklist"
+Cohesion: 0.08
+Nodes (26): Acceptance tests, Acceptance tests, Acceptance tests, Acceptance tests, Acceptance tests, Checklist ✅, Checklist ✅, Follow-ups (not blocking) (+18 more)
 
 ### Community 114 - "M11 — Visual design (Juice homepage)"
 Cohesion: 0.29
@@ -582,27 +578,31 @@ Nodes (4): Acceptance tests, Checklist ✅, Follow-ups (not blocking), M7 — MC
 
 ### Community 118 - "calculate_quote"
 Cohesion: 0.14
-Nodes (19): ToolError, ToolResult, calculate_quote(), check_stock(), _current_design(), _czk(), DesignChangeInput, get_catalog() (+11 more)
+Nodes (20): ToolError, ToolResult, calculate_quote(), check_stock(), _current_design(), _czk(), DesignChangeInput, get_catalog() (+12 more)
 
 ### Community 120 - "ADR 0007 — Caching: provider prompt cache, catalog in the prefix, query vectors"
 Cohesion: 0.33
 Nodes (5): ADR 0007 — Caching: provider prompt cache, catalog in the prefix, query vectors, Consequences, Context, Known limitation: cross-turn prefix, Measurement (`python -m app.ai.cachebench`, 2026-12-07)
 
-### Community 121 - "scan_input"
-Cohesion: 0.50
-Nodes (3): _decoded_b64(), scan_input(), test_base64_hidden_instructions()
+### Community 121 - "create_app"
+Cohesion: 0.28
+Nodes (5): create_app(), app(), make_client(), _make(), test_ready_against_real_services()
+
+### Community 122 - "ProposalCard.spec.ts"
+Cohesion: 0.28
+Nodes (5): Design, design(), doc(), proposal, useOpenDesign
+
+### Community 123 - "resize.ts"
+Cohesion: 0.33
+Nodes (7): panelSize, clampSize(), DEFAULT_SIZE, MIN_SIZE, parseSize(), Size, VP
 
 ### Community 124 - "teamctl.py"
 Cohesion: 0.05
-Nodes (63): test_fixtures_are_well_formed(), append_transition(), handle(), live_path(), load_live(), main(), now(), parse_ts() (+55 more)
+Nodes (63): append_transition(), finish_instance(), handle(), live_path(), load_live(), main(), now(), parse_ts() (+55 more)
 
-### Community 125 - "test_admin_chats.py"
-Cohesion: 0.26
-Nodes (8): ChatMessage, chat(), test_chats_are_admin_only(), test_detail_has_traces_and_orders_and_is_audited(), test_list_shows_cost_flags_and_the_customers_orders(), test_old_conversations_are_outside_the_period(), add_turn(), test_ai_metrics_summary()
-
-### Community 126 - "M14 — Roles and permissions"
-Cohesion: 0.50
-Nodes (4): Acceptance tests, Follow-ups (not blocking), M14 — Roles and permissions, Plan
+### Community 126 - "QueryCache"
+Cohesion: 0.38
+Nodes (3): QueryCache, test_query_cache_reuses_vectors(), embed_query()
 
 ### Community 127 - "ADR 0009 — Production hardening, part 1: start-up, retention, erasure, backups, AI metrics"
 Cohesion: 0.40
@@ -620,17 +620,13 @@ Nodes (6): Never, Planning, Reporting to the owner, Review, QA, integration, Run
 Cohesion: 0.33
 Nodes (5): Before editing, Before reporting "ready for review", Database and tests (isolation), Report (final message), Work
 
-### Community 132 - "ADR 0005 — prnter tools, agent loop and permissions"
-Cohesion: 0.50
-Nodes (3): ADR 0005 — prnter tools, agent loop and permissions, Consequences, Context
-
 ### Community 133 - "M4 — Tools + permissions"
 Cohesion: 0.50
 Nodes (4): Acceptance tests, Checklist ✅, Follow-ups (not blocking), M4 — Tools + permissions
 
-### Community 134 - "M12 — Admin: prnter chat review"
-Cohesion: 0.50
-Nodes (4): Acceptance tests, Follow-ups (not blocking), M12 — Admin: prnter chat review, Plan
+### Community 134 - "ADR 0001 — Stack and milestone order"
+Cohesion: 0.33
+Nodes (6): ADR 0001 — Stack and milestone order, Consequences, Context, Decisions, Milestone order (AI-first, replaces plan §7 ordering), Readiness policy
 
 ### Community 135 - "frontend-dev.md"
 Cohesion: 0.40
@@ -640,41 +636,33 @@ Nodes (4): Before editing, Before reporting "ready for review", Report (final me
 Cohesion: 0.40
 Nodes (4): ADR 0012 — Roles and permissions, Consequences, Context, Decisions
 
-### Community 137 - "M5 — Prompt-injection defence + evals"
+### Community 137 - "setSize"
 Cohesion: 0.40
-Nodes (5): Acceptance tests, Checklist ✅, Follow-ups (not blocking), M5 — Prompt-injection defence + evals, Plan
+Nodes (6): resetSize(), resizeByKey(), setSize(), startResize(), move(), up()
 
 ### Community 138 - "qa-engineer.md"
 Cohesion: 0.50
 Nodes (3): Report (final message), Review and test, Setup
 
-### Community 139 - "M13 — Knowledge base in the admin"
-Cohesion: 0.50
-Nodes (4): Acceptance tests, Follow-ups (not blocking), M13 — Knowledge base in the admin, Plan
-
-### Community 140 - "Milestone checklist"
-Cohesion: 0.50
-Nodes (4): Known limitations / open business decisions, M0 — Foundation ✅, Milestone checklist, Not planned now
-
 ## Knowledge Gaps
 - **4 isolated node(s):** `@vue/tsconfig/tsconfig.dom.json`, `MSYS_NO_PATHCONV`, `MSYS_NO_PATHCONV`, `prnt-backend`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1190 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1192 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `get_settings()` connect `get_settings` to `test_mcp.py`, `conftest.py`, `services/chat.py`, `test_chat.py`, `test_agent.py`, `api/chat.py`, `test_health.py`, `test_rag.py`, `guards.py`, `deps.py`, `observability.py`, `sqlalchemy`, `auth.py`, `test_knowledge.py`, `retention.py`, `services/pricing.py`, `knowledge_convert.py`, `judge.py`, `FakeLLM`, `post`, `main.py`, `base.py`, `evals.py`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+- **Why does `get_settings()` connect `get_settings` to `test_mcp.py`, `services/chat.py`, `models/__init__.py`, `test_chat.py`, `test_agent.py`, `api/chat.py`, `health.py`, `ingest.py`, `config.py`, `observability.py`, `sqlalchemy`, `auth.py`, `test_knowledge.py`, `retention.py`, `services/pricing.py`, `knowledge_convert.py`, `upload`, `warmup.py`, `main.py`, `deps.py`, `base.py`, `evals.py`, `create_app`, `Settings`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Are the 50 inferred relationships involving `Principal` (e.g. with `make_design()` and `run_case()`) actually correct?**
   _`Principal` has 50 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@vue/tsconfig/tsconfig.dom.json`, `MSYS_NO_PATHCONV`, `MSYS_NO_PATHCONV` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `test_mcp.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.06711915535444947 - nodes in this community are weakly interconnected._
-- **Why does `Milestone checklist` connect `Milestone checklist` to `M6 — Caching`, `M4 — Tools + permissions`, `M12 — Admin: prnter chat review`, `M8 — Production hardening, part 1`, `M9 — Orders + admin order desk`, `M5 — Prompt-injection defence + evals`, `M13 — Knowledge base in the admin`, `milestones.md`, `M10 — My Studio`, `M11 — Visual design (Juice homepage)`, `M2 — prnter chat + tracing`, `M1 — Catalog, identity, designer, feedback`, `M7 — MCP server`, `M3 — RAG (Qdrant)`, `M14 — Roles and permissions`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _Cohesion score 0.06428571428571428 - nodes in this community are weakly interconnected._
+- **Why does `Principal` connect `Principal` to `test_mcp.py`, `services/admin_chats.py`, `services/chat.py`, `server.py`, `base.py`, `services/knowledge.py`, `evals.py`, `auth.py`, `uuid`, `schemas/designs.py`, `retention.py`, `test_chat.py`, `services/catalog.py`, `test_agent.py`, `services/pricing.py`, `deps.py`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `Completion` (e.g. with `_add()` and `judge()`) actually correct?**
   _`Completion` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Should `conftest.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.13438735177865613 - nodes in this community are weakly interconnected._
+- **Should `package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.053544494720965306 - nodes in this community are weakly interconnected._
