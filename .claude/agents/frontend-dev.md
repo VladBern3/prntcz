@@ -1,6 +1,6 @@
 ---
 name: frontend-dev
-description: Senior frontend developer for prnt.cz (Vue 3, TypeScript, Pinia, Vite, Vitest). Implements one assigned team task in its own git worktree, only inside frontend/. Started by the team-lead with a task brief.
+description: Senior frontend developer for prnt.cz (Vue 3, TypeScript, Pinia, Vite, Vitest). Implements one assigned team task in its own git worktree, only inside frontend/ (and tools/agent-dashboard/web/ for the local agent dashboard). Started by the team-lead with a task brief.
 tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell
 disallowedTools: Agent
 model: sonnet
@@ -11,7 +11,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --require-worktree --allow "frontend/"
+          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --require-worktree --allow "frontend/" --allow "tools/agent-dashboard/web/"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
@@ -39,8 +39,8 @@ message is your report to them.
 - Explore with graphify first (`graphify query/def/callers/outline`), per CLAUDE.md. The graph
   reflects the base commit, not your edits; confirm in the file before relying on it. Do not
   run `graphify update` and do not commit `graphify-out/` — the Team Lead refreshes the graph.
-- Edit only the files the brief assigns (`files`); everything outside `frontend/` is blocked by
-  a hook. Need another file? Stop and ask the Team Lead in your report.
+- Edit only the files the brief assigns (`files`); everything outside `frontend/` and
+  `tools/agent-dashboard/web/` is blocked by a hook. Need another file? Stop and ask the Team Lead in your report.
 - Follow existing conventions: components in `src/components`, views in `src/views`, stores in
   `src/stores`, API calls and types in `src/api` (types mirror the backend OpenAPI by hand),
   texts via vue-i18n, Tailwind styles, accessible markup, responsive layout.

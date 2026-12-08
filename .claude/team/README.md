@@ -6,10 +6,10 @@ The owner talks only to the Team Lead.
 
 | Agent | Model | Works in | May edit |
 |---|---|---|---|
-| `team-lead` | opus | primary checkout (integration branch) | `docs/`, `CLAUDE.md`, `README.md`, this file |
-| `frontend-dev` | sonnet | own worktree | `frontend/` (only the task's `files`) |
-| `backend-dev` | sonnet | own worktree | `backend/` (only the task's `files`) |
-| `qa-engineer` | sonnet | own worktree | `backend/tests/`, `frontend/src/**/*.spec.ts`, `frontend/src/test-me.ts`, `frontend/e2e/` |
+| `team-lead` | opus | primary checkout (integration branch) | `docs/`, `CLAUDE.md`, `README.md`, this file, `tools/agent-dashboard/README.md` |
+| `frontend-dev` | sonnet | own worktree | `frontend/`, `tools/agent-dashboard/web/` (only the task's `files`) |
+| `backend-dev` | sonnet | own worktree | `backend/`, `tools/agent-dashboard/server/` (only the task's `files`) |
+| `qa-engineer` | sonnet | own worktree | `backend/tests/`, `frontend/src/**/*.spec.ts`, `frontend/src/test-me.ts`, `frontend/e2e/`, `tools/agent-dashboard/tests/` |
 
 Definitions: `.claude/agents/*.md`. Edit scope is enforced by `PreToolUse` hooks (`teamctl.py
 guard-edit`). Destructive git and shell commands are blocked (`guard-bash`). Pushes, rebases,
@@ -123,6 +123,42 @@ merge_started, merged, done, failed, cancelled, resumed.
 
 Messages are capped at 300 characters, and messages that look like secrets are refused. The log
 is append-only and drives the future dashboard.
+
+## Live activity (for the agent dashboard)
+
+`activity.py` is a hook that records what the team agents are actually doing, so a dashboard
+shows observed state, not guesses. It writes two runtime files (gitignored):
+
+- `live.json` — current state, rewritten atomically:
+  `{"version":1, "updated_at", "leads": {<session_id>: {...}}, "instances": {<agent_id>: {...}}}`.
+  - A lead entry has: `state` (working | idle | waiting | offline), `since`, `last_seen`,
+    `started_at`, `cwd`, `tool` ({name, detail, started} or null) and `tool_calls`.
+  - An instance (subagent run) has the same fields plus `agent_type` and `ended_at`. Its
+    `state` is working | waiting | finished.
+- `activity.jsonl` — state transitions only: `{"ts","agent","agent_id","state","detail"}`.
+  `agent_id` is the subagent id, or the session id for the team-lead.
+
+Which hook sets which state:
+- In `.claude/settings.json`:
+  - `SessionStart` → idle;
+  - `UserPromptSubmit` → working;
+  - `Notification` (permission) → waiting;
+  - `Stop` → idle;
+  - `SessionEnd` → offline;
+  - `SubagentStart` → working;
+  - `SubagentStop` → finished.
+- In the `team-lead` frontmatter, `PreToolUse`/`PostToolUse` keep the current tool and a
+  heartbeat. They fire for the lead and its subagents, and are attributed by `agent_id`.
+
+Details are short and secret-free: a Bash `description`, an edited file path, never full
+commands. Only team agents are recorded; other sessions only start the script, which exits
+at once. A hook never prints or fails. `TEAM_ACTIVITY_DISABLED=1` turns recording off.
+Finished entries are dropped after 24 h.
+
+Stale states, such as a crashed session that stays "working", are judged by the reader from
+`last_seen`. Verified live on 2026-12-08: a team-lead run with a frontend-dev subagent recorded
+idle → working → idle → offline for the lead and working → finished for the subagent, and
+attributed tool calls to each.
 
 ## Git isolation
 

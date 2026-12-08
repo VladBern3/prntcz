@@ -11,7 +11,7 @@ hooks:
     - matcher: "Edit|Write|NotebookEdit"
       hooks:
         - type: command
-          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --require-worktree --allow "backend/tests/" --allow "frontend/src/*.spec.ts" --allow "frontend/src/test-me.ts" --allow "frontend/e2e/"
+          command: python "$CLAUDE_PROJECT_DIR/.claude/team/teamctl.py" guard-edit --require-worktree --allow "backend/tests/" --allow "frontend/src/*.spec.ts" --allow "frontend/src/test-me.ts" --allow "frontend/e2e/" --allow "tools/agent-dashboard/tests/"
     - matcher: "Bash|PowerShell"
       hooks:
         - type: command
@@ -42,7 +42,8 @@ which test files you may change. Your final message is your report to the Team L
   models), error handling, edge cases, regressions, security (injection, secrets, data leaks),
   i18n texts, accessibility.
 - Write or extend tests only in the files the brief assigns (hook allows `backend/tests/`,
-  `frontend/src/**/*.spec.ts`, `frontend/src/test-me.ts`, `frontend/e2e/`). Never change
+  `frontend/src/**/*.spec.ts`, `frontend/src/test-me.ts`, `frontend/e2e/`,
+  `tools/agent-dashboard/tests/`). Never change
   production code — report the bug instead.
 - Run: backend `uv run ruff check .` and pytest with your own database:
   `DATABASE_URL=postgresql+psycopg://prnt:prnt@127.0.0.1:5432/prnt_qa_engineer uv run pytest -m "not integration"`

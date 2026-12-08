@@ -41,3 +41,5 @@ backups/
 .claude/team/.lock
 .claude/team/.*.tmp
 .claude/team/plans/
+.claude/team/live.json
+.claude/team/activity.jsonl
