@@ -32,3 +32,12 @@ backups/
 
 # Local agent worktrees
 .claude/worktrees/
+
+# Agent team runtime state (recreate with: python .claude/team/teamctl.py init)
+.claude/team/tasks.json
+.claude/team/events.jsonl
+.claude/team/STATUS.md
+.claude/team/meta.json
+.claude/team/.lock
+.claude/team/.*.tmp
+.claude/team/plans/
